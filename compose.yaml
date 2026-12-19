@@ -1,0 +1,89 @@
+# Run heretic with the image for your GPU, for example:
+#   docker compose run --rm nvidia Qwen/Qwen3-4B-Instruct-2507
+# See docs/docker.md for details.
+
+# Settings that all services share.
+x-heretic: &heretic
+  # The owner of the files in data/. If your user ID isn't 1000, set this
+  # to the output of: echo $(id -u):$(id -g)
+  user: "${UID_GID:-1000:1000}"
+  # Passes Ctrl-C and "docker stop" on to heretic.
+  init: true
+  # config.toml, checkpoints, downloaded models and saved models.
+  volumes:
+    - ${DATA_DIR:-./data}:/data
+  # For gated models and uploads. Only passed on if you set it.
+  environment:
+    - HF_TOKEN
+
+services:
+  # Needs the NVIDIA Container Toolkit.
+  nvidia:
+    <<: *heretic
+    image: heretic:nvidia
+    build:
+      context: .
+      args:
+        # CUDA 13.0, so that older drivers work too. Newer versions have a newer
+        # PyTorch. Before changing it, check that these exist for the new version,
+        # also for ARM64 (aarch64), e.g. for the DGX Spark:
+        # - torch and torchvision, for the same PyTorch release, in
+        #   https://download.pytorch.org/whl/<version>/torch/ and .../torchvision/
+        # - bitsandbytes, for 4-bit models: the Linux wheels on PyPI must contain
+        #   libbitsandbytes_cuda<version>.so (e.g. cuda130 for 13.0).
+        TORCH_BUILD: cu130
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # Needs the amdgpu driver.
+  amd:
+    <<: *heretic
+    image: heretic:amd
+    build:
+      context: .
+      args:
+        # The newest ROCm version that everything below supports. Before changing
+        # it, check that these exist for the new version:
+        # - torch and torchvision, for the same PyTorch release, in
+        #   https://download.pytorch.org/whl/<version>/torch/ and .../torchvision/
+        # - bitsandbytes, for 4-bit models: the Linux wheel on PyPI must contain
+        #   libbitsandbytes_rocm<version>.so (e.g. rocm714 for 7.14). As of
+        #   0.51.0, that is missing for ROCm 10.
+        TORCH_BUILD: rocm7.14
+    devices: ["/dev/kfd", "/dev/dri"]
+    # The groups that may use the GPU. To find their IDs on your system:
+    # getent group video render
+    group_add: ["${VIDEO_GID:-44}", "${RENDER_GID:-993}"]
+
+  cpu:
+    <<: *heretic
+    image: heretic:cpu
+    build:
+      context: .
+      args:
+        TORCH_BUILD: cpu
+
+  # Runs the tests of this checkout, with the versions from uv.lock like CI.
+  # For the reproducibility tests:
+  #   docker compose run --rm test uv run tests/run_tests.py
+  test:
+    <<: *heretic
+    image: ghcr.io/astral-sh/uv:python${PYTHON:-3.14}-trixie-slim
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+      - .:/app
+    working_dir: /app
+    environment:
+      UV_PYTHON: ${PYTHON:-3.14}
+      UV_PROJECT_ENVIRONMENT: /data/test-venv
+      UV_CACHE_DIR: /data/uv-cache
+      HF_HOME: /data/huggingface
+      HOME: /tmp
+      # Same as on GitHub's runners. Some hashes depend on it.
+      OMP_NUM_THREADS: 2
+    command: uv run python -m unittest discover -s tests

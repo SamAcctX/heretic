@@ -21,6 +21,9 @@ wheels/
 # Configuration file (root only, not ignored in test directories)
 /config.toml
 
+# Settings for compose.yaml, which may contain an access token
+/.env
+
 # Study checkpoints
 checkpoints/
 

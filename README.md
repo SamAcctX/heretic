@@ -83,6 +83,17 @@ pip install -U heretic-llm
 heretic Qwen/Qwen3-4B-Instruct-2507
 ```
 
+Or use Docker, which doesn't need a Python environment. For NVIDIA GPUs:
+
+```sh
+git clone https://github.com/Vinay-Umrethe/heretic.git
+cd heretic
+docker compose run --rm nvidia Qwen/Qwen3-4B-Instruct-2507
+```
+
+There are also images for AMD GPUs and for systems without a GPU.
+See the [Docker guide](/docs/docker.md) for details.
+
 Replace `Qwen/Qwen3-4B-Instruct-2507` with whatever model you want to process.
 **By default, Heretic performs censorship removal (refusal suppression).**
 If you want to do something else, choose one of the configuration files linked
