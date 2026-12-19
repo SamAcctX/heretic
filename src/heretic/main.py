@@ -892,7 +892,8 @@ def run():
 
         while trial_loop_active:
             # Ensure a predefined trial is only processed once.
-            if settings.trial_index is not None:
+            # When reproducing, there is only one trial.
+            if settings.trial_index is not None or reproduction_mode:
                 trial_loop_active = False
 
             if reproduction_mode:
@@ -1638,12 +1639,9 @@ def run():
                     else:
                         print(f"[red]Error: {formatted}[/]")
 
-                    # With a predefined trial and action, the program ends here without
-                    # asking what to do next, so it must report the failure itself.
-                    if (
-                        settings.trial_index is not None
-                        and settings.model_action is not None
-                    ):
+                    # If neither another action nor another trial can be chosen, the
+                    # program ends here, so it must report the failure itself.
+                    if not action_loop_active and not trial_loop_active:
                         raise SystemExit(1)
 
 
