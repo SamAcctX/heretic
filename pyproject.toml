@@ -48,6 +48,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "coverage>=7.18.0",
     "ruff>=0.16.9",
     "ty>=0.0.84",
 ]
@@ -73,6 +74,21 @@ ignore = [
     "TRY002",  # "Create your own exception"
     "SIM117",  # "Use a single `with` statement with multiple contexts instead of nested `with` statements"
 ]
+
+[tool.coverage.run]
+branch = true
+# The tests run Heretic in subprocesses. This also sets parallel = true.
+patch = ["subprocess"]
+source_pkgs = ["heretic"]
+
+[tool.coverage.paths]
+# Some tests run Heretic from a temporary copy of the project.
+source = ["src/heretic", "*/src/heretic"]
+
+[tool.coverage.report]
+# The measured total, rounded down to a whole percent. It may only go up.
+fail_under = 64
+precision = 1
 
 [tool.uv]
 exclude-newer = "7 days"

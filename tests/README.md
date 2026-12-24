@@ -5,6 +5,8 @@ This directory contains two kinds of tests:
 1. **Reproducibility tests**: end-to-end tests that verify whether your new changes affect a model's reproducibility. See [Reproducibility tests](#1-reproducibility-tests).
 2. **Unit tests**: tests for individual units of heretic. See [Unit tests](#2-unit-tests).
 
+The **GitHub CI** runs both kinds under `coverage` on Python 3.14, and fails if their line and branch coverage together drops below `fail_under` in `pyproject.toml`.
+
 ## 1. Reproducibility tests
 
 Whenever we change any code-logic related to `src/heretic/model.py`, `src/heretic/main.py`, `src/heretic/modifier.py`, `src/heretic/evaluator.py` *(operations, modifier, evaluation, batch size, etc.)*, or `src/heretic/config.py`, `src/heretic/plugin.py`, `src/heretic/utils.py`, `src/heretic/scorer.py` *(settings, plugin interface, response prefix, chat template, etc.)*, or **anything** which can affect a model's *reproducibility*, use these tests which are designed to verify that those changes do *not* affect reproducibility, unless they *are* meant to.

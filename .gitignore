@@ -12,6 +12,9 @@ wheels/
 # Caches
 /.ruff_cache/
 
+# Coverage data
+/.coverage*
+
 # Editors
 /.vscode/
 

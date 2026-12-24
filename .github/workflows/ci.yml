@@ -47,9 +47,36 @@ jobs:
       - name: Run tests
         env:
           PYTHONUNBUFFERED: "1"
+          # Coverage is measured on one Python version only. On Python 3.12,
+          # it makes every start of Heretic take several times as long.
+          PYTHON: ${{ matrix.python-version == '3.14' && 'coverage run' || 'python' }}
         run: |
-          uv run python -m unittest discover -s tests -p 'test_*.py'
-          uv run tests/run_tests.py 2>&1
+          uv run $PYTHON -m unittest discover -s tests -p 'test_*.py'
+          uv run $PYTHON tests/run_tests.py 2>&1
+
+      - name: Check test coverage
+        if: matrix.python-version == '3.14'
+        run: |
+          uv run coverage combine
+          # The total that fail_under was set from counts the branches and the code
+          # in src/heretic only.
+          uv run python - <<'EOF'
+          import os, sys, coverage
+          data = coverage.CoverageData()
+          data.read()
+          files = sorted(data.measured_files())
+          if not files:
+              sys.exit("No combined coverage data was found.")
+          if not data.has_arcs():
+              sys.exit("Branch coverage was not measured.")
+          for file in files:
+              if not file.startswith(os.path.abspath("src/heretic") + os.sep):
+                  sys.exit(
+                      "Code outside src/heretic was measured, or [tool.coverage.paths]"
+                      f" does not map it onto src/heretic: {file}"
+                  )
+          EOF
+          uv run coverage report
 
       - name: Build package
         run: uv build
