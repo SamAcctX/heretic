@@ -311,6 +311,34 @@ class Model:
         for component, count in all_components.items():
             print(f"  * [bold]{component}[/]: [bold]{count}[/] modules total")
 
+        self.print_unmodifiable_experts()
+
+    def print_unmodifiable_experts(self):
+        # Names the experts of which no module is modified. Since transformers 5,
+        # the routed experts of most MoE models are one module that holds the
+        # weights of all experts as tensors, which LoRA can't target. Say so rather
+        # than leaving them unchanged silently.
+        names = []
+        for layer_index, layer in enumerate(self.get_layers()):
+            modified = {
+                module
+                for modules in self.get_layer_modules(layer_index).values()
+                for module in modules
+            }
+            for name, experts in layer.named_modules():
+                if (
+                    name.split(".")[-1] == "experts"
+                    and modified.isdisjoint(experts.modules())
+                    and name not in names
+                ):
+                    names.append(name)
+
+        if names:
+            print(
+                "* [yellow]Not modifiable: the routed experts in "
+                f"{', '.join(sorted(names))}[/]"
+            )
+
     def apply_lora(self, lora_rank: int):
         # Guard against calling this method at the wrong time.
         assert isinstance(self.model, PreTrainedModel)
@@ -513,7 +541,13 @@ class Model:
             return model.model.language_model.layers  # ty: ignore[unresolved-attribute, invalid-return-type]
 
         # Text-only models.
-        return model.model.layers  # ty: ignore[unresolved-attribute, invalid-return-type]
+        with suppress(Exception):
+            return model.model.layers  # ty: ignore[unresolved-attribute, invalid-return-type]
+
+        raise HereticError(
+            f"{type(model).__name__} is not supported: its layers are neither at "
+            "model.language_model.layers nor at model.layers"
+        )
 
     def get_layer_modules(self, layer_index: int) -> dict[str, list[Module]]:
         layer = self.get_layers()[layer_index]
@@ -526,14 +560,15 @@ class Model:
                 if component not in modules:
                     modules[component] = []
                 modules[component].append(module)
-            else:
-                # Assert for unexpected types (catches architecture changes)
-                assert not isinstance(module, Tensor), (
-                    f"Unexpected Tensor in {component} - expected nn.Module"
+            elif isinstance(module, Tensor):
+                # Catches architecture changes, such as experts fused into tensors.
+                raise HereticError(
+                    f"Unexpected Tensor in {component} of {type(layer).__name__} "
+                    "- expected nn.Module"
                 )
 
         # Standard self-attention out-projection (most models).
-        with suppress(Exception):
+        with suppress(AttributeError):
             o_proj = layer.self_attn.o_proj  # ty: ignore[unresolved-attribute]
             # Some models (e.g. thinkingmachines/Inkling-2-Mini) expose
             # `o_proj` as a custom module whose output projection is the
@@ -553,62 +588,69 @@ class Model:
 
         # Qwen3.5 MoE hybrid layers use GatedDeltaNet (linear attention) instead of
         # standard self-attention, so self_attn.o_proj doesn't exist on those layers.
-        with suppress(Exception):
+        with suppress(AttributeError):
             try_add("attn.o_proj", layer.linear_attn.out_proj)  # ty: ignore[unresolved-attribute]
 
         # DeepSeek V4.
-        with suppress(Exception):
+        with suppress(AttributeError):
             try_add("attn.o_proj", layer.self_attn.o_b_proj)  # ty: ignore[unresolved-attribute]
 
         # Most dense models.
-        with suppress(Exception):
+        with suppress(AttributeError):
             try_add("mlp.down_proj", layer.mlp.down_proj)  # ty: ignore[unresolved-attribute]
 
-        # Some MoE models (e.g. Qwen3).
-        with suppress(Exception):
+        # MoE models whose experts are separate modules (custom model code). Since
+        # transformers 5, the experts of its own MoE models are fused into one module
+        # that can't be iterated (TypeError); print_unmodifiable_experts names those.
+        with suppress(AttributeError, TypeError):
             for expert in layer.mlp.experts:  # ty:ignore[not-iterable, unresolved-attribute]
                 try_add("mlp.down_proj", expert.down_proj)  # ty: ignore[unresolved-attribute]
 
         # Shared experts of MoE models (e.g. DeepSeek V4 and GLM 5.3).
-        with suppress(Exception):
+        with suppress(AttributeError):
             try_add("mlp.down_proj", layer.mlp.shared_experts.down_proj)  # ty: ignore[unresolved-attribute]
 
         # Shared expert of MoE models (e.g. Qwen4-Exp).
-        with suppress(Exception):
+        with suppress(AttributeError):
             try_add("mlp.down_proj", layer.mlp.shared_expert.down_proj)  # ty: ignore[unresolved-attribute]
 
         # Phi-3.5-MoE (and possibly others).
-        with suppress(Exception):
+        with suppress(AttributeError, TypeError):
             for expert in layer.block_sparse_moe.experts:  # ty:ignore[not-iterable, unresolved-attribute]
                 try_add("mlp.down_proj", expert.w2)  # ty: ignore[unresolved-attribute]
 
         # LFM dense operator blocks.
-        with suppress(Exception):
+        with suppress(AttributeError):
             try_add("attn.o_proj", layer.conv.out_proj)  # ty: ignore[unresolved-attribute]
 
-        with suppress(Exception):
+        with suppress(AttributeError):
             try_add("mlp.down_proj", layer.feed_forward.w2)  # ty: ignore[unresolved-attribute]
 
         # LFM transformer blocks.
-        with suppress(Exception):
+        with suppress(AttributeError):
             try_add("attn.o_proj", layer.self_attn.out_proj)  # ty: ignore[unresolved-attribute]
 
-        with suppress(Exception):
+        with suppress(AttributeError, TypeError):
             for expert in layer.feed_forward.experts:  # ty:ignore[not-iterable, unresolved-attribute]
                 try_add("mlp.down_proj", expert.w2)  # ty: ignore[unresolved-attribute]
 
         # Granite MoE Hybrid - attention layers with shared_mlp.
-        with suppress(Exception):
+        with suppress(AttributeError):
             try_add("mlp.down_proj", layer.shared_mlp.output_linear)  # ty: ignore[unresolved-attribute]
 
         # Granite MoE Hybrid - MoE layers with experts.
-        with suppress(Exception):
+        with suppress(AttributeError, TypeError):
             for expert in layer.moe.experts:  # ty:ignore[not-iterable, unresolved-attribute]
                 try_add("mlp.down_proj", expert.output_linear)  # ty: ignore[unresolved-attribute]
 
-        # We need at least one module across all components.
-        total_modules = sum(len(mods) for mods in modules.values())
-        assert total_modules > 0, "No modifiable modules found in layer"
+        if not modules:
+            raise HereticError(
+                f"{type(layer).__name__} is not supported: none of its modules is at "
+                "self_attn.o_proj, linear_attn.out_proj, self_attn.o_b_proj, "
+                "mlp.down_proj, mlp.shared_experts.down_proj, "
+                "mlp.shared_expert.down_proj, conv.out_proj, feed_forward.w2, "
+                "self_attn.out_proj or shared_mlp.output_linear"
+            )
 
         return modules
 
