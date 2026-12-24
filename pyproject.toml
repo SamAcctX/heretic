@@ -87,7 +87,7 @@ source = ["src/heretic", "*/src/heretic"]
 
 [tool.coverage.report]
 # The measured total, rounded down to a whole percent. It may only go up.
-fail_under = 64
+fail_under = 87
 precision = 1
 
 [tool.uv]
