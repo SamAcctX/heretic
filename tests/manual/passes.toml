@@ -25,3 +25,32 @@ function = "create_reproduce_folder"
 suite = "hf_upload.py"
 file = "src/heretic/reproduce.py"
 function = "collect_reproducibles"
+
+[[guarded]]
+suite = "gpu.py"
+file = "src/heretic/system.py"
+function = "empty_cache"
+if = "torch.cuda.is_available()"
+
+[[guarded]]
+suite = "gpu.py"
+file = "src/heretic/system.py"
+function = "get_nvidia_driver_version"
+
+[[guarded]]
+suite = "gpu.py"
+file = "src/heretic/system.py"
+function = "get_accelerator_info_dict"
+if = "torch.cuda.is_available()"
+
+[[guarded]]
+suite = "gpu.py"
+file = "src/heretic/utils.py"
+function = "print_memory_usage"
+if = "torch.cuda.is_available()"
+
+[[guarded]]
+suite = "gpu.py"
+file = "src/heretic/utils.py"
+function = "generate_reproduce_readme"
+if = "torch.cuda.is_available()"

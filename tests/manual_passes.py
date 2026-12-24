@@ -41,6 +41,9 @@ def describe(entry: dict[str, str]) -> str:
     if "case" in entry:
         return f'{entry["file"]}: case "{entry["case"]}" of {entry["function"]}()'
 
+    if "if" in entry:
+        return f'{entry["file"]}: "if {entry["if"]}:" in {entry["function"]}()'
+
     return f"{entry['file']}: {entry['function']}()"
 
 
@@ -56,8 +59,9 @@ def is_case(node: ast.AST, value: str) -> bool:
 
 def fingerprint(root: Path, entry: dict[str, str]) -> str:
     """
-    Returns a hash of the tokens of a function, or of a single case of a match
-    statement in that function. It doesn't change with comments, blank lines,
+    Returns a hash of the tokens of a function, of a single case of a match
+    statement in that function, or of a single if statement in it without its
+    elif and else branches. It doesn't change with comments, blank lines,
     line breaks inside brackets, the spaces between tokens, or the Python version.
     Every other change of a token changes it, also one that leaves the meaning
     as it is: other quotes around a string, or a comma after the last argument.
@@ -81,16 +85,36 @@ def fingerprint(root: Path, entry: dict[str, str]) -> str:
             for case in ast.walk(node)
             if is_case(case, entry["case"])
         ]
+    elif "if" in entry:
+        # The condition as ast.unparse writes it, so that a line break or
+        # other spaces in the condition don't make it another one.
+        nodes = [
+            branch
+            for node in nodes
+            for branch in ast.walk(node)
+            if isinstance(branch, ast.If) and ast.unparse(branch.test) == entry["if"]
+        ]
 
     if len(nodes) != 1:
         raise LookupError(
             f"{describe(entry)} was found {len(nodes)} times instead of once"
         )
 
-    # The lines of the code, including those of a function's decorators.
-    rows = {
+    # The lines of the code, including those of a function's decorators. Those
+    # of an if statement are its first line and its body, without the elif or
+    # else that follows.
+    code = nodes[0]
+    parts: list[ast.AST] = [code]
+    rows: set[int] = set()
+
+    if isinstance(code, ast.If):
+        parts = [*code.body]
+        rows = {code.lineno}
+
+    rows |= {
         row
-        for node in ast.walk(nodes[0])
+        for part in parts
+        for node in ast.walk(part)
         for row in (getattr(node, "lineno", None), getattr(node, "end_lineno", None))
         if row is not None
     }
@@ -171,8 +195,8 @@ def require_checkout(root: Path, package: Path) -> None:
     if not package.resolve().is_relative_to(root / "src"):
         raise RuntimeError(
             f"Heretic is imported from {package}, which is not the code in "
-            f"{root / 'src'} that the manual tests are for: run them with "
-            "`uv run python` in their own checkout"
+            f"{root / 'src'} that the manual tests are for: run them as their "
+            "first lines say, in their own checkout"
         )
 
 

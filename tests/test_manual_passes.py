@@ -26,6 +26,8 @@ ROOT = Path(__file__).resolve().parent.parent
 # of tests/manual/passes.toml is a deliberate change of this list. Code that
 # only the upload calls but that doesn't need the Hub (get_readme_intro and the
 # generate_... functions of utils.py) is not in it: automated tests can run it.
+# Of the code for GPUs, only that for NVIDIA GPUs is in it: no GPU of another
+# vendor is at hand to run a manual test suite on.
 GUARDED = [
     {
         "suite": "hf_upload.py",
@@ -47,6 +49,35 @@ GUARDED = [
         "suite": "hf_upload.py",
         "file": "src/heretic/reproduce.py",
         "function": "collect_reproducibles",
+    },
+    {
+        "suite": "gpu.py",
+        "file": "src/heretic/system.py",
+        "function": "empty_cache",
+        "if": "torch.cuda.is_available()",
+    },
+    {
+        "suite": "gpu.py",
+        "file": "src/heretic/system.py",
+        "function": "get_nvidia_driver_version",
+    },
+    {
+        "suite": "gpu.py",
+        "file": "src/heretic/system.py",
+        "function": "get_accelerator_info_dict",
+        "if": "torch.cuda.is_available()",
+    },
+    {
+        "suite": "gpu.py",
+        "file": "src/heretic/utils.py",
+        "function": "print_memory_usage",
+        "if": "torch.cuda.is_available()",
+    },
+    {
+        "suite": "gpu.py",
+        "file": "src/heretic/utils.py",
+        "function": "generate_reproduce_readme",
+        "if": "torch.cuda.is_available()",
     },
 ]
 
@@ -102,6 +133,28 @@ def run(action):
             return 3
         case _:
             return 0
+
+
+def clear(device):
+    used = device.used()
+
+    if device.is_cuda():
+        device.clear(
+            "all",
+        )
+        device.wait()
+    elif (
+        device.is_cpu()
+        and used
+    ):
+        device.clear("some")
+    else:
+        used = 4 if device.is_cuda() else 5
+
+    if device.is_cuda() or used:
+        used += 1
+
+    return used
 """
 
 # The names of the two suites start alike: only the whole name tells them apart.
@@ -125,6 +178,19 @@ CHAT = {
     "function": "run",
     "case": "chat",
 }
+CUDA = {
+    "suite": "one.py",
+    "file": "src/pkg/beta.py",
+    "function": "clear",
+    "if": "device.is_cuda()",
+}
+# An elif, with its condition over several lines.
+CPU = {
+    "suite": "one_more.py",
+    "file": "src/pkg/beta.py",
+    "function": "clear",
+    "if": "device.is_cpu() and used",
+}
 
 # The fingerprints of the sample code. They are recorded in passes.toml on one
 # Python version and compared on all others, so they must be the same everywhere.
@@ -134,6 +200,8 @@ FINGERPRINTS = [
     (SAVE, "2f5765e1b2565427e9749298f4f17d6329ccd60eb8fa4f4401272f51f2ad864f"),
     (MEASURE, "403b976618215e5df2c5ef046cecd833fd2fd8a7e94235220dad6e1c4a7022ce"),
     (CHAT, "5d3415405ac856a703f6043d939c166448a2fa401e6ed8eaba11743f6da51f91"),
+    (CUDA, "ce8a02d66dcf63fa983925ba7f20fb6d35b6a99f8b1533a8968667777104c14c"),
+    (CPU, "337714d9120fb1f7324c5ba6442cfc4dfd3aeb3c96081cb25f2787877545ad97"),
 ]
 
 NEVER = "{} has never passed its manual tests: run tests/manual/{}"
@@ -157,6 +225,14 @@ CHANGED_MEASURE = (
 CHANGED_CHAT = (
     'src/pkg/beta.py: case "chat" of run() changed since the last manual pass '
     "on 2026-03-04: run tests/manual/one_more.py"
+)
+CHANGED_CUDA = (
+    'src/pkg/beta.py: "if device.is_cuda():" in clear() changed since the last '
+    "manual pass on 2026-01-02: run tests/manual/one.py"
+)
+CHANGED_CPU = (
+    'src/pkg/beta.py: "if device.is_cpu() and used:" in clear() changed since the '
+    "last manual pass on 2026-03-04: run tests/manual/one_more.py"
 )
 
 
@@ -248,7 +324,7 @@ class ManualPassesTests(unittest.TestCase):
         self.write_code()
         passes_file(self.root).parent.mkdir(parents=True)
         passes_file(self.root).write_text(
-            tomli_w.dumps({"guarded": [SEND, UPLOAD, SAVE, MEASURE, CHAT]}),
+            tomli_w.dumps({"guarded": [SEND, UPLOAD, SAVE, MEASURE, CHAT, CUDA, CPU]}),
             encoding="utf-8",
         )
 
@@ -339,6 +415,18 @@ class ManualPassesTests(unittest.TestCase):
                 CHANGED_MEASURE,
             ),
             ("beta.py", "return 1", "return 2", CHANGED_CHAT),
+            ("beta.py", '"all"', '"none"', CHANGED_CUDA),
+            ("beta.py", "device.wait()", "device.stop()", CHANGED_CUDA),
+            ("beta.py", 'device.clear("some")', 'device.clear("all")', CHANGED_CPU),
+            # The elif made an if of its own, and the brackets around its
+            # condition removed: the condition is the same, the tokens are not.
+            ("beta.py", "    elif (\n", "    if (\n", CHANGED_CPU),
+            (
+                "beta.py",
+                "elif (\n        device.is_cpu()\n        and used\n    ):",
+                "elif device.is_cpu() and used:",
+                CHANGED_CPU,
+            ),
         ]
 
         for file, old, new, report in changes:
@@ -360,10 +448,20 @@ class ManualPassesTests(unittest.TestCase):
         self.edit("alpha.py", "ready = False", "ready = None")
         self.edit("beta.py", "device * 2", "device + 2")
         self.edit("beta.py", "return 1", "return 2")
+        self.edit("beta.py", '"all"', '"none"')
+        self.edit("beta.py", 'device.clear("some")', 'device.clear("any")')
 
         self.assertEqual(
             check(self.root),
-            [CHANGED_SEND, CHANGED_UPLOAD, CHANGED_SAVE, CHANGED_MEASURE, CHANGED_CHAT],
+            [
+                CHANGED_SEND,
+                CHANGED_UPLOAD,
+                CHANGED_SAVE,
+                CHANGED_MEASURE,
+                CHANGED_CHAT,
+                CHANGED_CUDA,
+                CHANGED_CPU,
+            ],
             "every piece of guarded code that changed must be reported",
         )
 
@@ -395,6 +493,17 @@ class ManualPassesTests(unittest.TestCase):
                 "beta.py",
                 "            return 1\n",
                 "            # One.\n            return 1\n",
+            ),
+            ("beta.py", "if device.is_cuda():", "if device.is_cuda( ):"),
+            (
+                "beta.py",
+                '        device.clear(\n            "all",\n        )',
+                '        device.clear("all",)',
+            ),
+            (
+                "beta.py",
+                "elif (\n        device.is_cpu()\n        and used\n    ):",
+                "elif (device.is_cpu() and used):",
             ),
         ]
 
@@ -436,6 +545,12 @@ class ManualPassesTests(unittest.TestCase):
             ("beta.py", "return 0", "return 2"),
             ("beta.py", "case _:", "case None:"),
             ("beta.py", "def run(action):", "@print\ndef run(action):"),
+            ("beta.py", "used = device.used()", "used = device.free()"),
+            # The else after the guarded if and elif, and the code after them.
+            ("beta.py", "used = 4 if", "used = 6 if"),
+            # An if statement whose condition only starts alike.
+            ("beta.py", "used += 1", "used += 2"),
+            ("beta.py", "    return used\n", "    return not used\n"),
         ]
 
         for file, old, new in changes:
@@ -446,8 +561,9 @@ class ManualPassesTests(unittest.TestCase):
                 self.assertEqual(
                     check(self.root),
                     [],
-                    "only a change inside the guarded function or case counts, and "
-                    "only a function at the top level of the file is that function",
+                    "only a change inside the guarded function, case or if statement "
+                    "counts, and only a function at the top level of the file is "
+                    "that function",
                 )
 
     def test_fingerprints_are_the_same_on_every_python_version(self) -> None:
@@ -469,6 +585,13 @@ class ManualPassesTests(unittest.TestCase):
                 NEVER.format('src/pkg/alpha.py: case "save" of run()', "one_more.py"),
                 NEVER.format("src/pkg/beta.py: measure()", "one_more.py"),
                 NEVER.format('src/pkg/beta.py: case "chat" of run()', "one_more.py"),
+                NEVER.format(
+                    'src/pkg/beta.py: "if device.is_cuda():" in clear()', "one.py"
+                ),
+                NEVER.format(
+                    'src/pkg/beta.py: "if device.is_cpu() and used:" in clear()',
+                    "one_more.py",
+                ),
             ],
             "guarded code without a recorded pass must be reported",
         )
@@ -531,6 +654,18 @@ class ManualPassesTests(unittest.TestCase):
                 "case 'chat' | 'talk':",
                 r'src/pkg/beta\.py: case "chat" of run\(\) was found 0 times instead of once',
             ),
+            (
+                "beta.py",
+                "if device.is_cuda():",
+                "if device.is_gpu():",
+                r'src/pkg/beta\.py: "if device\.is_cuda\(\):" in clear\(\) was found 0 times instead of once',
+            ),
+            (
+                "beta.py",
+                "\n    return used",
+                "\n    if device.is_cuda():\n        pass\n\n    return used",
+                r'src/pkg/beta\.py: "if device\.is_cuda\(\):" in clear\(\) was found 2 times instead of once',
+            ),
         ]
 
         for file, old, new, error in changes:
@@ -570,6 +705,8 @@ class ManualPassesTests(unittest.TestCase):
                 SAVE | {"fingerprint": FINGERPRINTS[2][1]} | recorded,
                 MEASURE | {"fingerprint": FINGERPRINTS[3][1]} | recorded,
                 CHAT | {"fingerprint": FINGERPRINTS[4][1]} | recorded,
+                CUDA,
+                CPU | {"fingerprint": FINGERPRINTS[6][1]} | recorded,
             ],
             "a pass must be recorded with the fingerprint of the code, the date and "
             "the commit, and only for the code that the suite guards",
@@ -594,7 +731,9 @@ class ManualPassesTests(unittest.TestCase):
         )
         self.assertEqual(
             [(entry["date"], entry["commit"]) for entry in self.entries()],
-            [("2026-05-06", "3" * 40)] * 2 + [("2026-03-04", "2" * 40)] * 3,
+            [("2026-05-06", "3" * 40)] * 2
+            + [("2026-03-04", "2" * 40)] * 3
+            + [("2026-05-06", "3" * 40), ("2026-03-04", "2" * 40)],
             "a new pass must replace the date and the commit of its suite only",
         )
         self.assertEqual(
@@ -664,8 +803,8 @@ class InstalledCodeTests(unittest.TestCase):
                     ""
                     if accepted
                     else f"Heretic is imported from {folder}, which is not the code in "
-                    f"{root / 'src'} that the manual tests are for: run them with "
-                    "`uv run python` in their own checkout",
+                    f"{root / 'src'} that the manual tests are for: run them as their "
+                    "first lines say, in their own checkout",
                     "manual tests must refuse to run unless the Heretic of their "
                     "environment is the code in the src folder of their checkout, "
                     "because a pass is recorded for that code",
