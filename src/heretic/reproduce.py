@@ -13,11 +13,13 @@ from typing import Any, cast
 from urllib.request import urlopen
 
 import cpuinfo
+import httpx
 import questionary
 import torch
 from huggingface_hub import HfApi, hf_hub_download
 from huggingface_hub.utils import (
     GatedRepoError,
+    OfflineModeIsEnabled,
     disable_progress_bars,
     enable_progress_bars,
 )
@@ -25,6 +27,7 @@ from questionary import Choice, Style
 from rich.table import Table
 
 from .config import Settings
+from .errors import HereticError
 from .system import (
     get_accelerator_info_dict,
     get_heretic_version_info,
@@ -113,6 +116,8 @@ def collect_reproducibles(path: str):
             print(" [green]downloaded[/]")
 
             downloaded += 1
+    except (OfflineModeIsEnabled, httpx.TransportError) as error:
+        raise HereticError(f"Can't reach the Hugging Face Hub: {error}") from error
     finally:
         enable_progress_bars()
 
@@ -389,6 +394,7 @@ def check_environment(
                 ],
                 style=Style([("highlighted", "reverse")]),
             ),
+            "ignore_mismatches",
         )
     else:
         # There are no mismatches at all, so there is nothing to confirm.

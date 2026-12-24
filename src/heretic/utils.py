@@ -33,6 +33,7 @@ from questionary import Question
 from rich.console import Console
 
 from .config import DatasetSpecification, Settings, SingleDatasetSpecification
+from .errors import ConfigurationError
 from .system import (
     get_accelerator_info_dict,
     get_cpu_info_dict,
@@ -126,12 +127,26 @@ def format_exception(error: Exception) -> str:
     return traceback.format_exc().strip()
 
 
-def ask_if_unset(value: T, question: Question, unsafe: bool = False) -> T:
+def ask_if_unset(
+    value: T | None, question: Question, setting: str | None, unsafe: bool = False
+) -> T | None:
+    """
+    Returns the value, or asks the question if the value is unset. `setting`
+    names what gives the value without asking, if there is anything.
+    """
     if value is None:
-        if unsafe:
-            return question.unsafe_ask()
-        else:
-            return question.ask()
+        try:
+            if unsafe:
+                return question.unsafe_ask()
+            else:
+                return question.ask()
+        except EOFError:
+            # Standard input is closed, as in a script or in a container without -i.
+            raise ConfigurationError(
+                "Standard input is closed, so heretic can't ask questions. "
+                + (f"Set {setting} beforehand, or run" if setting else "Run")
+                + " heretic in an interactive terminal."
+            ) from None
     else:
         return value
 

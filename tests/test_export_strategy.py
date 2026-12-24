@@ -120,7 +120,7 @@ class ObtainExportStrategyTests(unittest.TestCase):
                 with (
                     patch(
                         "heretic.main.ask_if_unset",
-                        side_effect=lambda value, question, unsafe=False: (
+                        side_effect=lambda value, question, setting, unsafe=False: (
                             question.ask()
                         ),
                     ),
@@ -151,7 +151,9 @@ class ObtainExportStrategyTests(unittest.TestCase):
             patch("heretic.main.print") as output,
             patch(
                 "heretic.main.ask_if_unset",
-                side_effect=lambda value, question, unsafe=False: question.ask(),
+                side_effect=lambda value, question, setting, unsafe=False: (
+                    question.ask()
+                ),
             ),
             patch("heretic.main.questionary.select") as select,
         ):

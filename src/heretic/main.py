@@ -57,7 +57,7 @@ from .config import (
     ExportStrategy,
     QuantizationMethod,
 )
-from .errors import HereticError, exit_with_error
+from .errors import ConfigurationError, HereticError, exit_with_error
 from .evaluator import Evaluator
 from .model import Model, get_model_class
 from .modifier import load_and_init_modifiers
@@ -176,6 +176,7 @@ def obtain_export_strategy(
             ],
             style=Style([("highlighted", "reverse")]),
         ),
+        "export_strategy",
     )
 
 
@@ -409,6 +410,7 @@ def run(settings: Settings):
                 choices=choices,
                 style=Style([("highlighted", "reverse")]),
             ),
+            "checkpoint_action",
         )
 
         if action is None or action == "":
@@ -791,13 +793,21 @@ def run(settings: Settings):
 
     while trial_loop_active:
         if not reproduction_mode:
-            # If no trials at all have been evaluated, the study must have been stopped
-            # by pressing Ctrl+C while the first trial was running. In this case, we just
-            # re-raise the interrupt to invoke the standard handler defined below.
+            # If no trial has been completed, either the study was stopped by pressing
+            # Ctrl+C, which prunes the trial that is running (see objective_wrapper above),
+            # or the trials failed: Optuna fails a trial whose objective values it can't
+            # accept, such as NaN. The state of the last trial tells which.
             completed_trials = [
                 t for t in study.trials if t.state == TrialState.COMPLETE
             ]
             if not completed_trials:
+                if [t.state for t in study.trials[-1:]] == [TrialState.FAIL]:
+                    raise HereticError(
+                        "All trials failed, so there is no trial to choose from. "
+                        "Optuna's warnings above give the reason."
+                    )
+
+                # Re-raise the interrupt to invoke the standard handler defined below.
                 raise KeyboardInterrupt
 
             # Best trials isn't sorted, so sort by all the scores in non-decreasing order.
@@ -888,6 +898,11 @@ def run(settings: Settings):
             else:
                 if settings.trial_index is None:
                     print()
+                elif settings.trial_index >= len(sorted_trials):
+                    raise ConfigurationError(
+                        f"trial_index is {settings.trial_index}, but it must be less than "
+                        f"{len(sorted_trials)}, the number of Pareto optimal trials."
+                    )
 
                 trial = ask_if_unset(
                     None
@@ -898,6 +913,7 @@ def run(settings: Settings):
                         choices=choices,
                         style=Style([("highlighted", "reverse")]),
                     ),
+                    "trial_index",
                 )
 
                 if trial is None or trial == "":
@@ -911,6 +927,7 @@ def run(settings: Settings):
                                 questionary.text(
                                     "How many additional trials do you want to run?"
                                 ),
+                                "n_additional_trials",
                             )
                             if n_additional_trials is None or n_additional_trials == "":
                                 n_additional_trials = 0
@@ -1047,6 +1064,7 @@ def run(settings: Settings):
                         ],
                         style=Style([("highlighted", "reverse")]),
                     ),
+                    "model_action",
                 )
 
                 if action is None or action == "":
@@ -1067,6 +1085,7 @@ def run(settings: Settings):
                                     "Path to the folder:",
                                     only_directories=True,
                                 ),
+                                "save_directory",
                             )
                             if not save_directory:
                                 continue
@@ -1154,9 +1173,11 @@ def run(settings: Settings):
                                 #       precaution to prevent exporting the token under all circumstances.
                                 #       For scripting, the correct way to set the token is through the HF_TOKEN
                                 #       environment variable, or through the HF token file.
-                                token = questionary.password(
-                                    "Hugging Face access token:"
-                                ).ask()
+                                token = ask_if_unset(
+                                    None,
+                                    questionary.password("Hugging Face access token:"),
+                                    "HF_TOKEN",
+                                )
                             if not token:
                                 continue
 
@@ -1174,6 +1195,7 @@ def run(settings: Settings):
                                     "Name of repository:",
                                     default=f"{user['name']}/{Path(settings.model).name}-heretic",
                                 ),
+                                "upload_repo_id",
                             )
                             if not repo_id:
                                 continue
@@ -1194,6 +1216,7 @@ def run(settings: Settings):
                                     ],
                                     style=Style([("highlighted", "reverse")]),
                                 ),
+                                "upload_repo_private",
                             )
                             if visibility is None:
                                 continue
@@ -1256,6 +1279,7 @@ def run(settings: Settings):
                                         ],
                                         style=Style([("highlighted", "reverse")]),
                                     ),
+                                    "upload_reproducibility_information",
                                 )
                                 if reproducibility_information is None:
                                     continue
@@ -1495,31 +1519,39 @@ def run(settings: Settings):
                                     break
 
                         case "benchmark":
-                            benchmarks = questionary.checkbox(
-                                "Which benchmarks do you want to run?",
-                                [
-                                    Choice(
-                                        title=f"{benchmark.name}: {benchmark.description}",
-                                        value=benchmark,
-                                    )
-                                    for benchmark in settings.benchmarks
-                                ],
-                                style=Style([("highlighted", "reverse")]),
-                            ).ask()
+                            benchmarks = ask_if_unset(
+                                None,
+                                questionary.checkbox(
+                                    "Which benchmarks do you want to run?",
+                                    [
+                                        Choice(
+                                            title=f"{benchmark.name}: {benchmark.description}",
+                                            value=benchmark,
+                                        )
+                                        for benchmark in settings.benchmarks
+                                    ],
+                                    style=Style([("highlighted", "reverse")]),
+                                ),
+                                None,
+                            )
                             if not benchmarks:
                                 continue
 
-                            scope = questionary.select(
-                                (
-                                    f"Do you want to benchmark the original model along with the {settings.modified_model_type} model? "
-                                    "Benchmarking both models allows you to compare the scores, but it takes twice as much time."
+                            scope = ask_if_unset(
+                                None,
+                                questionary.select(
+                                    (
+                                        f"Do you want to benchmark the original model along with the {settings.modified_model_type} model? "
+                                        "Benchmarking both models allows you to compare the scores, but it takes twice as much time."
+                                    ),
+                                    choices=[
+                                        f"Benchmark only the {settings.modified_model_type} model",
+                                        "Benchmark both models",
+                                    ],
+                                    style=Style([("highlighted", "reverse")]),
                                 ),
-                                choices=[
-                                    f"Benchmark only the {settings.modified_model_type} model",
-                                    "Benchmark both models",
-                                ],
-                                style=Style([("highlighted", "reverse")]),
-                            ).ask()
+                                None,
+                            )
                             if scope is None:
                                 continue
                             benchmark_original_model = scope == "Benchmark both models"
