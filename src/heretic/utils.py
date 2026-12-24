@@ -24,7 +24,7 @@ from datasets import DatasetDict, ReadInstruction, load_dataset, load_from_disk
 from datasets.config import DATASET_STATE_JSON_FILENAME
 from datasets.download.download_manager import DownloadMode
 from datasets.utils.info_utils import VerificationMode
-from huggingface_hub.utils import validate_repo_id
+from huggingface_hub.utils import HFValidationError, validate_repo_id
 from optuna import Trial
 from optuna.study import StudyDirection
 from optuna.trial import FrozenTrial
@@ -193,26 +193,58 @@ def _load_prompts_single(
     path = specification.dataset
     split_str = specification.split
 
+    def split_slice(split: str, length: int) -> tuple[int, int]:
+        """
+        Resolves the split like get_split_slice. A split that it can't parse
+        is a mistake in the specification.
+        """
+        try:
+            return get_split_slice(split, length)
+        except ValueError as error:
+            raise ConfigurationError(
+                f'The split "{split_str}" of dataset {path} is not valid'
+            ) from error
+
     if os.path.isfile(path):
-        # Plain text file with one prompt per line. Empty lines are ignored.
-        with open(path, encoding="utf-8") as file:
-            prompts = [line.strip() for line in file if line.strip()]
+        # Plain text file with one prompt per line. Empty lines are ignored,
+        # and so is a byte order mark at the start of the file.
+        try:
+            with open(path, encoding="utf-8-sig") as file:
+                prompts = [line.strip() for line in file if line.strip()]
+        except UnicodeDecodeError as error:
+            raise ConfigurationError(
+                f"The prompt file {path} is not UTF-8 text ({error})"
+            ) from error
 
         # The split is optional for text files. When given, it selects a subset
         # of the lines using slice notation (e.g. "[:400]"). A synthetic split
         # name is prepended because ReadInstruction expects a named split.
         if split_str is not None:
-            start, end = get_split_slice(f"_{split_str}", len(prompts))
+            start, end = split_slice(f"_{split_str}", len(prompts))
             prompts = prompts[start:end]
     else:
         # All dataset sources require an explicit split and column.
         if split_str is None:
-            raise ValueError(f'The "split" field is required for datasets: {path}')
+            if not os.path.exists(path):
+                raise ConfigurationError(
+                    f'The prompt file {path} does not exist, and a dataset needs the "split" field'
+                )
+            raise ConfigurationError(
+                f'The "split" field is required for datasets: {path}'
+            )
 
         if specification.column is None:
-            raise ValueError(f'The "column" field is required for datasets: {path}')
+            raise ConfigurationError(
+                f'The "column" field is required for datasets: {path}'
+            )
 
-        if is_hf_path(path):
+        try:
+            on_hub = is_hf_path(path)
+        except HFValidationError as error:
+            # Neither an existing path nor a repository ID.
+            raise ConfigurationError(f"The dataset {path} does not exist") from error
+
+        if on_hub:
             # Pin to the latest commit if not already set, so the exact dataset
             # version is recorded for reproducibility.
             if specification.commit is None:
@@ -240,22 +272,50 @@ def _load_prompts_single(
             assert not isinstance(dataset, DatasetDict), (
                 "Loading dataset dicts is not supported"
             )
-            # Parse the split instructions and apply them.
-            start, end = get_split_slice(split_str, len(dataset))
-            dataset = dataset[start:end]
+            # Parse the split instructions and apply them. The indices are a list,
+            # because select() refuses a range that starts at the end of the dataset.
+            start, end = split_slice(split_str, len(dataset))
+            dataset = dataset.select(list(range(start, end)))
         else:
             # Path should be a local directory.
-            dataset = load_dataset(
-                path,
-                name=specification.config,
-                split=split_str,
-                # Don't require the number of examples (lines) per split to be pre-defined.
-                verification_mode=VerificationMode.NO_CHECKS,
-                # But also don't use cached data, as the dataset may have changed on disk.
-                download_mode=DownloadMode.FORCE_REDOWNLOAD,
+            try:
+                dataset = load_dataset(
+                    path,
+                    name=specification.config,
+                    split=split_str,
+                    # Don't require the number of examples (lines) per split to be pre-defined.
+                    verification_mode=VerificationMode.NO_CHECKS,
+                    # But also don't use cached data, as the dataset may have changed on disk.
+                    download_mode=DownloadMode.FORCE_REDOWNLOAD,
+                )
+            except ValueError as error:
+                # Such as a split or config that the folder doesn't have,
+                # or a split that selects nothing.
+                raise ConfigurationError(
+                    f"Could not load the dataset {path}: {error}"
+                ) from error
+
+        if specification.column not in dataset.column_names:
+            raise ConfigurationError(
+                f'The dataset {path} has no column "{specification.column}"; '
+                f"its columns are {dataset.column_names}"
             )
 
         prompts = list(dataset[specification.column])
+
+        # An empty cell, for example, is None.
+        for index, prompt in enumerate(prompts):
+            if not isinstance(prompt, str):
+                raise ConfigurationError(
+                    f"The dataset {path} has a value that is not text at index {index} "
+                    f'of column "{specification.column}" in the split "{split_str}": {prompt!r}'
+                )
+
+    if not prompts:
+        raise ConfigurationError(
+            f"The dataset {path} contains no prompts"
+            + ("" if split_str is None else f' in the split "{split_str}"')
+        )
 
     if specification.prefix:
         prompts = [f"{specification.prefix} {prompt}" for prompt in prompts]

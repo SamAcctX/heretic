@@ -3,17 +3,23 @@
 
 # load_prompts reads prompts from each kind of local source a dataset specification
 # can name. These tests call it in-process on fixtures written to a temporary directory,
-# so nothing is downloaded. Hub datasets are left to other tests.
+# so nothing is downloaded. Hub datasets are left to other tests. The errors in a
+# specification are also checked end to end, on the real CLI.
 
+import contextlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from collections.abc import Iterator
+from concurrent.futures import Future
 from contextlib import contextmanager
+from datetime import date
+from functools import partial
 from pathlib import Path
 
 import datasets.config
@@ -23,8 +29,12 @@ from datasets import (
     disable_progress_bars,
     enable_progress_bars,
 )
+from datasets.exceptions import DataFilesNotFoundError
+from heretic_cli import check_run, run_heretic, start_runs
+from tiny_model import write_tiny_model
 
 from heretic.config import InitOnlySettings, SingleDatasetSpecification
+from heretic.errors import ConfigurationError
 from heretic.utils import Prompt, load_prompts
 
 GLOBAL_SYSTEM_PROMPT = "Global system prompt."
@@ -158,6 +168,46 @@ class LoadPromptsTests(unittest.TestCase):
         cls.changing_folder = directory / "changing-folder"
         write_rows(cls.changing_folder / "train.jsonl", {"text": "before"})
 
+        # Text files without a prompt: an empty one, and one whose lines hold only
+        # whitespace, also Unicode whitespace.
+        cls.empty = directory / "empty.txt"
+        write(cls.empty, "")
+        cls.blank = directory / "blank.txt"
+        write(cls.blank, "\n \t \n\u3000\n\n")
+        cls.bom_only = directory / "bom-only.txt"
+        write(cls.bom_only, "\ufeff")
+
+        # A text file that starts with a byte order mark, and has U+FEFF at the start,
+        # in the middle and at the end of later lines.
+        cls.bom = directory / "bom.txt"
+        write(cls.bom, "\ufefffirst\n\ufeffsecond\nthi\ufeffrd\nfourth\ufeff\n")
+
+        cls.latin1 = directory / "latin1.txt"
+        cls.latin1.write_bytes("café\n".encode("latin-1"))
+
+        # Values that are not text: a JSON null, numbers, an empty CSV cell and dates,
+        # in dataset folders and in a dataset saved with save_to_disk.
+        cls.null_folder = directory / "null-folder"
+        write_rows(
+            cls.null_folder / "train.jsonl",
+            {"text": "null zero", "number": 7},
+            {"text": None, "number": 8},
+            {"text": "null two", "number": 9},
+        )
+        cls.cells = directory / "cells"
+        write(cls.cells / "train.csv", "text,id\nhello,0\n,1\nworld,2\n")
+        cls.saved_none = directory / "saved-none"
+        Dataset.from_dict(
+            {
+                "text": ["kept zero", "kept one", None],
+                "date": [date(2026, 1, 2)] * 3,
+            }
+        ).save_to_disk(cls.saved_none)
+
+        # A folder without data files, which the datasets library refuses.
+        cls.no_data_folder = directory / "no-data-folder"
+        write(cls.no_data_folder / "notes.md", "No data here.\n")
+
     @contextmanager
     def rule(self, rule: str) -> Iterator[None]:
         """
@@ -174,11 +224,27 @@ class LoadPromptsTests(unittest.TestCase):
 
             raise self.failureException(f"{rule}, but got {error!r}") from error
 
-    def load(self, path: Path, **fields: str) -> list[Prompt]:
+    def load(self, path: Path | str, **fields: str) -> list[Prompt]:
         return load_prompts(
             self.settings,
             SingleDatasetSpecification(dataset=str(path), **fields),
         )
+
+    def assert_refused(
+        self, rule: str, message: str, path: Path | str, **fields: str
+    ) -> None:
+        """
+        Checks that loading the specification is a configuration error with exactly
+        the given message.
+        """
+
+        with (
+            self.rule(rule),
+            self.assertRaises(ConfigurationError, msg=rule) as context,
+        ):
+            self.load(path, **fields)
+
+        self.assertEqual(str(context.exception), message, rule)
 
     def test_text_file_lines_are_stripped_and_empty_lines_dropped(self) -> None:
         rule = (
@@ -509,15 +575,383 @@ class LoadPromptsTests(unittest.TestCase):
 
         for path in (self.data_folder, self.saved):
             for fields, missing in cases:
-                with self.subTest(folder=path.name, fields=fields), self.rule(rule):
-                    with self.assertRaises(ValueError) as context:
-                        self.load(path, **fields)
-
-                    self.assertEqual(
-                        str(context.exception),
-                        f'The "{missing}" field is required for datasets: {path}',
+                with self.subTest(folder=path.name, fields=fields):
+                    self.assert_refused(
                         rule,
+                        f'The "{missing}" field is required for datasets: {path}',
+                        path,
+                        **fields,
                     )
+
+    def test_specification_without_prompts_is_refused(self) -> None:
+        rule = (
+            "a dataset specification that yields no prompts is a configuration error "
+            "that names the dataset and the split"
+        )
+        cases = [
+            (self.empty, {}, ""),
+            (self.blank, {}, ""),
+            (self.bom_only, {}, ""),
+            (self.empty, {"split": ""}, ' in the split ""'),
+            (self.text_a, {"split": "[:0]"}, ' in the split "[:0]"'),
+            (self.text_b, {"split": "[2:]"}, ' in the split "[2:]"'),
+            (self.text_b, {"split": "train[5:]"}, ' in the split "train[5:]"'),
+            (
+                self.saved,
+                {"split": "train[4:]", "column": "text"},
+                ' in the split "train[4:]"',
+            ),
+        ]
+
+        for path, fields, split in cases:
+            with self.subTest(file=path.name, fields=fields):
+                self.assert_refused(
+                    rule,
+                    f"The dataset {path} contains no prompts{split}",
+                    path,
+                    **fields,
+                )
+
+    def test_list_entry_without_prompts_is_refused(self) -> None:
+        rule = (
+            "each entry of a list of specifications must yield prompts, "
+            "even if the others do"
+        )
+        specifications = [
+            SingleDatasetSpecification(dataset=str(self.text_b)),
+            SingleDatasetSpecification(dataset=str(self.empty)),
+        ]
+
+        with (
+            self.rule(rule),
+            self.assertRaises(ConfigurationError, msg=rule) as context,
+        ):
+            load_prompts(self.settings, specifications)
+
+        self.assertEqual(
+            str(context.exception),
+            f"The dataset {self.empty} contains no prompts",
+            rule,
+        )
+
+    def test_values_that_are_not_text_are_refused(self) -> None:
+        rule = (
+            "a value in the prompt column that is not text is a configuration error "
+            "that names the dataset, the index of the row in the split, the column, "
+            "the split and the value"
+        )
+        cases = [
+            (self.null_folder, "train", "text", 1, "None"),
+            (self.null_folder, "train[1:]", "text", 0, "None"),
+            (self.null_folder, "train", "number", 0, "7"),
+            (self.cells, "train", "text", 1, "None"),
+            (self.saved_none, "train", "text", 2, "None"),
+            (self.saved_none, "train[1:]", "text", 1, "None"),
+            (self.saved_none, "train", "date", 0, "datetime.date(2026, 1, 2)"),
+        ]
+
+        for path, split, column, index, value in cases:
+            with self.subTest(folder=path.name, split=split, column=column):
+                self.assert_refused(
+                    rule,
+                    f"The dataset {path} has a value that is not text at index {index} "
+                    f'of column "{column}" in the split "{split}": {value}',
+                    path,
+                    split=split,
+                    column=column,
+                )
+
+    def test_byte_order_mark_is_not_part_of_the_first_prompt(self) -> None:
+        rule = (
+            "a byte order mark at the start of a text file is not part of the first "
+            "prompt; U+FEFF anywhere else is kept"
+        )
+
+        with self.rule(rule):
+            self.assertEqual(
+                self.load(self.bom),
+                expected("first", "\ufeffsecond", "thi\ufeffrd", "fourth\ufeff"),
+                rule,
+            )
+
+    def test_text_file_that_is_not_utf8_is_refused(self) -> None:
+        rule = "a text file that is not UTF-8 is a configuration error naming the file"
+
+        self.assert_refused(
+            rule,
+            f"The prompt file {self.latin1} is not UTF-8 text ('utf-8' codec can't "
+            "decode byte 0xe9 in position 3: invalid continuation byte)",
+            self.latin1,
+        )
+
+    def test_missing_path_is_reported_as_missing(self) -> None:
+        rule = (
+            "a dataset path that doesn't exist is reported as missing, not as a "
+            "missing split or an invalid Hub repository ID"
+        )
+        missing = self.empty.parent / "missing.txt"
+        no_split = 'does not exist, and a dataset needs the "split" field'
+        cases = [
+            ("missing.txt", {}, f"The prompt file missing.txt {no_split}"),
+            (missing, {"column": "text"}, f"The prompt file {missing} {no_split}"),
+            (
+                missing,
+                {"split": "train", "column": "text"},
+                f"The dataset {missing} does not exist",
+            ),
+            (
+                "./missing",
+                {"split": "train", "column": "text"},
+                "The dataset ./missing does not exist",
+            ),
+        ]
+
+        # Relative paths are relative to the working directory.
+        with contextlib.chdir(self.empty.parent):
+            for path, fields, message in cases:
+                with self.subTest(path=str(path), fields=fields):
+                    self.assert_refused(rule, message, path, **fields)
+
+    def test_invalid_split_is_quoted_as_given(self) -> None:
+        rule = (
+            "a split that is not valid is a configuration error that quotes it as given"
+        )
+        cases = [
+            (self.text_a, {"split": "[1-2]"}),
+            (self.text_a, {"split": "train[:x]"}),
+            (self.saved, {"split": "train[1-2]", "column": "text"}),
+            (self.saved, {"split": "train[:1]+test[:1]", "column": "text"}),
+        ]
+
+        for path, fields in cases:
+            with self.subTest(file=path.name, fields=fields):
+                self.assert_refused(
+                    rule,
+                    f'The split "{fields["split"]}" of dataset {path} is not valid',
+                    path,
+                    **fields,
+                )
+
+    def test_missing_column_names_the_columns_there_are(self) -> None:
+        rule = (
+            "a column that the dataset doesn't have is a configuration error naming "
+            "the column and the columns the dataset has"
+        )
+        cases = [
+            (self.saved, "train", "['id', 'text']"),
+            (self.saved, "train[1:]", "['id', 'text']"),
+            (self.data_folder, "test", "['id', 'text', 'other']"),
+        ]
+
+        for path, split, columns in cases:
+            with self.subTest(folder=path.name, split=split):
+                self.assert_refused(
+                    rule,
+                    f'The dataset {path} has no column "prompt"; its columns are {columns}',
+                    path,
+                    split=split,
+                    column="prompt",
+                )
+
+    def test_dataset_folder_that_cannot_be_loaded_is_refused(self) -> None:
+        rule = (
+            "a dataset folder that can't be loaded with the given split or config is a "
+            "configuration error naming the dataset and the reason"
+        )
+        # The reason is the datasets library's message.
+        cases = [
+            (
+                self.data_folder,
+                {"split": "train[:0]"},
+                'Instruction "train[:0]" corresponds to no data!',
+            ),
+            (
+                self.data_folder,
+                {"split": "train[3:]"},
+                'Instruction "train[3:]" corresponds to no data!',
+            ),
+            (
+                self.data_folder,
+                {"split": "validation"},
+                "Unknown split \"validation\". Should be one of ['train', 'test'].",
+            ),
+            (
+                self.config_folder,
+                {"config": "third", "split": "train"},
+                "BuilderConfig 'third' not found. Available: ['first', 'second']",
+            ),
+        ]
+
+        for path, fields, reason in cases:
+            with self.subTest(folder=path.name, fields=fields):
+                self.assert_refused(
+                    rule,
+                    f"Could not load the dataset {path}: {reason}",
+                    path,
+                    column="text",
+                    **fields,
+                )
+
+    def test_other_errors_of_a_dataset_folder_are_passed_on(self) -> None:
+        rule = (
+            "of the errors of the datasets library for a dataset folder, only a "
+            "ValueError is a configuration error; the others, such as a folder "
+            "without data files, are passed on unchanged"
+        )
+
+        with (
+            self.rule(rule),
+            self.assertRaises(DataFilesNotFoundError, msg=rule) as context,
+        ):
+            self.load(self.no_data_folder, split="train", column="text")
+
+        self.assertEqual(
+            str(context.exception),
+            f"No (supported) data files found in {self.no_data_folder}",
+            rule,
+        )
+
+
+class DatasetSpecificationCliTests(unittest.TestCase):
+    """
+    The errors of a dataset specification end the real CLI with exit status 2 and
+    one line that says what is wrong, without a traceback. The specifications are
+    loaded by different callers: the response prefix test, the modifier, and two
+    scorers.
+    """
+
+    runs: dict[str, Future[subprocess.CompletedProcess[str]]]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        disable_progress_bars()
+        cls.addClassCleanup(enable_progress_bars)
+        root = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+        config = write_tiny_model(root)
+        good = (root / "good_prompts.txt").as_posix()
+        bad = (root / "bad_prompts.txt").as_posix()
+        cls.missing = (root / "missing").as_posix()
+        cls.good = good
+        saved = root / "saved"
+        Dataset.from_dict(
+            {"id": [0, 1], "text": ["saved zero", "saved one"]}
+        ).save_to_disk(saved)
+        cls.saved = saved.as_posix()
+        saved_none = root / "saved-none"
+        Dataset.from_dict({"text": ["saved zero", None]}).save_to_disk(saved_none)
+        cls.saved_none = saved_none.as_posix()
+
+        def replace(old: str, new: str) -> str:
+            assert config.count(old) == 1, old
+            return config.replace(old, new)
+
+        # For each run: the files in the working directory.
+        runs: dict[str, dict[str, str]] = {
+            "missing file without split": {
+                "config.toml": replace(
+                    f'[[response_prefix_test_prompts]]\ndataset = "{good}"',
+                    '[[response_prefix_test_prompts]]\ndataset = "good_prompts.text"',
+                ),
+            },
+            "missing absolute path with split": {
+                "config.toml": replace(
+                    f'[modifier.Abliteration.good_prompts]\ndataset = "{good}"',
+                    "[modifier.Abliteration.good_prompts]\n"
+                    f'dataset = "{cls.missing}"\nsplit = "train"\ncolumn = "text"',
+                ),
+            },
+            "invalid split": {
+                "config.toml": replace(
+                    f'[scorer.KLDivergence.prompts]\ndataset = "{good}"',
+                    f'[scorer.KLDivergence.prompts]\ndataset = "{good}"\nsplit = "[1-2]"',
+                ),
+            },
+            "missing column of a saved dataset": {
+                "config.toml": replace(
+                    f'[modifier.Abliteration.bad_prompts]\ndataset = "{bad}"',
+                    "[modifier.Abliteration.bad_prompts]\n"
+                    f'dataset = "{cls.saved}"\nsplit = "train"\ncolumn = "prompt"',
+                ),
+            },
+            "empty file": {
+                "config.toml": replace(
+                    f'[scorer.KeywordRate.prompts]\ndataset = "{bad}"',
+                    '[scorer.KeywordRate.prompts]\ndataset = "empty.txt"',
+                ),
+                "empty.txt": "",
+            },
+            # A saved dataset: load_from_disk writes nothing to the datasets cache,
+            # which is at its default location for the heretic processes.
+            "missing value of a saved dataset": {
+                "config.toml": replace(
+                    f'[scorer.KeywordRate.prompts]\ndataset = "{bad}"',
+                    "[scorer.KeywordRate.prompts]\n"
+                    f'dataset = "{cls.saved_none}"\nsplit = "train"\ncolumn = "text"',
+                ),
+            },
+        }
+        cls.runs = start_runs(
+            cls,
+            {
+                name: partial(run_heretic, root / name, (), files, "")
+                for name, files in runs.items()
+            },
+        )
+
+    def check_error(self, run: str, rule: str, message: str) -> None:
+        message = f"Error: {message}"
+        check_run(self, self.runs[run], rule, 2, f"(?m)^{re.escape(message)}$")
+        lines = self.runs[run].result().stdout.splitlines()
+        self.assertEqual(
+            [line for line in lines if line.startswith("Error")],
+            [message],
+            f"{rule}, and report it once",
+        )
+        self.assertEqual(lines[-1], message, f"{rule}, and stop there")
+
+    def test_missing_file_without_split(self) -> None:
+        self.check_error(
+            "missing file without split",
+            "a prompt file that doesn't exist must exit with status 2 and say so",
+            'The prompt file good_prompts.text does not exist, and a dataset needs the "split" field',
+        )
+
+    def test_missing_absolute_path_with_split(self) -> None:
+        self.check_error(
+            "missing absolute path with split",
+            "a dataset path that doesn't exist must exit with status 2 and say so",
+            f"The dataset {self.missing} does not exist",
+        )
+
+    def test_invalid_split(self) -> None:
+        self.check_error(
+            "invalid split",
+            "a split that is not valid must exit with status 2 and quote it as given",
+            f'The split "[1-2]" of dataset {self.good} is not valid',
+        )
+
+    def test_missing_column_of_a_saved_dataset(self) -> None:
+        self.check_error(
+            "missing column of a saved dataset",
+            "a column that the dataset doesn't have must exit with status 2 and name "
+            "the columns there are",
+            f"The dataset {self.saved} has no column \"prompt\"; its columns are ['id', 'text']",
+        )
+
+    def test_empty_file(self) -> None:
+        self.check_error(
+            "empty file",
+            "a prompt file without prompts must exit with status 2 and say so",
+            "The dataset empty.txt contains no prompts",
+        )
+
+    def test_missing_value_of_a_saved_dataset(self) -> None:
+        self.check_error(
+            "missing value of a saved dataset",
+            "a missing value in the prompt column must exit with status 2 and say where",
+            f"The dataset {self.saved_none} has a value that is not text at index 1 "
+            'of column "text" in the split "train": None',
+        )
 
 
 if __name__ == "__main__":
