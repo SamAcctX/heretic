@@ -125,3 +125,5 @@ The unit tests are written with Python's built-in `unittest` framework.
 cd tests
 python -m unittest
 ```
+
+The **GitHub CI** runs them with `python tests/run_unit_tests.py`: each test file in a process of its own, several at a time, and a file that runs no test or takes longer than 20 minutes fails.

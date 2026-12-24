@@ -11,6 +11,7 @@ import sys
 import sysconfig
 import tempfile
 import threading
+import time
 import unittest
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -22,6 +23,11 @@ T = TypeVar("T")
 
 # The installed console script: the tests run the real CLI in a subprocess.
 HERETIC = Path(sysconfig.get_path("scripts")) / "heretic"
+
+# run_unit_tests.py runs several test files at a time. In this variable, it names
+# a folder with one file per heretic process that may run at a time, in all of
+# them together: each takes hundreds of megabytes of memory.
+SLOTS_VARIABLE = "UNIT_TEST_HERETIC_SLOTS"
 
 
 def heretic_environment(variables: Mapping[str, str] = os.environ) -> dict[str, str]:
@@ -49,6 +55,37 @@ def heretic_environment(variables: Mapping[str, str] = os.environ) -> dict[str, 
     # started at the same time slow each other down.
     environment["OMP_NUM_THREADS"] = "1"
     return environment
+
+
+@contextlib.contextmanager
+def heretic_slot() -> Iterator[None]:
+    """
+    Holds one of the slots for a heretic process, after waiting for a free one.
+    Without the variable that names their folder, there is no limit.
+    """
+
+    folder = os.environ.get(SLOTS_VARIABLE)
+
+    if folder is None:
+        yield
+        return
+
+    # Only where run_unit_tests.py runs: Windows does not have this module.
+    import fcntl
+
+    while True:
+        for slot in Path(folder).iterdir():
+            # The lock ends with the file, also if the test process is stopped.
+            with open(slot, "rb") as file:
+                try:
+                    fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    continue
+
+                yield
+                return
+
+        time.sleep(0.1)
 
 
 def run_heretic(
@@ -81,15 +118,19 @@ def run_heretic(
     timer = threading.Timer(timeout, kill)
 
     try:
-        with subprocess.Popen(
-            [HERETIC, *arguments],
-            cwd=directory,
-            env=heretic_environment(),
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            encoding="utf-8",
-        ) as process:
+        # The slot is held until heretic has ended.
+        with (
+            heretic_slot(),
+            subprocess.Popen(
+                [HERETIC, *arguments],
+                cwd=directory,
+                env=heretic_environment(),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                encoding="utf-8",
+            ) as process,
+        ):
             assert process.stdin is not None and process.stdout is not None
             timer.start()
             process.stdin.write(keys)

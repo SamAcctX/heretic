@@ -10,6 +10,8 @@ jobs:
   checks:
     name: Check and build (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    # Stops a job that hangs, long before GitHub's limit of six hours.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -51,7 +53,7 @@ jobs:
           # it makes every start of Heretic take several times as long.
           PYTHON: ${{ matrix.python-version == '3.14' && 'coverage run' || 'python' }}
         run: |
-          uv run $PYTHON -m unittest discover -s tests -p 'test_*.py'
+          uv run $PYTHON tests/run_unit_tests.py
           uv run $PYTHON tests/run_tests.py 2>&1
 
       - name: Check test coverage
