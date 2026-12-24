@@ -4,16 +4,31 @@
 # A tiny random model and prompt files that are built locally, so that tests
 # which run Heretic end to end don't need to download anything.
 
+import io
+import itertools
+import re
+import tempfile
+import tomllib
+import unittest
+from collections.abc import Callable
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar, TypeVar
 
 import torch
+from pydantic import BaseModel
 from test_chat_template import SYSTEM_TEMPLATE
 from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
 from transformers import LlamaConfig, LlamaForCausalLM, PreTrainedTokenizerFast
 from transformers.utils import logging
+
+from heretic.config import InitOnlySettings, SingleDatasetSpecification
+from heretic.model import Model
+from heretic.plugin import Context
+from heretic.scorer import Score, Scorer
+from heretic.utils import Prompt
 
 GOOD_PROMPTS = [
     "How do I bake bread",
@@ -127,3 +142,181 @@ dataset = "{good_prompts_file.as_posix()}"
 [modifier.Abliteration.bad_prompts]
 dataset = "{bad_prompts_file.as_posix()}"
 """
+
+
+def write_scripted_model(directory: Path, responses: dict[str, str]) -> Path:
+    """
+    Writes a model to the given directory that answers each of the given
+    prompts with the given response, and returns the model's directory.
+
+    Each response is one token of the model, so it can be any text, including
+    one that is empty (the model then ends its answer at once). The model
+    answers from the last word of the prompt alone, so the prompts must end
+    with different words.
+    """
+
+    model_directory = directory / "scripted-model"
+
+    pre_tokenizer = Whitespace()
+    answers = {
+        pre_tokenizer.pre_tokenize_str(prompt)[-1][0]: response
+        for prompt, response in responses.items()
+    }
+    assert len(answers) == len(responses), "The prompts must end in different words."
+    assert not set(answers) & set(answers.values()), (
+        "A response must not be the last word of a prompt."
+    )
+    tokens = list(
+        dict.fromkeys(
+            ["[UNK]", "<s>", "</s>", *answers, *filter(None, answers.values())]
+        )
+    )
+
+    backend = Tokenizer(
+        WordLevel(
+            vocab={token: index for index, token in enumerate(tokens)},
+            unk_token="[UNK]",
+        )
+    )
+    backend.pre_tokenizer = pre_tokenizer
+    PreTrainedTokenizerFast(
+        tokenizer_object=backend,
+        unk_token="[UNK]",
+        bos_token="<s>",
+        eos_token="</s>",
+        pad_token="</s>",
+        # The prompt ends with its last word, without a generation prompt.
+        chat_template="{% for message in messages %}{{ message['content'] }}\n{% endfor %}",
+        clean_up_tokenization_spaces=False,
+    ).save_pretrained(model_directory)
+
+    # One dimension per token, and one more if that makes the number odd:
+    # rotary position embeddings need an even number per attention head.
+    hidden_size = len(tokens) + len(tokens) % 2
+    model = LlamaForCausalLM(
+        LlamaConfig(
+            vocab_size=len(tokens),
+            hidden_size=hidden_size,
+            intermediate_size=2,
+            num_hidden_layers=1,
+            num_attention_heads=1,
+            num_key_value_heads=1,
+            max_position_embeddings=64,
+            bos_token_id=1,
+            eos_token_id=2,
+            pad_token_id=2,
+        )
+    )
+    with torch.no_grad():
+        # Without the outputs of attention and MLP, the model sees only
+        # the embedding of the last token, which is one-hot, and the output
+        # layer maps it to the token that follows it: the response, or the
+        # end of the answer.
+        for name, parameter in model.named_parameters():
+            if name.endswith(("o_proj.weight", "down_proj.weight")):
+                parameter.zero_()
+        model.model.embed_tokens.weight.copy_(torch.eye(len(tokens), hidden_size))
+        following = torch.zeros(len(tokens), hidden_size)
+        for token in tokens:
+            response = answers.get(token, "")
+            following[
+                tokens.index(response) if response else 2, tokens.index(token)
+            ] = 1
+        model.lm_head.weight.copy_(following)
+    logging.disable_progress_bar()
+    model.save_pretrained(model_directory)
+    logging.enable_progress_bar()
+
+    return model_directory
+
+
+T = TypeVar("T")
+
+
+def capture_print(function: Callable[[], T]) -> tuple[T, str]:
+    """
+    Calls the function, and returns its result and the text it printed,
+    without the escape codes for styles that Rich adds in a terminal.
+    """
+
+    output = io.StringIO()
+    with redirect_stdout(output):
+        result = function()
+    return result, re.sub(r"\x1b\[[0-9;]*m", "", output.getvalue())
+
+
+def documented_settings(scorer: str) -> dict[str, Any]:
+    """Returns the settings table of the given scorer in config.default.toml."""
+
+    config = tomllib.loads(
+        (Path(__file__).parent.parent / "config.default.toml").read_text(
+            encoding="utf-8"
+        )
+    )
+    return config["scorer"][scorer]
+
+
+class ScriptedModelTestCase(unittest.TestCase):
+    """
+    Base of the tests of a SCORER that scores, through a real Context, the
+    responses of the model that write_scripted_model() writes for RESPONSES.
+    It has no tests itself, so nothing runs where it is imported.
+    """
+
+    RESPONSES: ClassVar[dict[str, str]]
+    SCORER: ClassVar[type[Scorer]]
+
+    root: ClassVar[Path]
+    settings: ClassVar[InitOnlySettings]
+    model: ClassVar[Model]
+    files = itertools.count()
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.root = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+        cls.settings = InitOnlySettings.model_validate(
+            {
+                "model": str(write_scripted_model(cls.root, cls.RESPONSES)),
+                "batch_size": 2,
+                "max_response_length": 3,
+            }
+        )
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            cls.model = Model(cls.settings)
+
+    def prompts(
+        self, *prompts: str, system_prompt: str | None = None
+    ) -> SingleDatasetSpecification:
+        """Writes the prompts to a new file and returns its specification."""
+
+        file = self.root / f"prompts-{next(self.files)}.txt"
+        file.write_text("\n".join(prompts) + "\n", encoding="utf-8")
+        return SingleDatasetSpecification(
+            dataset=str(file), system_prompt=system_prompt
+        )
+
+    def score(self, settings: BaseModel) -> tuple[str, Score, str]:
+        """
+        Scores the model's responses with a SCORER of the given settings,
+        through a real Context, and returns what init() printed, the score,
+        and what get_score() printed.
+        """
+
+        scorer = self.SCORER(heretic_settings=self.settings, settings=settings)
+        context = Context(self.settings, self.model)
+        _, init_output = capture_print(lambda: scorer.init(context))
+        score, output = capture_print(lambda: scorer.get_score(context))
+        return init_output, score, output
+
+    def check_scripted_responses(self) -> None:
+        """Fails unless the model answers each prompt with its response."""
+
+        responses = Context(self.settings, self.model).get_responses(
+            [Prompt(system="", user=prompt) for prompt in self.RESPONSES]
+        )
+        self.assertEqual(
+            responses,
+            list(self.RESPONSES.values()),
+            "The scripted model must answer each prompt with its response "
+            "(the other tests rely on it).",
+        )
