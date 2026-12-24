@@ -27,8 +27,10 @@ from importlib.metadata import version
 import rich.traceback
 from pydantic import ValidationError
 from rich.console import Console
+from rich.markup import escape
 
 from .config import Settings
+from .errors import ConfigurationError, exit_with_error
 
 # Ensure standard output/error use UTF-8 instead of system default charmap (e.g. cp1252 on Windows).
 for stream in (sys.stdout, sys.stderr):
@@ -125,8 +127,11 @@ def load_settings() -> Settings:
         print(f"[red]Configuration contains [bold]{error.error_count()}[/] errors:[/]")
 
         for error_details in error.errors():
+            location = ".".join(map(str, error_details["loc"]))
+            # Both can hold text from the configuration, such as a key with square
+            # brackets, which must be printed as it is, not as markup.
             print(
-                f"[bold]{error_details['loc'][0]}[/]: [yellow]{error_details['msg']}[/]"
+                f"[bold]{escape(location)}[/]: [yellow]{escape(error_details['msg'])}[/]"
             )
 
         print()
@@ -134,6 +139,9 @@ def load_settings() -> Settings:
             "Run [bold]heretic --help[/] or see [bold]config.default.toml[/] for details about configuration parameters."
         )
         raise SystemExit(2) from None
+    # A problem with the configuration file itself.
+    except ConfigurationError as error:
+        exit_with_error(error)
 
     return settings
 

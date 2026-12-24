@@ -133,6 +133,7 @@ def load_and_init_modifiers(
             settings.model_extra,
             "modifier",
             instance_name,
+            allow_unknown_keys=settings.unknown_keys_allowed,
         )
 
         modifier = modifier_cls(

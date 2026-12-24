@@ -2,26 +2,32 @@
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
 import os
+import tomllib
 from enum import Enum
-from typing import Annotated, Any, Literal, Self, TypeAlias
+from typing import Annotated, Any, ClassVar, Literal, Self, TypeAlias
 
 from pydantic import (
     BaseModel,
     BeforeValidator,
+    ConfigDict,
     Field,
+    ModelWrapValidatorHandler,
     ValidationError,
     field_validator,
     model_validator,
 )
-from pydantic_core import PydanticKnownError
+from pydantic_core import InitErrorDetails, PydanticKnownError
 from pydantic_settings import (
     BaseSettings,
     CliSettingsSource,
     EnvSettingsSource,
+    InitSettingsSource,
     PydanticBaseSettingsSource,
     SettingsConfigDict,
     TomlConfigSettingsSource,
 )
+
+from .errors import ConfigurationError
 
 # !!!IMPORTANT!!!
 #
@@ -76,6 +82,8 @@ class ExportStrategy(str, Enum):
 
 
 class SingleDatasetSpecification(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     dataset: str = Field(
         description="Hugging Face dataset ID, or path to dataset on disk."
     )
@@ -132,6 +140,8 @@ class ScorerConfig(BaseModel):
     - { plugin = "<plugin>", optimization = "<optimization>", instance_name = "<optional>" }
     """
 
+    model_config = ConfigDict(extra="forbid")
+
     plugin: str = Field(
         description=(
             "Plugin to load. Either a file path with class name "
@@ -182,6 +192,8 @@ class ModifierConfig(BaseModel):
     - { plugin = "<plugin>", instance_name = "<optional>" }
     """
 
+    model_config = ConfigDict(extra="forbid")
+
     plugin: str = Field(
         description=(
             "Plugin to load. Either a file path with class name "
@@ -217,6 +229,8 @@ class ModifierConfig(BaseModel):
 
 
 class BenchmarkSpecification(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     task: str = Field(
         description="Task ID of the benchmark in the Language Model Evaluation Harness."
     )
@@ -228,13 +242,66 @@ class BenchmarkSpecification(BaseModel):
     )
 
 
-def _config_path() -> str:
+def settings_path(settings: Any, location: tuple[int | str, ...]) -> list[int | str]:
+    """
+    Returns the keys and indexes of a pydantic error location that are in the
+    settings, leaving out the names of union members that pydantic adds to it
+    (such as `SingleDatasetSpecification`).
+    """
+    path = []
+    for key in location:
+        if (isinstance(settings, dict) and key in settings) or (
+            isinstance(settings, list) and isinstance(key, int) and key < len(settings)
+        ):
+            path.append(key)
+            settings = settings[key]
+    return path
+
+
+def _config_file_settings(settings_cls: type[BaseSettings]) -> TomlConfigSettingsSource:
+    """
+    Reads the configuration file that HERETIC_CONFIG_FILE names, which must exist,
+    or else config.toml in the working directory, if it exists.
+    """
     path = os.environ.get("HERETIC_CONFIG_FILE", "config.toml")
 
-    if "HERETIC_CONFIG_FILE" in os.environ and not os.path.isfile(path):
-        raise SystemExit(f"heretic: configuration file {path} does not exist")
+    if not path:
+        raise ConfigurationError("HERETIC_CONFIG_FILE is empty")
 
-    return path
+    # A link to nothing is not a file either.
+    if os.path.lexists(path):
+        if not os.path.isfile(path):
+            raise ConfigurationError(f"Configuration file '{path}' is not a file")
+    elif "HERETIC_CONFIG_FILE" in os.environ:
+        raise ConfigurationError(f"Configuration file '{path}' does not exist")
+
+    try:
+        return TomlConfigSettingsSource(settings_cls, toml_file=path)
+    except OSError as error:
+        raise ConfigurationError(
+            f"Configuration file '{path}' can't be read: {error.strerror}"
+        ) from error
+    # TOML is UTF-8, so text in another encoding is not TOML either.
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
+        raise ConfigurationError(
+            f"Configuration file '{path}' is not valid TOML: {error}"
+        ) from error
+
+
+def _unknown_variables(settings_cls: type[BaseSettings]) -> dict[str, str]:
+    """
+    Returns the HERETIC_* environment variables that name no setting, other than
+    HERETIC_CONFIG_FILE. pydantic-settings reads the variables whatever their case.
+    They are sorted by name, so that the report does not depend on the order of
+    the environment, which a shell that starts heretic may change.
+    """
+    return {
+        name: value
+        for name, value in sorted(os.environ.items())
+        if name.lower().startswith("heretic_")
+        and name.lower()[len("heretic_") :] not in settings_cls.model_fields
+        and name != "HERETIC_CONFIG_FILE"
+    }
 
 
 class Settings(BaseSettings):
@@ -637,10 +704,53 @@ class Settings(BaseSettings):
     # We intentionally allow extra keys so users can provide plugin-specific
     # configuration in TOML tables like `[scorer.KeywordRate]` which are later
     # consumed via `settings.model_extra` (see `plugin.get_plugin_namespace`).
+    # Other extra keys are refused by validate_keys.
     model_config = SettingsConfigDict(extra="allow")
+
+    # Settings stored by heretic are loaded also when they hold keys that are not
+    # settings, such as those of another version of heretic (see InitOnlySettings).
+    unknown_keys_allowed: ClassVar[bool] = False
 
     # The plugin tables are checked for NUL characters too.
     __pydantic_extra__: dict[str, Annotated[Any, BeforeValidator(_reject_nul)]]
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def validate_keys(cls, data: Any, handler: ModelWrapValidatorHandler[Self]) -> Self:
+        errors: list[InitErrorDetails] = []
+
+        if not cls.unknown_keys_allowed:
+            # A key that is neither a setting nor a plugin table, such as a misspelt
+            # setting, or a HERETIC_* variable that names no setting.
+            errors = [
+                InitErrorDetails(type="extra_forbidden", loc=(key,), input=value)
+                for key, value in data.items()
+                if key not in cls.model_fields and key not in ("scorer", "modifier")
+            ]
+
+        try:
+            settings = handler(data)
+        except ValidationError as error:
+            # Each error is located by its path in the settings (the key of a missing
+            # value is not in them), without the names of union members. The keys
+            # that name no setting are reported after these errors.
+            errors = [
+                InitErrorDetails(
+                    type=details["type"],
+                    loc=(
+                        *settings_path(data, details["loc"]),
+                        *(details["loc"][-1:] if details["type"] == "missing" else ()),
+                    ),
+                    input=details["input"],
+                    ctx=details.get("ctx", {}),
+                )
+                for details in error.errors()
+            ] + errors
+
+        if errors:
+            raise ValidationError.from_exception_data(cls.__name__, errors)
+
+        return settings
 
     @field_validator("*", mode="before")
     @classmethod
@@ -738,9 +848,12 @@ class Settings(BaseSettings):
                 cli_kebab_case=True,
             ),
             EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
             dotenv_settings,
             file_secret_settings,
-            TomlConfigSettingsSource(settings_cls, toml_file=_config_path()),
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
         )
 
     @classmethod
@@ -764,6 +877,8 @@ class Settings(BaseSettings):
 
 class InitOnlySettings(Settings):
     """Settings validated only from the values passed in, without reading any source."""
+
+    unknown_keys_allowed: ClassVar[bool] = True
 
     @classmethod
     def settings_customise_sources(

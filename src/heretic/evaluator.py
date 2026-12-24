@@ -74,6 +74,7 @@ class Evaluator:
                 self.settings.model_extra,
                 "scorer",
                 instance_name,
+                allow_unknown_keys=self.settings.unknown_keys_allowed,
             )
 
             scorer = scorer_cls(

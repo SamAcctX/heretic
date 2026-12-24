@@ -94,6 +94,15 @@ def run_tests(directory: Path, **variables: str) -> subprocess.CompletedProcess[
     return run([sys.executable, runner], directory.parent, **variables)
 
 
+def add_failing_test(directory: Path, hash_files: dict[str, dict[str, str]]) -> None:
+    """
+    Adds a test that heretic exits with code 1 for: it refuses the reproduce file.
+    """
+
+    add_test(directory, 'model = ""\nreproduce = "old.json"\n', hash_files)
+    (directory / "old.json").write_text('{"version": "3"}', encoding="utf-8")
+
+
 def add_test(
     directory: Path,
     config: str,
@@ -151,10 +160,10 @@ class RunTestsTests(unittest.TestCase):
         # to save time. Each of them only writes to a directory of its own.
         pool = cls.enterClassContext(ThreadPoolExecutor(max_workers=4))
 
-        # The exit codes of a heretic that can't read its configuration, and of a uv
+        # The exit codes of a heretic that refuses its reproduce file, and of a uv
         # that can't read its own, from runs that don't go through the test runner.
         missing = str(cls.root / "missing.toml")
-        add_test(cls.root / "crash", "this is not toml\n", {})
+        add_failing_test(cls.root / "crash", {})
         crash = pool.submit(run, heretic, cls.root / "crash")
         uv = pool.submit(
             run, ["uv", "run", "heretic"], cls.root, UV_CONFIG_FILE=missing
@@ -206,10 +215,8 @@ class RunTestsTests(unittest.TestCase):
         failing = cls.root / "failing"
         # heretic exits with a non-zero code for these two.
         for name in ("crash-1", "crash-2"):
-            add_test(
-                failing / name,
-                "this is not toml\n",
-                {"SHA256SUMS.linux": {"config.json": WRONG_HASH}},
+            add_failing_test(
+                failing / name, {"SHA256SUMS.linux": {"config.json": WRONG_HASH}}
             )
         # stale has a file left over from an earlier run, whose hash is listed but
         # which the run no longer writes. The hashes of all files that the run

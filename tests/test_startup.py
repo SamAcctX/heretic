@@ -165,8 +165,9 @@ COLOUR = {"FORCE_COLOR": "1", "TTY_COMPATIBLE": "1"}
 # system charmap of Windows.
 OTHER_ENCODINGS = ("ascii", "cp1252")
 
-# Reading this config.toml fails before the settings are validated.
-MALFORMED = 'model = "unused-in-test"\nbatch_size = \n'
+# pydantic-settings fails with this before the settings are validated: the value
+# of a list setting in the environment must be JSON.
+NOT_JSON = {"HERETIC_DTYPES": "float32"}
 
 
 def without_import_log(output: str) -> str:
@@ -357,16 +358,16 @@ class EarlyStartTests(unittest.TestCase):
                     run_python, root / "torch", TORCH_ENVIRONMENT, CHECKED_WITH_TORCH
                 ),
                 "crash": partial(
-                    run_heretic, root / "crash", (), {"config.toml": MALFORMED}, ""
+                    run_heretic, root / "crash", (), {}, "", environment=NOT_JSON
                 ),
                 **{
                     f"crash with {encoding} output": partial(
                         run_heretic,
                         root / encoding,
                         (),
-                        {"config.toml": MALFORMED},
+                        {},
                         "",
-                        environment={"PYTHONIOENCODING": encoding},
+                        environment={"PYTHONIOENCODING": encoding} | NOT_JSON,
                     )
                     for encoding in OTHER_ENCODINGS
                 },
@@ -404,8 +405,8 @@ class EarlyStartTests(unittest.TestCase):
     def test_configuration_error_report(self) -> None:
         rule = (
             "a configuration error must be reported after the banner, every error "
-            "on its own line under the number of errors, and end heretic with exit "
-            "status 2"
+            "on its own line under the number of errors, named by its full location "
+            "(the entry and the key in a list), and end heretic with exit status 2"
         )
         result = run_result(self, self.runs["configuration error"], rule)
         output = without_import_log(result.stdout)
@@ -417,8 +418,8 @@ class EarlyStartTests(unittest.TestCase):
             + r"Configuration contains 4 errors:\n"
             + r"model: [^\n]+\n"
             + r"batch_size: [^\n]+\n"
-            + r"scorers: Input should be [^\n]+\n"
-            + r"scorers: Field required\n"
+            + r"scorers\.0\.optimization: Input should be [^\n]+\n"
+            + r"scorers\.1\.optimization: Field required\n"
             + r"\nRun heretic --help or see config\.default\.toml for details "
             + r"about configuration parameters\.\n\Z",
             f"{rule}\n\n{output}",
@@ -513,7 +514,7 @@ class EarlyStartTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, f"{rule}\n\n{result.stdout}")
         self.assertRegex(
             result.stdout,
-            r"╭─+ Traceback \(most recent call last\) ─+╮[\s\S]*\nTOMLDecodeError: ",
+            r"╭─+ Traceback \(most recent call last\) ─+╮[\s\S]*\nSettingsError: ",
             f"{rule}\n\n{result.stdout}",
         )
 

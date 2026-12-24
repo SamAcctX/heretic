@@ -23,7 +23,7 @@ from typing import (
 from pydantic import BaseModel, ValidationError
 from torch import Tensor
 
-from .config import DatasetSpecification, SingleDatasetSpecification
+from .config import DatasetSpecification, SingleDatasetSpecification, settings_path
 from .config import Settings as HereticSettings
 from .errors import ConfigurationError, HereticError
 from .model import Model
@@ -52,22 +52,6 @@ def get_plugin_namespace(
             f"Plugin namespace [{namespace}] must be a table/object, got {type(cur).__name__}"
         )
     return cur
-
-
-def _settings_path(settings: Any, location: tuple[int | str, ...]) -> list[int | str]:
-    """
-    Returns the keys and indexes of a pydantic error location that are in the
-    settings, leaving out the names of union members that pydantic adds to it
-    (such as `SingleDatasetSpecification`).
-    """
-    path = []
-    for key in location:
-        if (isinstance(settings, dict) and key in settings) or (
-            isinstance(settings, list) and isinstance(key, int)
-        ):
-            path.append(key)
-            settings = settings[key]
-    return path
 
 
 def _table_sets(table: dict[str, Any], path: list[int | str]) -> bool:
@@ -377,6 +361,7 @@ class Plugin:
         model_extra: dict[str, Any] | None,
         top_namespace: str,
         instance_name: str | None,
+        allow_unknown_keys: bool = False,
     ) -> dict[str, Any]:
         """
         Build the raw settings dict for a plugin class and optional instance.
@@ -384,7 +369,9 @@ class Plugin:
         Config rules:
         - Base settings live in `[<top_namespace>.ClassName]` (applies to all instances).
         - Instance overrides live in `[<top_namespace>.ClassName_<instance_name>]` (preferred).
-        - Only merge/validate keys that exist in the plugin Settings schema.
+        - Only keys that exist in the plugin Settings schema are merged/validated.
+          Any other key is a ConfigurationError that names it, unless `allow_unknown_keys`
+          is set (for settings stored by Heretic), in which case it is left out.
         """
         settings_model = cls.get_settings_model()
         if settings_model is None:
@@ -399,11 +386,23 @@ class Plugin:
 
         merged_settings: dict[str, Any] = {}
         allowed_keys = set(settings_model.model_fields.keys())
+        unknown_keys = []
 
         for namespace in namespaces:
             raw_table = get_plugin_namespace(model_extra, namespace)
+            unknown_keys += [
+                f"{namespace}.{k}" for k in raw_table if k not in allowed_keys
+            ]
             filtered = {k: v for k, v in raw_table.items() if k in allowed_keys}
             merged_settings = deep_merge_dicts(merged_settings, filtered)
+
+        if unknown_keys and not allow_unknown_keys:
+            raise ConfigurationError(
+                "Invalid plugin settings: "
+                + "; ".join(
+                    f"{key}: Extra inputs are not permitted" for key in unknown_keys
+                )
+            )
 
         return merged_settings
 
@@ -413,6 +412,7 @@ class Plugin:
         model_extra: dict[str, Any] | None,
         top_namespace: str,
         instance_name: str | None,
+        allow_unknown_keys: bool = False,
     ) -> BaseModel | None:
         """
         Validates the settings of this plugin class and optional instance,
@@ -427,7 +427,9 @@ class Plugin:
         if settings_model is None:
             return None
 
-        raw_settings = cls.get_settings_raw(model_extra, top_namespace, instance_name)
+        raw_settings = cls.get_settings_raw(
+            model_extra, top_namespace, instance_name, allow_unknown_keys
+        )
         try:
             return settings_model.model_validate(raw_settings)
         except ValidationError as error:
@@ -440,7 +442,7 @@ class Plugin:
             )
             located = []
             for details in error.errors():
-                found = _settings_path(raw_settings, details["loc"])
+                found = settings_path(raw_settings, details["loc"])
                 # The key of a missing value is not in the settings.
                 missing = details["loc"][-1:] if details["type"] == "missing" else ()
                 # A value is named in the instance table if that table sets it,

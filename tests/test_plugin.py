@@ -349,6 +349,17 @@ def heretic_settings() -> Settings:
         return Settings(model="dummy")
 
 
+UNKNOWN = "Extra inputs are not permitted"
+
+# A base table and an instance table, each with a key that names no setting.
+TABLES_WITH_UNKNOWN_KEYS = {
+    "scorer": {
+        "DummyPlugin": {"value": 1, "valeu": 2},
+        "DummyPlugin_small": {"nested": {"name": "small"}, "optinal": "x", "nmae": "y"},
+    }
+}
+
+
 class SettingsContractTests(unittest.TestCase):
     def call(self, rule: str, call: Callable[[], object]) -> object:
         """
@@ -556,6 +567,92 @@ class SettingsContractTests(unittest.TestCase):
                 settings,
                 rule,
             )
+
+    def check_unknown_keys(
+        self, rule: str, tables: dict[str, Any], instance_name: str | None, keys: str
+    ) -> None:
+        """
+        Checks that reading and validating the plugin's settings from the given
+        tables are configuration errors that name the given keys.
+        """
+
+        message = f"Invalid plugin settings: {keys}"
+
+        for read in (DummyPlugin.get_settings_raw, DummyPlugin.validate_settings):
+            with self.subTest(read=read.__name__):
+                self.check_error(
+                    rule,
+                    lambda: read(tables, "scorer", instance_name),
+                    ConfigurationError,
+                    message,
+                )
+
+    def test_unknown_key_in_base_table(self) -> None:
+        self.check_unknown_keys(
+            "a key in a plugin table that names no setting of the plugin must be "
+            "a configuration error that names the table and the key",
+            {
+                "scorer": {
+                    "DummyPlugin": TABLES_WITH_UNKNOWN_KEYS["scorer"]["DummyPlugin"]
+                }
+            },
+            None,
+            f"scorer.DummyPlugin.valeu: {UNKNOWN}",
+        )
+
+    def test_unknown_key_in_instance_table(self) -> None:
+        self.check_unknown_keys(
+            "a key in a plugin instance's table that names no setting of the plugin "
+            "must be a configuration error that names the instance table and the key",
+            {
+                "scorer": {
+                    "DummyPlugin_small": TABLES_WITH_UNKNOWN_KEYS["scorer"][
+                        "DummyPlugin_small"
+                    ]
+                }
+            },
+            "small",
+            f"scorer.DummyPlugin_small.optinal: {UNKNOWN}; "
+            f"scorer.DummyPlugin_small.nmae: {UNKNOWN}",
+        )
+
+    def test_unknown_keys_in_both_tables(self) -> None:
+        self.check_unknown_keys(
+            "the keys that name no setting in the base table and in the instance "
+            "table must all be named, each by its table",
+            TABLES_WITH_UNKNOWN_KEYS,
+            "small",
+            f"scorer.DummyPlugin.valeu: {UNKNOWN}; "
+            f"scorer.DummyPlugin_small.optinal: {UNKNOWN}; "
+            f"scorer.DummyPlugin_small.nmae: {UNKNOWN}",
+        )
+
+    def test_stored_settings_tolerate_unknown_keys(self) -> None:
+        rule = (
+            "settings stored by heretic must be read also when their plugin tables "
+            "hold keys that name no setting, such as those of another version, "
+            "leaving those keys out"
+        )
+        self.assertEqual(
+            self.call(
+                rule,
+                lambda: DummyPlugin.get_settings_raw(
+                    TABLES_WITH_UNKNOWN_KEYS, "scorer", "small", allow_unknown_keys=True
+                ),
+            ),
+            {"value": 1, "nested": {"name": "small"}},
+            rule,
+        )
+        self.assertEqual(
+            self.call(
+                rule,
+                lambda: DummyPlugin.validate_settings(
+                    TABLES_WITH_UNKNOWN_KEYS, "scorer", "small", allow_unknown_keys=True
+                ),
+            ),
+            DummySettings(value=1, nested=DummyNestedSettings(name="small")),
+            rule,
+        )
 
 
 NOT_AN_INTEGER = "Input should be a valid integer, unable to parse string as an integer"

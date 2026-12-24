@@ -50,6 +50,7 @@ SEED_TOO_LARGE = "Input should be less than or equal to 4294967295"
 NOT_A_CHECKPOINT_ACTION = "Input should be 'continue' or 'restart'"
 NOT_A_REPRODUCIBILITY_LEVEL = "Input should be 'full', 'basic' or 'none'"
 NUL = "Value error, NUL characters are not allowed"
+UNKNOWN = "Extra inputs are not permitted"
 
 
 def not_a_dtype(dtype: str) -> str:
@@ -120,6 +121,8 @@ DATASETS = Row(
         (DATASET | {"prefix": 5}, NOT_A_STRING, NOT_A_LIST),
         (DATASET | {"suffix": 5}, NOT_A_STRING, NOT_A_LIST),
         (DATASET | {"system_prompt": 5}, NOT_A_STRING, NOT_A_LIST),
+        (DATASET | {"colum": "text"}, UNKNOWN, NOT_A_LIST),
+        ([DATASET | {"colum": "text"}], UNKNOWN, NOT_A_DATASET),
     ],
 )
 
@@ -287,6 +290,7 @@ SETTINGS: dict[str, Row] = {
             ([SCORER | {"instance_name": "a. b"}], DOT_IN_NAME),
             ([SCORER | {"instance_name": "a b"}], SPACE_IN_NAME),
             ([SCORER | {"instance_name": "a\tb"}], SPACE_IN_NAME),
+            ([SCORER | {"instance": "a"}], UNKNOWN),
         ],
     ),
     "modifiers": Row(
@@ -310,6 +314,7 @@ SETTINGS: dict[str, Row] = {
             ([MODIFIER | {"instance_name": "a. b"}], DOT_IN_NAME),
             ([MODIFIER | {"instance_name": "a b"}], SPACE_IN_NAME),
             ([MODIFIER | {"instance_name": "a\tb"}], SPACE_IN_NAME),
+            ([MODIFIER | {"instance_nam": "b"}], UNKNOWN),
         ],
     ),
     "n_trials": Row(
@@ -365,6 +370,7 @@ SETTINGS: dict[str, Row] = {
             ([BENCHMARK | {"task": 5}], NOT_A_STRING),
             ([BENCHMARK | {"name": 5}], NOT_A_STRING),
             ([BENCHMARK | {"description": 5}], NOT_A_STRING),
+            ([BENCHMARK | {"limit": 5}], UNKNOWN),
         ],
     ),
     "max_shard_size": Row(
@@ -599,7 +605,7 @@ NUL_TOML = (
 # What heretic prints for a configuration that is not valid.
 CONFIGURATION_ERROR = (
     r"(?m)^Configuration contains (?P<count>\d+) errors:\n"
-    r"(?P<errors>(?:\w+: .+\n)+)"
+    r"(?P<errors>(?:\S+: .+\n)+)"
     r"\n"
     r"Run heretic --help or see config\.default\.toml "
     r"for details about configuration parameters\.$"
@@ -610,6 +616,41 @@ CONFIGURATION_ERROR = (
 N_TRIALS_TOML = 'model = "org/model"\nn_trials = 1.5\n'
 N_TRIALS_VARIABLE = {"HERETIC_N_TRIALS": "many"}
 N_TRIALS_ARGUMENT = "--n-trials=0"
+
+# Variables that name no setting: in two cases of letters, which pydantic-settings
+# doesn't tell apart; one named like a plugin table, which only config.toml has;
+# and the variable that names the configuration file in lower case, which heretic
+# doesn't read (on Linux, where the case of a variable's name matters). Not in the
+# order of their names, in which they are reported.
+UNKNOWN_VARIABLES = {
+    "HERETIC_N_TRAILS": "2",
+    "heretic_seeed": "1",
+    "HERETIC_SCORER": '{"KeywordRate": {"markers": ["x"]}}',
+    "heretic_config_file": "config.toml",
+}
+# The variable that names the configuration file, and one that is not heretic's,
+# because its name only starts like HERETIC_.
+CONFIG_FILE_VARIABLE = {"HERETIC_CONFIG_FILE": "config.toml"}
+OTHER_VARIABLE = {"HERETICAL_N_TRIALS": "2"}
+
+
+def report(
+    arguments: tuple[str, ...], config: str, environment: dict[str, str]
+) -> list[tuple[str, str]]:
+    """
+    Returns the errors that Settings is refused with when it is built in-process
+    from the given sources, each named by its location as heretic prints it.
+    """
+
+    with isolated_settings_sources(
+        {"config.toml": config}, ("heretic", *arguments), environment
+    ):
+        try:
+            Settings()
+        except ValidationError as error:
+            return [(".".join(map(str, e["loc"])), e["msg"]) for e in error.errors()]
+
+    return []
 
 
 class SettingsTableTests(unittest.TestCase):
@@ -670,6 +711,53 @@ class SettingsTableTests(unittest.TestCase):
                     self.assertEqual(
                         refused, {(name, message) for message in messages}, rule
                     )
+
+    def test_errors_are_located_by_their_path(self) -> None:
+        rule = (
+            "every error must be located by its path in the settings: the keys and "
+            "list indexes down to the value, the key of a missing value included, "
+            "without pydantic's names of the types a setting can take"
+        )
+        values = {
+            "scorers": [SCORER | {"optimization": "sideways"}, {"plugin": "module.S"}],
+            "modifiers": [MODIFIER | {"instance_nam": "b"}],
+            "benchmarks": [BENCHMARK | {"limit": 5}],
+            "batch_size_test_prompts": [{"split": "train"}],
+            "response_prefix_test_prompts": DATASET | {"colum": "text"},
+            "chain_of_thought_blocks": [["<think>"]],
+            "device_map": {"model.layers": ["cpu"]},
+            "max_shard_size": 0,
+        }
+
+        try:
+            InitOnlySettings.model_validate({"model": "org/model"} | values)
+        except ValidationError as error:
+            located = {(e["loc"], e["msg"]) for e in error.errors()}
+        except Exception as error:
+            self.fail(f"{rule}, not raise {error!r}")
+        else:
+            self.fail(f"{rule}; the values are taken")
+
+        self.assertEqual(
+            located,
+            {
+                (("scorers", 0, "optimization"), NOT_AN_OPTIMIZATION),
+                (("scorers", 1, "optimization"), MISSING),
+                (("modifiers", 0, "instance_nam"), UNKNOWN),
+                (("benchmarks", 0, "limit"), UNKNOWN),
+                (("batch_size_test_prompts",), NOT_A_DATASET),
+                (("batch_size_test_prompts", 0, "dataset"), MISSING),
+                (("response_prefix_test_prompts", "colum"), UNKNOWN),
+                (("response_prefix_test_prompts",), NOT_A_LIST),
+                (("chain_of_thought_blocks", 0, 1), MISSING),
+                (("device_map",), NOT_A_STRING),
+                (("device_map", "model.layers"), NOT_AN_INTEGER),
+                (("device_map", "model.layers"), NOT_A_STRING),
+                (("max_shard_size",), NOT_POSITIVE),
+                (("max_shard_size",), NOT_A_STRING),
+            },
+            rule,
+        )
 
     def test_booleans_are_not_integers(self) -> None:
         cases = changed_valid_values(is_integer, lambda _: True)
@@ -791,6 +879,7 @@ class SettingsTableTests(unittest.TestCase):
 
 
 class SettingsSourcesTests(unittest.TestCase):
+    sources: dict[str, tuple[tuple[str, ...], str, dict[str, str]]]
     runs: dict[str, Future[subprocess.CompletedProcess[str]]]
 
     @classmethod
@@ -818,12 +907,16 @@ class SettingsSourcesTests(unittest.TestCase):
             "junk in the environment": (
                 (),
                 "",
-                {f"HERETIC_{name.upper()}": JUNK_TEXT for name in SETTINGS},
+                {f"HERETIC_{name.upper()}": JUNK_TEXT for name in SETTINGS}
+                | UNKNOWN_VARIABLES
+                | CONFIG_FILE_VARIABLE
+                | OTHER_VARIABLE,
             ),
             "all sources": ((N_TRIALS_ARGUMENT,), N_TRIALS_TOML, N_TRIALS_VARIABLE),
             "environment and config.toml": ((), N_TRIALS_TOML, N_TRIALS_VARIABLE),
             "config.toml": ((), N_TRIALS_TOML, {}),
         }
+        cls.sources = runs
         # Every run ends at the validation of the settings, so none needs a model.
         cls.runs = start_runs(
             cls,
@@ -843,13 +936,13 @@ class SettingsSourcesTests(unittest.TestCase):
     def reported(self, run: str, rule: str) -> list[tuple[str, str]]:
         """
         Checks that a run ended as a configuration error, and returns the
-        settings and messages that it reported.
+        locations and messages that it reported.
         """
 
         check_run(self, self.runs[run], rule, 2, CONFIGURATION_ERROR)
         report = re.search(CONFIGURATION_ERROR, self.runs[run].result().stdout)
         assert report is not None
-        errors = re.findall(r"(?m)^(\w+): (.+)$", report["errors"])
+        errors = re.findall(r"(?m)^(\S+): (.+)$", report["errors"])
         self.assertEqual(
             len(errors),
             int(report["count"]),
@@ -857,13 +950,34 @@ class SettingsSourcesTests(unittest.TestCase):
         )
         return errors
 
-    def check_junk(self, run: str, source: str, refusing: set[str]) -> None:
-        rule = (
+    def reported_in_full(self, run: str, rule: str) -> list[tuple[str, str]]:
+        """
+        Checks that a run reported every error that building the settings from
+        its sources gives, with its full location, and returns them.
+        """
+
+        reported = self.reported(run, rule)
+        self.assertEqual(
+            reported,
+            report(*self.sources[run]),
+            f"{rule}; every error must be reported with its full location",
+        )
+        return reported
+
+    def check_junk(
+        self, run: str, source: str, refusing: set[str], rule: str = ""
+    ) -> None:
+        rule = rule or (
             f"a table that holds a list, {source}, must be reported under the name "
             "of every setting that does not take it, with exit status 2"
         )
         self.assertEqual(
-            {name for name, message in self.reported(run, rule)}, refusing, rule
+            {
+                location.partition(".")[0]
+                for location, message in self.reported_in_full(run, rule)
+            },
+            refusing,
+            rule,
         )
 
     def check_n_trials(self, run: str, rule: str, message: str) -> None:
@@ -875,9 +989,9 @@ class SettingsSourcesTests(unittest.TestCase):
             "name of every setting, and a NUL character in a plugin table under the "
             "name of the table, with exit status 2"
         )
-        reported = self.reported("junk in config.toml", rule)
+        reported = self.reported_in_full("junk in config.toml", rule)
         self.assertEqual(
-            {name for name, message in reported},
+            {location.partition(".")[0] for location, message in reported},
             set(SETTINGS) | set(PLUGIN_TABLES),
             rule,
         )
@@ -895,10 +1009,28 @@ class SettingsSourcesTests(unittest.TestCase):
         )
 
     def test_environment(self) -> None:
+        rule = (
+            "a table that holds a list, written as JSON in a HERETIC_* environment "
+            "variable, must be reported under the name of every setting that does not "
+            "take it, and a HERETIC_* variable that names no setting under its own "
+            "name, whatever its case, with exit status 2, HERETIC_SCORER and "
+            "heretic_config_file too, in the order of their names; HERETIC_CONFIG_FILE "
+            "names no setting, but it is valid, and HERETICAL_N_TRIALS is not heretic's"
+        )
         self.check_junk(
             "junk in the environment",
-            "written as JSON in a HERETIC_* environment variable",
-            set(SETTINGS) - ANY_STRING,
+            "",
+            set(SETTINGS) - ANY_STRING | set(UNKNOWN_VARIABLES),
+            rule,
+        )
+        self.assertEqual(
+            [
+                (location, message)
+                for location, message in self.reported("junk in the environment", rule)
+                if location.upper().startswith("HERETIC_")
+            ],
+            [(name, UNKNOWN) for name in sorted(UNKNOWN_VARIABLES)],
+            rule,
         )
 
     def test_command_line_overrides_environment_and_config_file(self) -> None:
