@@ -41,7 +41,7 @@ import torch
 import transformers
 from huggingface_hub import HfApi, ModelCard, ModelCardData
 from lm_eval.models.huggingface import HFLM
-from optuna import Trial, TrialPruned
+from optuna import Study, Trial, TrialPruned
 from optuna.exceptions import ExperimentalWarning
 from optuna.samplers import TPESampler
 from optuna.storages import JournalStorage
@@ -203,6 +203,38 @@ def _decide_what_to_export(strategy: ExportStrategy) -> tuple[bool, bool]:
     )
 
 
+def get_journal_problem(path: str) -> str | None:
+    """
+    Returns what keeps the journal file at the given path from being used,
+    or None if each of its lines is a complete JSON document.
+
+    Optuna reports a broken line only when another line follows it, because
+    another process might still be writing it. A journal whose last line is
+    broken is therefore read without an error, and the next entry is appended
+    to that line, after which the file can't be read at all.
+    """
+    with open(path, "rb") as file:
+        for number, line in enumerate(file, 1):
+            if not line.endswith(b"\n"):
+                return f"line {number}, the last one, is cut off."
+
+            try:
+                json.loads(line)
+            except ValueError:
+                return f"line {number} is not valid JSON."
+
+    return None
+
+
+def count_complete_trials(study: Study) -> int:
+    """
+    Returns how many trials of the study ran to the end. A trial that was
+    interrupted (by Ctrl+C or by the end of the program) or that failed
+    is not among them.
+    """
+    return len(study.get_trials(deepcopy=False, states=(TrialState.COMPLETE,)))
+
+
 def run(settings: Settings):
     if settings.collect_reproducibles is not None:
         collect_reproducibles(settings.collect_reproducibles)
@@ -275,8 +307,6 @@ def run(settings: Settings):
     # Silence the warning about multivariate TPE being experimental.
     warnings.filterwarnings("ignore", category=ExperimentalWarning)
 
-    os.makedirs(settings.study_checkpoint_dir, exist_ok=True)
-
     study_checkpoint_file = os.path.join(
         settings.study_checkpoint_dir,
         "".join(
@@ -286,19 +316,40 @@ def run(settings: Settings):
     )
 
     lock_obj = JournalFileOpenLock(study_checkpoint_file)
-    backend = JournalFileBackend(study_checkpoint_file, lock_obj=lock_obj)
-    storage = JournalStorage(backend)
+    existing_study = None
 
-    try:
-        existing_study = storage.get_all_studies()[0]
-    except IndexError:
-        existing_study = None
+    # Evaluating and reproducing a model don't use the checkpoint, so they don't open it.
+    if settings.evaluate_model is None and not reproduction_mode:
+        try:
+            os.makedirs(settings.study_checkpoint_dir, exist_ok=True)
+        except OSError as error:
+            print(
+                f"[red]Can't create the checkpoint directory [bold]{escape(settings.study_checkpoint_dir)}[/]:[/] {escape(str(error))}"
+            )
+            raise SystemExit(1) from None
 
-    if (
-        existing_study is not None
-        and settings.evaluate_model is None
-        and not reproduction_mode
-    ):
+        backend = JournalFileBackend(study_checkpoint_file, lock_obj=lock_obj)
+        problem = get_journal_problem(study_checkpoint_file)
+
+        if problem is not None:
+            if settings.checkpoint_action != "restart":
+                print(
+                    f"[red]The checkpoint file [bold]{escape(study_checkpoint_file)}[/] can't be used:[/] {problem} "
+                    'To delete the file and start from scratch, set [bold]checkpoint_action[/] to "restart".'
+                )
+                raise SystemExit(1)
+
+            # Starting from scratch doesn't need the previous run.
+            os.truncate(study_checkpoint_file, 0)
+
+        storage = JournalStorage(backend)
+
+        try:
+            existing_study = storage.get_all_studies()[0]
+        except IndexError:
+            pass
+
+    if existing_study is not None:
         choices = []
 
         if existing_study.user_attrs["finished"]:
@@ -638,13 +689,12 @@ def run(settings: Settings):
     # This should free up memory from temporary objects created while initializing modifiers.
     empty_cache()
 
-    trial_index = 0
     start_index = 0
     start_time = time.perf_counter()
 
     def objective(trial: Trial) -> tuple[float, ...]:
-        nonlocal trial_index
-        trial_index += 1
+        # A trial that was interrupted is run again, under the same index.
+        trial_index = count_complete_trials(trial.study) + 1
         trial.set_user_attr("index", trial_index)
 
         ctx = Context(settings=settings, model=model)
@@ -712,28 +762,30 @@ def run(settings: Settings):
             load_if_exists=True,
         )
 
+        def run_trials(n_trials: int) -> None:
+            try:
+                study.optimize(objective_wrapper, n_trials=n_trials)
+            except KeyboardInterrupt:
+                # This additional handler takes care of the small chance that KeyboardInterrupt
+                # is raised just between trials, which wouldn't be caught by the handler
+                # defined in objective_wrapper above.
+                pass
+
+            # Only trials that ran to the end count: an interrupted one is run
+            # again when the study is continued.
+            if count_complete_trials(study) == settings.n_trials:
+                study.set_user_attr("finished", True)
+
         write_plugin_settings_to_config()
         study.set_user_attr("settings", settings.model_dump_json())
         study.set_user_attr("finished", False)
 
-        start_index = trial_index = len(study.trials)
-        if start_index > 0:
+        start_index = count_complete_trials(study)
+        if len(study.trials) > 0:
             print()
             print("Resuming existing study.")
 
-        try:
-            study.optimize(
-                objective_wrapper,
-                n_trials=settings.n_trials - len(study.trials),
-            )
-        except KeyboardInterrupt:
-            # This additional handler takes care of the small chance that KeyboardInterrupt
-            # is raised just between trials, which wouldn't be caught by the handler
-            # defined in objective_wrapper above.
-            pass
-
-        if len(study.trials) == settings.n_trials:
-            study.set_user_attr("finished", True)
+        run_trials(settings.n_trials - start_index)
 
     trial_loop_active = True
 
@@ -873,21 +925,14 @@ def run(settings: Settings):
                     if n_additional_trials == 0:
                         continue
 
-                    settings.n_trials = len(study.trials) + n_additional_trials
+                    settings.n_trials = (
+                        count_complete_trials(study) + n_additional_trials
+                    )
                     write_plugin_settings_to_config()
                     study.set_user_attr("settings", settings.model_dump_json())
                     study.set_user_attr("finished", False)
 
-                    try:
-                        study.optimize(
-                            objective_wrapper,
-                            n_trials=settings.n_trials - len(study.trials),
-                        )
-                    except KeyboardInterrupt:
-                        pass
-
-                    if len(study.trials) == settings.n_trials:
-                        study.set_user_attr("finished", True)
+                    run_trials(n_additional_trials)
 
                     break
 
