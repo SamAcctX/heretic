@@ -16,7 +16,7 @@ For example, when fixing bugs *(e.g. fixing the `response_prefix` logic in `src/
 ### How to test
 
 ```bash
-uv run run_tests.py
+uv run tests/run_tests.py
 ```
 
 ### How to add a new test
@@ -77,7 +77,7 @@ Application     sha256sum.exe                                      0.0.0.0    C:
 3. Run the tests with:
 
 ```bash
-uv run run_tests.py
+uv run tests/run_tests.py
 ```
 
 The output hashes should **FAIL** against the `Valid hashes` in `SHA256SUMS.LABEL` file of the test model you added. This is **expected** since Heretic modifies the model. Without **Step 2**, the test model's folder will be skipped *(and listed as skipped at the end of the run)* because it will not have a checksums file to compare against.
@@ -92,7 +92,7 @@ sha256sum -b * > ../SHA256SUMS.LABEL  # or use windows command.
 5. Re-run the tests with:
 
 ```bash
-uv run run_tests.py
+uv run tests/run_tests.py
 ```
 
 This time, the tests should **PASS** because we added the new hashes which are *expected* to be reproduced on the same system.
@@ -111,9 +111,9 @@ For this, copy the `Actual hash` value for *each* **unidentical** file into a ne
 This time the tests *should* **PASS** because we added the new hashes which are *expected* to be reproduced on the CI.
 
 > [!NOTE]
-> The GitHub CI is usually non-deterministic across different Python versions on which we run the tests, probably due to their internal infrastructure.
+> The GitHub CI runs each job on one of several kinds of CPU, whatever its Python version, and some output files differ between them *(each test prints `CPU capability usage: AVX2` or `AVX512`, which tells some of them apart)*.
 >
-> Due to this, if the tests constantly fail due to hash mismatch for one or more Python versions *(e.g. Python 3.12 and Python 3.14)*, then you may add **alternate** hashes for the same system, i.e. for the GitHub CI.
+> Due to this, if the tests fail due to hash mismatch in some of the jobs, then you may add **alternate** hashes for the same system, i.e. for the GitHub CI.
 >
 > For example, `SHA256SUMS.ci2` and `SHA256SUMS.ci3` files.
 

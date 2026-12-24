@@ -18,6 +18,13 @@ script_directory = Path(__file__).resolve().parent
 
 project_directory = script_directory.parent
 
+# The weights that heretic writes depend on the number of threads that torch uses,
+# and the hash files are for the 2 threads of the CI runners. torch builds with MKL
+# take that number from MKL_NUM_THREADS before OMP_NUM_THREADS.
+heretic_environment = os.environ.copy()
+heretic_environment.pop("MKL_NUM_THREADS", None)
+heretic_environment["OMP_NUM_THREADS"] = "2"
+
 # For tracking failures as (test_name, [failed_files_or_reasons]), successful runs,
 # and tests that were skipped because they have no hash file.
 failed_tests: list[tuple[str, list[str]]] = []
@@ -126,6 +133,7 @@ for test_directory in script_directory.iterdir():
                     test_directory,
                     "heretic",
                 ],
+                env=heretic_environment,
                 check=False,
             )
 

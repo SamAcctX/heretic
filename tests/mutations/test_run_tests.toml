@@ -350,6 +350,7 @@ old = '''
                     test_directory,
                     "heretic",
                 ],
+                env=heretic_environment,
                 check=False,
             )
 
@@ -379,6 +380,7 @@ new = '''
                     test_directory,
                     "heretic",
                 ],
+                env=heretic_environment,
                 check=False,
             )
 
@@ -548,6 +550,7 @@ old = '''
                     test_directory,
                     "heretic",
                 ],
+                env=heretic_environment,
                 check=False,
             )
 
@@ -564,6 +567,7 @@ new = '''
                     test_directory,
                     "heretic",
                 ],
+                env=heretic_environment,
                 check=False,
             )
 
@@ -2089,6 +2093,7 @@ old = '''
                     test_directory,
                     "heretic",
                 ],
+                env=heretic_environment,
                 check=False,
             )
 
@@ -2118,6 +2123,7 @@ new = '''
                     test_directory,
                     "heretic",
                 ],
+                env=heretic_environment,
                 check=False,
             )
 

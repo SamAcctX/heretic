@@ -49,8 +49,11 @@ def child_environment() -> dict[str, str]:
     environment["HF_HUB_OFFLINE"] = "1"
     environment["HF_DATASETS_OFFLINE"] = "1"
     # One thread is enough for the tiny model. With more, the runs that are
-    # started at the same time slow each other down.
+    # started at the same time slow each other down. torch builds with MKL take
+    # the number from MKL_NUM_THREADS first. The test runner has to run heretic
+    # with 2 all the same.
     environment["OMP_NUM_THREADS"] = "1"
+    environment["MKL_NUM_THREADS"] = "1"
     # The virtual environment that the tests run in must not stand in for the one
     # that the test runner has to select with --project.
     environment.pop("VIRTUAL_ENV", None)
@@ -158,9 +161,12 @@ class RunTestsTests(unittest.TestCase):
         )
 
         # The hashes of what heretic writes for the tiny model, from a run of
-        # heretic that doesn't go through the test runner.
+        # heretic that doesn't go through the test runner. The weights depend
+        # on the number of threads, which the test runner sets to 2.
         add_test(cls.root / "reference", config, {})
-        reference = run(heretic, cls.root / "reference")
+        reference = run(
+            heretic, cls.root / "reference", OMP_NUM_THREADS="2", MKL_NUM_THREADS="2"
+        )
 
         if reference.returncode != 0:
             raise AssertionError(
@@ -343,9 +349,10 @@ class RunTestsTests(unittest.TestCase):
             f"{WRONG_HASH}  ./generation_config.json\n",
             encoding="utf-8",
         )
+        # pass-2 prints the number of threads that torch uses.
         add_test(
             passing / "pass-2",
-            config,
+            "print_debug_information = true\n" + config,
             {"SHA256SUMS.linux": {"config.json": hashes["config.json"]}},
         )
         # These three have no hash file. A file whose name has no label
@@ -797,6 +804,26 @@ class RunTestsTests(unittest.TestCase):
             "heretic must be run from the project of the test runner (--project), "
             "even when the folder of the runner holds another project, "
             "and in the directory of the test (--directory).",
+        )
+
+    def test_heretic_is_run_with_two_threads(self) -> None:
+        # The runner was started with OMP_NUM_THREADS=1 and MKL_NUM_THREADS=1.
+        self.check(
+            "torch.get_num_threads() = 2\n" in self.passing.stdout,
+            self.passing,
+            "heretic must be run with 2 threads, the number for which the hash files "
+            "are valid, whatever OMP_NUM_THREADS and MKL_NUM_THREADS the runner was "
+            "started with.",
+        )
+
+    def test_uv_and_heretic_get_the_environment_of_the_runner(self) -> None:
+        # The runner was started with UV_CONFIG_FILE naming missing.toml,
+        # and uv names the file that it can't open.
+        self.check(
+            "missing.toml" in self.uv_failure.stderr,
+            self.uv_failure,
+            "uv and heretic must be started with the environment of the runner, "
+            "apart from the thread count (UV_CONFIG_FILE did not reach uv).",
         )
 
     def test_passed_test_does_not_end_the_run(self) -> None:
