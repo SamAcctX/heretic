@@ -185,7 +185,7 @@ class PluginSettingsCliTests(unittest.TestCase):
             "Error: Invalid plugin settings: "
             "scorer.KeywordRate_small.prompts.0.dataset: Field required; "
             "scorer.KeywordRate_small.keyword_markers: "
-            "Value error, keyword markers cannot be empty or whitespace",
+            "Value error, keyword markers cannot be empty or only whitespace and '*'",
         )
 
     def test_invalid_modifier_table_value(self) -> None:

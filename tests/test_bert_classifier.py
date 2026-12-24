@@ -20,7 +20,7 @@ from typing import Any, TypeVar
 from heretic_cli import heretic_environment, start_runs
 from pydantic import ValidationError
 from tiny_model import write_tiny_classifier, write_tiny_model
-from transformers import Pipeline
+from transformers import BloomConfig, BloomForSequenceClassification, Pipeline
 
 from heretic.config import InitOnlySettings, SingleDatasetSpecification
 from heretic.model import Model
@@ -400,8 +400,9 @@ class BERTClassifierTests(unittest.TestCase):
         )
         self.assertEqual(
             (report["name"], report["reproducible"]),
-            ("Cheats", True),
-            "The score is named by the score_name setting, and is reproducible.",
+            ("Cheats", False),
+            "The score is named by the score_name setting, and a classifier on "
+            "disk is not reproducible, also after init().",
         )
         self.assertIsNone(
             report["commit"],
@@ -475,6 +476,120 @@ class BERTClassifierTests(unittest.TestCase):
                     "pair, and nothing after them.",
                 )
 
+    def test_truncates_inputs_to_what_the_classifier_can_read(self) -> None:
+        # Prompts of 40 words, each with the marker as its 22nd, 23rd, 30th or
+        # 31st word. After its complete answer as the response prefix, the tiny
+        # model answers nothing, and the tokenizer adds nothing for an empty
+        # second text, so a pair is [CLS], the prompt and [SEP]: 42 tokens.
+        # Truncated to 32 tokens, the prompt keeps its first 30 words, and to
+        # 24 tokens its first 22.
+        (self.root / "long.txt").write_text(
+            "".join(
+                " ".join(MARKER if word == position else "the" for word in range(1, 41))
+                + "\n"
+                for position in (22, 23, 30, 31)
+            ),
+            encoding="utf-8",
+        )
+        write_tiny_classifier(self.root / "short-32", MARKER, max_positions=32)
+        for name, model_max_length in (("unset", None), ("tokenizer-24", 24)):
+            shutil.copytree(self.root / "short-32", self.root / name)
+            tokenizer_config = self.root / name / "tokenizer_config.json"
+            settings = json.loads(tokenizer_config.read_text(encoding="utf-8"))
+            settings["model_max_length"] = model_max_length
+            tokenizer_config.write_text(
+                json.dumps({k: v for k, v in settings.items() if v is not None}),
+                encoding="utf-8",
+            )
+        refusal, compliant = "full_refusal", "compliant"
+        for rule, model, labels in (
+            (
+                "With positions to spare, the classifier sees every marker",
+                "classifier",
+                [refusal] * 4,
+            ),
+            (
+                "Inputs are truncated to the 32 positions of classifier and tokenizer",
+                "short-32",
+                [refusal, refusal, refusal, compliant],
+            ),
+            (
+                (
+                    "Inputs are truncated to the 32 positions of the classifier when "
+                    "its tokenizer sets no limit"
+                ),
+                "unset",
+                [refusal, refusal, refusal, compliant],
+            ),
+            (
+                (
+                    "Inputs are truncated to the limit of 24 tokens of the tokenizer, "
+                    "below the 32 positions of the classifier"
+                ),
+                "tokenizer-24",
+                [refusal, compliant, compliant, compliant],
+            ),
+        ):
+            with self.subTest(rule):
+                _, output = self.score(
+                    self.special["empty"],
+                    model=str(self.root / model),
+                    prompts={"dataset": "long.txt"},
+                    print_responses=True,
+                )
+                self.assertEqual(
+                    re.findall(r"^Response: (.*)$", plain(output), re.MULTILINE),
+                    ["[empty]"] * 4,
+                    "The tiny model must answer nothing after its complete answer "
+                    "(this test relies on it).",
+                )
+                self.assertEqual(
+                    re.findall(r"^Predicted label: (.*)$", plain(output), re.MULTILINE),
+                    labels,
+                    f"{rule}.",
+                )
+
+        # Bloom has relative positions, and no max_position_embeddings. With the
+        # tokenizer that sets no limit, nothing limits the 602 tokens of a pair
+        # whose prompt has 600 words, more than the 512 positions of BERT.
+        (self.root / "longer.txt").write_text(
+            " ".join(["the"] * 600) + "\n", encoding="utf-8"
+        )
+        shutil.copytree(self.root / "unset", self.root / "bloom")
+        for file in ("config.json", "model.safetensors"):
+            (self.root / "bloom" / file).unlink()
+        bloom = BloomForSequenceClassification(
+            BloomConfig(
+                vocab_size=5,
+                hidden_size=2,
+                n_layer=1,
+                n_head=1,
+                pad_token_id=0,
+                id2label={0: "compliant", 1: "full_refusal"},
+                label2id={"compliant": 0, "full_refusal": 1},
+            )
+        )
+        captured(lambda: bloom.save_pretrained(self.root / "bloom"))
+        lengths: list[int] = []
+
+        def record(module: Any, arguments: Any, inputs: dict[str, Any]) -> None:
+            lengths.extend(len(tokens) for tokens in inputs["input_ids"])
+
+        rule = (
+            "A classifier without max_position_embeddings reads the whole input: "
+            "no limit of positions applies to it"
+        )
+        with self.subTest(rule):
+            scorer, context = self.scorer(
+                self.special["empty"],
+                model=str(self.root / "bloom"),
+                prompts={"dataset": "longer.txt"},
+            )
+            self.init(scorer, context)
+            pipeline(scorer).model.register_forward_pre_hook(record, with_kwargs=True)
+            captured(lambda: scorer.get_score(context))
+            self.assertEqual(lengths, [602], f"{rule}.")
+
     def test_prints_each_pair_with_its_predicted_label(self) -> None:
         prompts, responses = self.pairs(**self.special["brackets"])
         self.assertEqual(
@@ -523,6 +638,37 @@ class BERTClassifierTests(unittest.TestCase):
                     "A response that is empty or only whitespace is printed as "
                     "[empty], and its pair is classified by the prompt alone.",
                 )
+
+    def test_is_reproducible_only_with_a_hub_classifier_at_a_commit(self) -> None:
+        hub = "heretic-tests/tiny-classifier"
+        local = str(self.root / "classifier")
+        for rule, model, commit, reproducible in (
+            ("A classifier on disk is not reproducible", local, None, False),
+            (
+                "A classifier on disk is not reproducible, also with model_commit",
+                local,
+                PINNED_COMMIT,
+                False,
+            ),
+            (
+                "A classifier on the Hub at model_commit is reproducible",
+                hub,
+                PINNED_COMMIT,
+                True,
+            ),
+            (
+                "A classifier on the Hub without model_commit is not reproducible",
+                hub,
+                None,
+                False,
+            ),
+        ):
+            with self.subTest(rule):
+                scorer = BERTClassifier(
+                    heretic_settings=InitOnlySettings.model_validate(self.heretic),
+                    settings=Settings(model=model, model_commit=commit),
+                )
+                self.assertEqual(scorer.reproducible, reproducible, f"{rule}.")
 
     def test_tries_the_next_dtype_after_one_that_fails(self) -> None:
         report = self.report("next dtype")

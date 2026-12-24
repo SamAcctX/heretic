@@ -5,6 +5,7 @@ import lm_eval
 from lm_eval.models.huggingface import HFLM
 from pydantic import BaseModel, Field, NonNegativeInt
 
+from heretic.errors import ConfigurationError
 from heretic.scorer import Context, Score, Scorer
 
 
@@ -66,9 +67,23 @@ class BenchmarkScore(Scorer):
             # the batch size on every future run.
             self.settings.batch_size = min(hflm.batch_sizes.values())
 
-        benchmark_score = float(
-            results["results"][self.settings.task][self.settings.metric]
-        )
+        reported = results["results"]
+        if self.settings.task in reported:
+            task_results = reported[self.settings.task]
+        else:
+            # A task given as the path of its YAML file is reported by the name
+            # in that file, as the only result.
+            [task_results] = reported.values()
+
+        # The other entries, such as "alias", are not metrics.
+        metrics = {name: value for name, value in task_results.items() if "," in name}
+        if self.settings.metric not in metrics:
+            raise ConfigurationError(
+                f"Unknown metric '{self.settings.metric}' for the benchmark task "
+                f"'{self.settings.task}'. Valid metrics: {list(metrics)}"
+            )
+
+        benchmark_score = float(metrics[self.settings.metric])
 
         return Score(
             value=benchmark_score,

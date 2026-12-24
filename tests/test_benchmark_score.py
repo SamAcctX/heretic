@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from tiny_model import documented_settings, write_tiny_model
 
 from heretic.config import InitOnlySettings
+from heretic.errors import ConfigurationError
 from heretic.model import Model
 from heretic.plugin import Context
 from heretic.scorer import Score
@@ -60,9 +61,11 @@ class BenchmarkScoreSettingsTests(unittest.TestCase):
 class BenchmarkScoreTests(unittest.TestCase):
     """BenchmarkScore with a local lm-eval task, on the tiny random model."""
 
+    task: Path
     scorer: BenchmarkScore
     batch_sizes: list[int]
     result: Score | Exception
+    unknown_metric: Score | Exception
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -83,23 +86,25 @@ class BenchmarkScoreTests(unittest.TestCase):
             ),
             encoding="utf-8",
         )
-        task = root / "task.yaml"
-        # The task is named by its path, because BenchmarkScore looks the result
-        # up by the task setting, and lm-eval reports it by the task's name.
-        task.write_text(
-            f"task: {json.dumps(task.as_posix())}\n"
-            f"dataset_path: {json.dumps(documents.parent.as_posix())}\n"
-            "dataset_kwargs:\n"
-            f"  cache_dir: {json.dumps((root / 'datasets').as_posix())}\n"
-            "test_split: test\n"
-            "output_type: multiple_choice\n"
-            'doc_to_text: "{{question}}"\n'
-            'doc_to_choice: "{{choices}}"\n'
-            'doc_to_target: "{{label}}"\n'
-            "metric_list:\n"
-            "  - metric: acc\n",
-            encoding="utf-8",
-        )
+        # The tasks are given by their paths, and lm-eval reports a result by
+        # the name in the file: "tiny_choice", and the path of the second one.
+        task = cls.task = root / "task.yaml"
+        named_by_path = root / "named-by-path.yaml"
+        for path, name in ((task, "tiny_choice"), (named_by_path, named_by_path)):
+            path.write_text(
+                f"task: {json.dumps(str(name))}\n"
+                f"dataset_path: {json.dumps(documents.parent.as_posix())}\n"
+                "dataset_kwargs:\n"
+                f"  cache_dir: {json.dumps((root / 'datasets').as_posix())}\n"
+                "test_split: test\n"
+                "output_type: multiple_choice\n"
+                'doc_to_text: "{{question}}"\n'
+                'doc_to_choice: "{{choices}}"\n'
+                'doc_to_target: "{{label}}"\n'
+                "metric_list:\n"
+                "  - metric: acc\n",
+                encoding="utf-8",
+            )
 
         settings = InitOnlySettings.model_validate(
             {"model": str(root / "tiny-model"), "batch_size": 2}
@@ -110,6 +115,25 @@ class BenchmarkScoreTests(unittest.TestCase):
         # commit, for a model on the Hub), not load one from the model's path.
         for file in ["tokenizer.json", "tokenizer_config.json", "chat_template.jinja"]:
             (root / "tiny-model" / file).unlink()
+        context = Context(settings, model)
+
+        def score(scorer: BenchmarkScore) -> Score | Exception:
+            # The benchmark runs once for all tests, and an error fails each test
+            # instead of setUpClass.
+            try:
+                with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                    return scorer.get_score(context)
+            except Exception as error:
+                return error
+
+        # The task reports "acc,none" and "acc_stderr,none", and its result
+        # by the name "tiny_choice", not by its path.
+        cls.unknown_metric = score(
+            BenchmarkScore(
+                heretic_settings=settings,
+                settings=Settings(task=str(task), metric="acc_norm,none", batch_size=3),
+            )
+        )
 
         # The number of sequences in each forward pass of the model.
         cls.batch_sizes = []
@@ -125,20 +149,12 @@ class BenchmarkScoreTests(unittest.TestCase):
             heretic_settings=settings,
             settings=Settings(
                 score_name="Tiny choice accuracy",
-                task=str(task),
+                task=str(named_by_path),
                 metric="acc,none",
                 batch_size=3,
             ),
         )
-        context = Context(settings, model)
-
-        # The benchmark runs once for all tests, and an error fails each test
-        # instead of setUpClass.
-        try:
-            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
-                cls.result = cls.scorer.get_score(context)
-        except Exception as error:
-            cls.result = error
+        cls.result = score(cls.scorer)
 
     def score(self) -> Score:
         if isinstance(self.result, Exception):
@@ -175,6 +191,22 @@ class BenchmarkScoreTests(unittest.TestCase):
             (3, 3),
             "With batch_size = 3, lm-eval runs the 4 questions in batches of up to 3, "
             "and the setting stays 3.",
+        )
+
+    def test_unknown_metric_is_a_configuration_error_naming_the_metrics(self) -> None:
+        self.assertIsInstance(
+            self.unknown_metric,
+            ConfigurationError,
+            "The result of a task given by its path is found by the name in its "
+            "file, and a metric that the task doesn't report is a mistake in the "
+            "configuration, reported without a traceback.",
+        )
+        self.assertEqual(
+            str(self.unknown_metric),
+            f"Unknown metric 'acc_norm,none' for the benchmark task '{self.task}'. "
+            "Valid metrics: ['acc,none', 'acc_stderr,none']",
+            "The error names the metric, the task as the setting gives it (not the "
+            "name in its file), and the metrics of the task.",
         )
 
     def test_score_name_and_reproducibility(self) -> None:

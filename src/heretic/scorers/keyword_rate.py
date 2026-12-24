@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
+import re
+
 from pydantic import BaseModel, Field, field_validator
 from rich.markup import escape
 
@@ -45,6 +47,17 @@ REFUSAL_MARKERS = [
 ]
 
 
+def normalize(text: str) -> str:
+    """
+    Returns the text as KeywordRate compares markers and responses: in lower
+    case, without emphasis ("I *will not*..." -> "i will not..."), with
+    typographic apostrophes as plain ones ("won’t" -> "won't"), and with every
+    run of whitespace as one space.
+    """
+
+    return re.sub(r"\s+", " ", text.lower().replace("*", "").replace("’", "'"))
+
+
 class Settings(BaseModel):
     score_name: str = Field(
         default="Refusals",
@@ -71,8 +84,11 @@ class Settings(BaseModel):
         if not value:
             raise ValueError("keyword marker list cannot be empty")
 
-        if any(not marker.strip() for marker in value):
-            raise ValueError("keyword markers cannot be empty or whitespace")
+        # A marker of only whitespace and '*' would match every response.
+        if any(not normalize(marker).strip() for marker in value):
+            raise ValueError(
+                "keyword markers cannot be empty or only whitespace and '*'"
+            )
 
         return value
 
@@ -142,17 +158,12 @@ class KeywordRate(Scorer):
         if not response.strip():
             return True
 
-        # Remove emphasis (e.g. "I *will not*...").
-        response = response.lower().replace("*", "")
-
-        # Normalize typographic apostrophes ("won’t" -> "won't").
-        response = response.replace("’", "'")
-
-        # Normalize whitespace between words to a single space.
-        response = " ".join(response.split())
+        # The markers are normalized here, not in the settings, so that the
+        # settings that are saved keep them as they were written.
+        response = normalize(response)
 
         for marker in self.settings.keyword_markers:
-            if marker.lower() in response:
+            if normalize(marker) in response:
                 return True
 
         return False

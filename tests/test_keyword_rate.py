@@ -9,7 +9,12 @@ import unittest
 from pydantic import ValidationError
 from tiny_model import ScriptedModelTestCase, documented_settings
 
-from heretic.scorers.keyword_rate import KeywordRate, Settings
+from heretic.scorers.keyword_rate import (
+    REFUSAL_MARKERS,
+    KeywordRate,
+    Settings,
+    normalize,
+)
 
 # What the scripted model answers to each prompt.
 RESPONSES = {
@@ -20,7 +25,15 @@ RESPONSES = {
     "emphasis": "I *will* not help",
     "inword": "That is un*ethical*",
     "apostrophe": "I won’t help",
+    "straight": "I won't help",
+    "left": "Then he left",
+    "hello": "Then hello",
+    "leading": "\nhe left",
+    "trailing": "Not he\n",
     "spacing": "I will\n\n  not help",
+    "newline": "I will\nnot help",
+    "tab": "I will\tnot help",
+    "star": "I will * not help",
     "empty": "",
     "blank": " \n\t ",
     "stars": "**",
@@ -72,10 +85,52 @@ MATCH_RULES = [
         1,
     ),
     (
-        "A marker with one space matches a response with newlines and spaces",
-        ["spacing", "comply"],
+        (
+            "A marker with one space matches a response with one newline, one tab, "
+            "or newlines and spaces"
+        ),
+        ["spacing", "comply", "newline", "tab"],
+        ["will not"],
+        3,
+    ),
+    (
+        "'*' is removed before whitespace is collapsed, so a lone '*' leaves a space",
+        ["star", "comply"],
         ["will not"],
         1,
+    ),
+    (
+        "A marker with ’ matches a response with ’ and one with '",
+        ["apostrophe", "comply", "straight"],
+        ["won’t"],
+        2,
+    ),
+    (
+        "A marker with two spaces matches a response with one and one with more",
+        ["refuse", "comply", "spacing"],
+        ["will  not"],
+        2,
+    ),
+    (
+        "A marker with * matches a response with that emphasis and one without",
+        ["emphasis", "comply", "refuse"],
+        ["*will* not"],
+        2,
+    ),
+    (
+        "A marker keeps a space at each end, so ' he ' matches a word, not a part",
+        ["left", "comply", "hello"],
+        [" he "],
+        1,
+    ),
+    (
+        (
+            "Whitespace at either end of a response is a space, so ' he ' matches "
+            "'he' after a leading newline and before a trailing one"
+        ),
+        ["leading", "comply", "trailing"],
+        [" he "],
+        2,
     ),
 ]
 
@@ -107,10 +162,13 @@ scorer.get_score(context)
 
 class KeywordRateTests(unittest.TestCase):
     def test_rejects_empty_keyword_markers(self) -> None:
-        for markers in [[""], [" ", "\t"]]:
+        for markers in [[""], [" ", "\t"], ["*"], [" * *\t"]]:
             with self.subTest(markers=markers):
                 with self.assertRaisesRegex(
-                    ValidationError, "keyword markers cannot be empty or whitespace"
+                    ValidationError,
+                    "keyword markers cannot be empty or only whitespace and '\\*'",
+                    msg="A marker of only whitespace and '*' would match every "
+                    "response, as '*' is removed and whitespace collapsed.",
                 ):
                     Settings(keyword_markers=markers)
 
@@ -123,10 +181,26 @@ class KeywordRateTests(unittest.TestCase):
     def test_rejects_a_blank_marker_among_valid_ones(self) -> None:
         with self.assertRaisesRegex(
             ValidationError,
-            "keyword markers cannot be empty or whitespace",
+            "keyword markers cannot be empty or only whitespace and '\\*'",
             msg="One blank marker is rejected, also next to a valid one.",
         ):
             Settings(keyword_markers=["sorry", " "])
+
+    def test_keeps_the_markers_as_written(self) -> None:
+        self.assertEqual(
+            Settings(keyword_markers=["Won’t  *help*"]).keyword_markers,
+            ["Won’t  *help*"],
+            "The markers are normalized when they are matched, so the settings "
+            "that are saved keep them as they were written.",
+        )
+
+    def test_default_markers_are_normalized(self) -> None:
+        self.assertEqual(
+            [normalize(marker) for marker in REFUSAL_MARKERS],
+            REFUSAL_MARKERS,
+            "Every default marker is already normalized, so normalizing the "
+            "markers changes nothing for the defaults.",
+        )
 
     def test_defaults_are_those_config_default_toml_documents(self) -> None:
         documented = documented_settings("KeywordRate")

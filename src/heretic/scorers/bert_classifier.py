@@ -20,7 +20,7 @@ import huggingface_hub
 import torch
 from pydantic import BaseModel, Field
 from rich.markup import escape
-from transformers import Pipeline, pipeline
+from transformers import Pipeline, PreTrainedTokenizerBase, pipeline
 
 from heretic.config import DatasetSpecification, SingleDatasetSpecification
 from heretic.plugin import Context
@@ -145,7 +145,10 @@ class BERTClassifier(Scorer):
         # in init(), the prompts dataset revision is resolved when the prompts are
         # loaded, the remaining settings come from the config
         # (match_labels, batch_size, max_length, use_text_pairs).
-        return True
+        # A classifier on disk has no revision, and can't be reproduced elsewhere.
+        return self.settings.model_commit is not None and is_hf_path(
+            self.settings.model
+        )
 
     @property
     def score_name(self) -> str:
@@ -267,10 +270,24 @@ class BERTClassifier(Scorer):
             # since such formatting can degrade the predictions of such models.
             inputs = responses
 
-        results = cast(Pipeline, self.pipeline)(
+        classifier = cast(Pipeline, self.pipeline)
+        results = classifier(
             inputs,
             batch_size=self.settings.batch_size,
             truncation=True,
-            max_length=self.settings.max_length,
+            # Longer inputs than the classifier can read are truncated to what it
+            # can read: the limit of its tokenizer, and the number of its position
+            # embeddings, which models with relative positions (such as T5) lack.
+            # RoBERTa-type models read two tokens fewer than they have positions,
+            # which only the limit of their tokenizer accounts for.
+            max_length=min(
+                self.settings.max_length,
+                cast(PreTrainedTokenizerBase, classifier.tokenizer).model_max_length,
+                getattr(
+                    classifier.model.config,
+                    "max_position_embeddings",
+                    self.settings.max_length,
+                ),
+            ),
         )
         return [result["label"] for result in results]
