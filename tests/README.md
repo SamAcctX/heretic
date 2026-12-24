@@ -127,3 +127,5 @@ python -m unittest
 ```
 
 The **GitHub CI** runs them with `python tests/run_unit_tests.py`: each test file in a process of its own, several at a time, and a file that runs no test or takes longer than 20 minutes fails.
+
+Uploading to Hugging Face needs an account, so it is tested by hand: when `test_manual_passes.py` fails, run `uv run python tests/manual/hf_upload.py` with a write token in `HF_TOKEN`, and commit the `tests/manual/passes.toml` that it updates.

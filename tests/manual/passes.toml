@@ -1,0 +1,27 @@
+# The code that only the manual test suites in this folder can test, and the last
+# pass of each suite. tests/test_manual_passes.py fails if the code has changed
+# since then. The suites write the fingerprint, date and commit: don't edit them.
+# The commit is the one that was checked out when the suite passed. The code
+# that passed is the code of the working tree at that time, which may not have
+# been committed yet: the fingerprint is of that code.
+
+[[guarded]]
+suite = "hf_upload.py"
+file = "src/heretic/main.py"
+function = "run"
+case = "upload"
+
+[[guarded]]
+suite = "hf_upload.py"
+file = "src/heretic/utils.py"
+function = "upload_reproduce_folder"
+
+[[guarded]]
+suite = "hf_upload.py"
+file = "src/heretic/utils.py"
+function = "create_reproduce_folder"
+
+[[guarded]]
+suite = "hf_upload.py"
+file = "src/heretic/reproduce.py"
+function = "collect_reproducibles"
