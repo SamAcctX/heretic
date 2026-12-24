@@ -4,6 +4,7 @@
 import importlib
 import importlib.util
 import inspect
+import os
 import sys
 import types
 from pathlib import Path
@@ -24,6 +25,7 @@ from torch import Tensor
 
 from .config import DatasetSpecification, SingleDatasetSpecification
 from .config import Settings as HereticSettings
+from .errors import ConfigurationError, HereticError
 from .model import Model
 from .utils import Prompt, deep_merge_dicts, load_prompts
 
@@ -76,6 +78,10 @@ def load_plugin(
     - `path/to/plugin.py:MyPluginClass` (relative or absolute): load `MyPluginClass`
       from that file.
     - `fully.qualified.module.MyPluginClass`: import the module and load the class.
+
+    Raises ConfigurationError if the name is wrong (its form, a file, module or class
+    that doesn't exist, the wrong kind of plugin), and HereticError if the plugin
+    module fails while it is imported.
     """
 
     def validate_class(module: ModuleType, class_name: str) -> type[Any]:
@@ -84,32 +90,50 @@ def load_plugin(
         """
         obj = getattr(module, class_name, None)
         if not inspect.isclass(obj):
-            raise ValueError(
+            raise ConfigurationError(
                 f"Plugin '{name}' does not export a class named '{class_name}'"
             )
         return obj
 
+    def import_failure(error: Exception) -> str:
+        """
+        Returns the message for an error raised while importing the plugin module.
+        """
+        return f"Error loading plugin '{name}': {type(error).__name__}: {error}"
+
+    def interrupted(error: Exception) -> bool:
+        """
+        Whether the error was raised while Ctrl+C was being handled. main() takes
+        such an error for the interrupt itself, so it must get there as it is.
+        """
+        return isinstance(error.__context__, KeyboardInterrupt)
+
     # Common user trap with filepath imports.
     if name.endswith(".py"):
-        raise ValueError(
-            "You must append the plugin class name to the filepath like this: path/to/plugin.py:ClassName"
+        raise ConfigurationError(
+            f"You must append the plugin class name to the filepath '{name}' like this: path/to/plugin.py:ClassName"
         )
 
     # File path with explicit class name, e.g. "C:\\path\\plugin.py:MyPlugin".
     if ":" in name:
         file_path, class_name = name.rsplit(":", 1)
         if not file_path.endswith(".py") or not class_name:
-            raise ValueError(
-                "File-based plugin must use the form 'path/to/plugin.py:ClassName'"
+            raise ConfigurationError(
+                f"File-based plugin '{name}' must use the form 'path/to/plugin.py:ClassName'"
             )
 
-        plugin_path = Path(file_path)
-        if not plugin_path.is_absolute():
-            plugin_path = Path.cwd() / plugin_path
-        plugin_path = plugin_path.resolve()
+        # Not resolved yet, because that fails for a path that no file
+        # can have, such as one that contains a null character.
+        plugin_path = Path(file_path).absolute()
 
-        if not plugin_path.is_file():
-            raise ImportError(f"Plugin file '{plugin_path}' does not exist")
+        # Not Path.is_file(), which raises before Python 3.14 for a path that the
+        # system refuses to look up, such as a file name that is too long.
+        if not os.path.isfile(plugin_path):
+            raise ConfigurationError(
+                f"The file '{plugin_path}' of plugin '{name}' does not exist"
+            )
+
+        plugin_path = plugin_path.resolve()
 
         # We're writing directly to the sys.modules dict,
         # so the typical restrictions on module names
@@ -121,7 +145,7 @@ def load_plugin(
         if module is None:
             spec = importlib.util.spec_from_file_location(module_name, plugin_path)
             if spec is None or spec.loader is None:
-                raise ImportError(
+                raise ConfigurationError(
                     f"Could not load plugin '{name}' (invalid module spec)"
                 )
 
@@ -132,26 +156,38 @@ def load_plugin(
             sys.modules[module_name] = module
             try:
                 spec.loader.exec_module(module)
-            except Exception:
+            except Exception as error:
                 sys.modules.pop(module_name, None)
-                raise
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
 
         plugin_cls = validate_class(module, class_name)
     # Fully-qualified import path, e.g "heretic.scorers.keyword_rate.KeywordRate".
     else:
-        if "." not in name:
-            raise ValueError(
-                "Import-based plugin must use the form 'fully.qualified.module.ClassName'"
+        # A name without a dot has no module, and one with an empty part,
+        # such as a relative name, can't be imported.
+        if "." not in name or "" in name.split("."):
+            raise ConfigurationError(
+                f"Import-based plugin '{name}' must use the form 'fully.qualified.module.ClassName'"
             )
         module_name, class_name = name.rsplit(".", 1)
         try:
             module = importlib.import_module(module_name)
-        except ImportError as e:
-            raise ImportError(f"Error loading plugin '{name}': {e}") from e
+        except Exception as error:
+            if interrupted(error):
+                raise
+            # If the module or one of the packages that contain it doesn't exist,
+            # the mistake is in the name. Anything else is a failure of the plugin.
+            if isinstance(error, ModuleNotFoundError) and f"{module_name}.".startswith(
+                f"{error.name}."
+            ):
+                raise ConfigurationError(import_failure(error)) from error
+            raise HereticError(import_failure(error)) from error
         plugin_cls = validate_class(module, class_name)
 
     if not issubclass(plugin_cls, base_class):
-        raise TypeError(f"Plugin '{name}' must subclass {base_class.__name__}")
+        raise ConfigurationError(f"Plugin '{name}' must subclass {base_class.__name__}")
 
     return plugin_cls
 

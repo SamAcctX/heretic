@@ -88,6 +88,7 @@ from .config import (
     ExportStrategy,
     QuantizationMethod,
 )
+from .errors import HereticError, exit_with_error
 from .evaluator import Evaluator
 from .model import Model, get_model_class
 from .modifier import load_and_init_modifiers
@@ -1659,6 +1660,8 @@ def main():
 
     try:
         run()
+    except HereticError as error:
+        exit_with_error(error)
     except BaseException as error:
         # Transformers appears to handle KeyboardInterrupt (or BaseException)
         # internally in some places, which can re-raise a different error in the handler,
