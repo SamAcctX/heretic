@@ -48,11 +48,14 @@ from optuna.samplers import TPESampler
 from optuna.storages import JournalStorage
 from optuna.storages.journal import JournalFileBackend, JournalFileOpenLock
 from optuna.trial import FrozenTrial, TrialState, create_trial
+from peft import PeftModel
 from pydantic import ValidationError
 from questionary import Choice, Style
 from rich.markup import escape
 from rich.table import Table
 from rich.text import Text
+from transformers import PreTrainedTokenizer, PreTrainedTokenizerFast
+from transformers.utils import PushToHubMixin
 
 from .config import (
     DatasetSpecification,
@@ -1044,6 +1047,10 @@ def run(settings: Settings):
             for name, value in modifier.render_trial_parameters(trial).items():
                 print(f"  * {name} = [bold]{value}[/]")
 
+            # Read here, where trial is known to be a trial; inside the function
+            # below, it could also be None or a string to the type checker.
+            trial_parameters = trial.user_attrs["parameters"]
+
             # Per https://github.com/huggingface/peft/issues/868#issuecomment-1820642893
             # once a LoRA is merged it's expected to be empty. Provide a utility function
             # to restore the previous LoRA-ified state.
@@ -1052,9 +1059,7 @@ def run(settings: Settings):
                 print("* Resetting model...")
                 modifier.reset_model(ctx)
                 print(f"* Modifying model using {modifier_name}...")
-                parameters = modifier.parameters_class.from_dict(
-                    trial.user_attrs["parameters"]  # ty: ignore[unresolved-attribute]
-                )
+                parameters = modifier.parameters_class.from_dict(trial_parameters)
                 modifier.modify_model(ctx, parameters)
 
             reset_trial_model()
@@ -1355,10 +1360,14 @@ def run(settings: Settings):
                             # model, the separate LoRA weights are deleted
                             # from the memory. If the merged model were exported
                             # first, there would be no adapter left to export.
+                            # Both models are typed as the PushToHubMixin that defines
+                            # push_to_hub: PreTrainedModel wraps it with functools.wraps,
+                            # which hides from the type checker that it is a method.
                             if export_adapter:
                                 print("Uploading LoRA adapter...")
-                                model.model.push_to_hub(
-                                    repo_id,  # ty: ignore[invalid-argument-type]
+                                adapter: PushToHubMixin = model.model
+                                adapter.push_to_hub(
+                                    repo_id,
                                     private=private,
                                     max_shard_size=settings.max_shard_size,
                                     token=token,
@@ -1366,9 +1375,11 @@ def run(settings: Settings):
                             if export_merged:
                                 try:
                                     print("Uploading merged model...")
-                                    merged_model = model.get_merged_model()
+                                    merged_model: PushToHubMixin = (
+                                        model.get_merged_model()
+                                    )
                                     merged_model.push_to_hub(
-                                        repo_id,  # ty: ignore[invalid-argument-type]
+                                        repo_id,
                                         private=private,
                                         max_shard_size=settings.max_shard_size,
                                         token=token,
@@ -1616,9 +1627,16 @@ def run(settings: Settings):
                                 continue
                             benchmark_original_model = scope == "Benchmark both models"
 
+                            tokenizer = model.tokenizer
+                            # HFLM takes only these two kinds of tokenizer, and asserts it.
+                            assert isinstance(
+                                tokenizer,
+                                (PreTrainedTokenizer, PreTrainedTokenizerFast),
+                            )
+
                             hflm = HFLM(
                                 pretrained=model.model,
-                                tokenizer=model.tokenizer,  # ty:ignore[invalid-argument-type]
+                                tokenizer=tokenizer,
                                 batch_size="auto",
                             )
 
@@ -1657,7 +1675,9 @@ def run(settings: Settings):
 
                                     results = get_results()
                                     if benchmark_original_model:
-                                        with model.model.disable_adapter():  # ty:ignore[call-non-callable]
+                                        # Only the PEFT model has an adapter to switch off.
+                                        assert isinstance(model.model, PeftModel)
+                                        with model.model.disable_adapter():
                                             original_results = get_results()
 
                                     first_row = True

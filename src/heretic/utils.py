@@ -62,7 +62,7 @@ def deep_merge_dicts(base: dict[str, Any], override: dict[str, Any]) -> dict[str
     merged: dict[str, Any] = dict(base)
     for key, value in override.items():
         if isinstance(value, dict) and isinstance(merged.get(key), dict):
-            merged[key] = deep_merge_dicts(merged[key], value)  # type: ignore[arg-type]
+            merged[key] = deep_merge_dicts(merged[key], value)
         else:
             merged[key] = value
     return merged

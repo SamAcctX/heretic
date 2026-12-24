@@ -36,5 +36,8 @@ class TqdmShim(tqdm.tqdm):
 
 
 def patch_tqdm():
-    tqdm.tqdm = TqdmShim  # ty:ignore[invalid-assignment]
-    tqdm.auto.tqdm = TqdmShim  # ty:ignore[invalid-assignment]
+    # The type checker rejects assigning another class to the name of a class, even
+    # a subclass such as TqdmShim, so this goes through the modules' namespaces,
+    # which it doesn't check.
+    vars(tqdm)["tqdm"] = TqdmShim
+    vars(tqdm.auto)["tqdm"] = TqdmShim

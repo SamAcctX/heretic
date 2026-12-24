@@ -11,6 +11,7 @@ import subprocess
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
+from types import ModuleType
 from typing import Any
 
 import cpuinfo
@@ -22,6 +23,16 @@ from accelerate.utils import (
     is_sdaa_available,
     is_xpu_available,
 )
+
+
+def vendor_backend(name: str) -> ModuleType:
+    """
+    Returns torch.<name>, the module that a vendor's extension of PyTorch (torch_mlu,
+    torch_sdaa or torch_musa) adds to torch when it is imported, as accelerate's
+    is_*_available functions do. PyTorch's type hints don't know these modules.
+    """
+
+    return getattr(torch, name)
 
 
 def empty_cache():
@@ -37,11 +48,11 @@ def empty_cache():
     elif is_xpu_available():
         torch.xpu.empty_cache()
     elif is_mlu_available():
-        torch.mlu.empty_cache()  # ty:ignore[unresolved-attribute]
+        vendor_backend("mlu").empty_cache()
     elif is_sdaa_available():
-        torch.sdaa.empty_cache()  # ty:ignore[unresolved-attribute]
+        vendor_backend("sdaa").empty_cache()
     elif is_musa_available():
-        torch.musa.empty_cache()  # ty:ignore[unresolved-attribute]
+        vendor_backend("musa").empty_cache()
     elif torch.backends.mps.is_available():
         torch.mps.empty_cache()
 
@@ -97,7 +108,7 @@ def get_amdgpu_driver_version() -> str | None:
             if os.path.exists(version_path):
                 with open(version_path, "r", encoding="utf-8") as f:
                     return f.read().strip()
-    except Exception:  # noqa: S110
+    except (OSError, UnicodeDecodeError):
         pass
 
     return None
@@ -286,40 +297,49 @@ def get_accelerator_info_dict() -> dict[str, Any]:
         }
 
     if is_mlu_available():
-        count = torch.mlu.device_count()  # ty:ignore[unresolved-attribute]
+        count = vendor_backend("mlu").device_count()
         return {
             "type": "MLU",
             "api_name": None,
             "api_version": None,
             "driver_version": None,
-            "devices": [{"name": torch.mlu.get_device_name(i)} for i in range(count)],  # ty:ignore[unresolved-attribute]
+            "devices": [
+                {"name": vendor_backend("mlu").get_device_name(i)} for i in range(count)
+            ],
         }
 
     if is_sdaa_available():
-        count = torch.sdaa.device_count()  # ty:ignore[unresolved-attribute]
+        count = vendor_backend("sdaa").device_count()
         return {
             "type": "SDAA",
             "api_name": None,
             "api_version": None,
             "driver_version": None,
-            "devices": [{"name": torch.sdaa.get_device_name(i)} for i in range(count)],  # ty:ignore[unresolved-attribute]
+            "devices": [
+                {"name": vendor_backend("sdaa").get_device_name(i)}
+                for i in range(count)
+            ],
         }
 
     if is_musa_available():
-        count = torch.musa.device_count()  # ty:ignore[unresolved-attribute]
+        count = vendor_backend("musa").device_count()
         return {
             "type": "MUSA",
             "api_name": None,
             "api_version": None,
             "driver_version": None,
-            "devices": [{"name": torch.musa.get_device_name(i)} for i in range(count)],  # ty:ignore[unresolved-attribute]
+            "devices": [
+                {"name": vendor_backend("musa").get_device_name(i)}
+                for i in range(count)
+            ],
         }
 
     if is_npu_available():
         return {
             "type": "NPU",
             "api_name": "CANN Version",
-            "api_version": torch.version.cann,  # ty:ignore[unresolved-attribute]
+            # torch_npu adds the version of CANN when it is imported.
+            "api_version": getattr(torch.version, "cann", None),
             "driver_version": get_npu_driver_version(),
             "devices": [],  # Multi-NPU is less common.
         }

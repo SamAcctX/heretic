@@ -54,8 +54,13 @@ class Modifier(Plugin, ABC, Generic[Parameters]):
         """
         The class of the modifier's parameters type.
         """
-        base_class = self.__class__.__orig_bases__[0]  # ty:ignore[unresolved-attribute]
-        generic_type = get_args(base_class)[0]
+        # Python sets __orig_bases__, a tuple, on a class whose bases include
+        # Modifier[...]; the type hints of type don't declare it.
+        cls = self.__class__
+        assert hasattr(cls, "__orig_bases__")
+        bases = cls.__orig_bases__
+        assert isinstance(bases, tuple)
+        generic_type = get_args(bases[0])[0]
         return generic_type
 
     def __init__(

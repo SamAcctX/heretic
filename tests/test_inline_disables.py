@@ -4,10 +4,6 @@
 """
 Inline lint and type disables (`# noqa`, `# ty: ignore` and the like) are banned: when a
 tool reports something, the code changes.
-
-The disables that existed when the ban came are listed in ALLOWED, as (file, comment)
-without line numbers. The list only shrinks: a new disable fails the test, and so does
-a listed one that is gone, until its entry is deleted.
 """
 
 import re
@@ -32,66 +28,6 @@ DISABLE = re.compile(
     re.IGNORECASE,
 )
 
-ALLOWED = Counter(
-    [
-        ("src/heretic/cli.py", "# type: ignore"),
-        ("src/heretic/main.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/main.py", "# ty: ignore[invalid-argument-type]"),
-        ("src/heretic/main.py", "# ty: ignore[invalid-argument-type]"),
-        ("src/heretic/main.py", "# ty:ignore[invalid-argument-type]"),
-        ("src/heretic/main.py", "# ty:ignore[call-non-callable]"),
-        (
-            "src/heretic/model.py",
-            "# ty: ignore[unresolved-attribute, invalid-return-type]",
-        ),
-        (
-            "src/heretic/model.py",
-            "# ty: ignore[unresolved-attribute, invalid-return-type]",
-        ),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty:ignore[not-iterable, unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty:ignore[not-iterable, unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty:ignore[not-iterable, unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty:ignore[not-iterable, unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty: ignore[unresolved-attribute]"),
-        ("src/heretic/model.py", "# ty:ignore[call-non-callable]"),
-        ("src/heretic/model.py", "# ty:ignore[call-non-callable]"),
-        ("src/heretic/modifier.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/modifiers/abliteration.py", "# ty:ignore[invalid-argument-type]"),
-        ("src/heretic/progress.py", "# ty:ignore[invalid-assignment]"),
-        ("src/heretic/progress.py", "# ty:ignore[invalid-assignment]"),
-        ("src/heretic/reproduce.py", "# ty: ignore[unresolved-attribute]"),
-        (
-            "src/heretic/scorers/benchmark_score.py",
-            "# ty: ignore[invalid-argument-type]",
-        ),
-        ("src/heretic/system.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/system.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/system.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/system.py", "# noqa: S110"),
-        ("src/heretic/system.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/system.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/system.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/system.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/system.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/system.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/system.py", "# ty:ignore[unresolved-attribute]"),
-        ("src/heretic/utils.py", "# type: ignore[arg-type]"),
-    ]
-)
-
 
 def find_disables(root: Path) -> Counter[tuple[str, str]]:
     """
@@ -109,36 +45,19 @@ def find_disables(root: Path) -> Counter[tuple[str, str]]:
     return disables
 
 
-def differences(
-    found: Counter[tuple[str, str]],
-    allowed: Counter[tuple[str, str]],
-) -> list[str]:
-    """
-    Returns a message for every disable that is found more often than it is allowed,
-    and for every allowed one that is found less often, each in file order.
-    """
-
-    return [
-        f"{path}: new inline disable {comment!r}. Inline lint and type disables are "
-        "banned: change the code so that the tool has nothing to report."
-        for path, comment in sorted((found - allowed).elements())
-    ] + [
-        f"{path}: {comment!r} is listed in ALLOWED but no longer in the code. Delete "
-        "its entry: the list only shrinks."
-        for path, comment in sorted((allowed - found).elements())
-    ]
-
-
 class TestInlineDisables(unittest.TestCase):
-    def test_inline_disables_match_the_list(self) -> None:
-        # Without this, a wrong root would pass once the list is empty.
+    def test_no_inline_disables(self) -> None:
+        # Without this, a wrong root would find nothing, and pass.
         self.assertTrue(
             (REPOSITORY / "src" / "heretic").is_dir(),
             f"{REPOSITORY} must be the root of the repository",
         )
-        problems = differences(find_disables(REPOSITORY), ALLOWED)
-        if problems:
-            self.fail("\n".join(problems))
+        self.assertEqual(
+            sorted(find_disables(REPOSITORY).elements()),
+            [],
+            "inline lint and type disables are banned: change the code so that the "
+            "tool has nothing to report",
+        )
 
 
 # Every kind of disable in at least two spellings: the spacing the tools accept (ruff
@@ -255,78 +174,6 @@ class TestFindDisables(unittest.TestCase):
                     "only disable comments in Python files under src/ and tests/ must "
                     "be found",
                 )
-
-
-A = ("src/heretic/a.py", "# noqa: S110")
-A_IN_OTHER_FILE = ("tests/test_b.py", "# noqa: S110")
-OTHER_IN_A = ("src/heretic/a.py", "# ty: ignore[unresolved-attribute]")
-
-
-def new(entry: tuple[str, str]) -> str:
-    return (
-        f"{entry[0]}: new inline disable {entry[1]!r}. Inline lint and type disables "
-        "are banned: change the code so that the tool has nothing to report."
-    )
-
-
-def gone(entry: tuple[str, str]) -> str:
-    return (
-        f"{entry[0]}: {entry[1]!r} is listed in ALLOWED but no longer in the code. "
-        "Delete its entry: the list only shrinks."
-    )
-
-
-class TestDifferences(unittest.TestCase):
-    def test_new_disable(self) -> None:
-        self.assertEqual(
-            differences(Counter([A]), Counter()),
-            [new(A)],
-            "a disable that is not listed must be reported",
-        )
-
-    def test_gone_disable(self) -> None:
-        self.assertEqual(
-            differences(Counter(), Counter([A])),
-            [gone(A)],
-            "a listed disable that is not in the code must be reported",
-        )
-
-    def test_every_extra_copy(self) -> None:
-        self.assertEqual(
-            differences(Counter([A, A, A]), Counter([A])),
-            [new(A), new(A)],
-            "every copy of a disable beyond the listed ones must be reported",
-        )
-
-    def test_every_missing_copy(self) -> None:
-        self.assertEqual(
-            differences(Counter([A]), Counter([A, A, A])),
-            [gone(A), gone(A)],
-            "every listed copy of a disable that is not in the code must be reported",
-        )
-
-    def test_disable_moved_to_another_file(self) -> None:
-        self.assertEqual(
-            differences(Counter([A_IN_OTHER_FILE]), Counter([A])),
-            [new(A_IN_OTHER_FILE), gone(A)],
-            "a disable must be listed for its own file, not for every file",
-        )
-
-    def test_disable_replaced_in_the_same_file(self) -> None:
-        self.assertEqual(
-            differences(Counter([OTHER_IN_A]), Counter([A])),
-            [new(OTHER_IN_A), gone(A)],
-            "a disable must be listed by its comment, not only by its file",
-        )
-
-    def test_problems_in_file_order(self) -> None:
-        first, second = ("src/a.py", "# noqa"), ("src/b.py", "# noqa")
-        third, fourth = ("tests/c.py", "# noqa"), ("tests/d.py", "# noqa")
-        self.assertEqual(
-            differences(Counter([second, first]), Counter([fourth, third])),
-            [new(first), new(second), gone(third), gone(fourth)],
-            "problems must be reported in file order, the same on every machine",
-        )
 
 
 if __name__ == "__main__":

@@ -10,6 +10,8 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import torch
+
 from heretic.system import (
     HereticVersionInfo,
     get_cpu_info,
@@ -19,6 +21,7 @@ from heretic.system import (
     get_python_env_info_dict,
     get_requirements_dict,
     parse_heretic_version_info,
+    vendor_backend,
 )
 
 COMMIT = "0112b4fc5a91f6cd7bdeba8d1960d5791cbbacff"
@@ -363,6 +366,26 @@ class CpuInfoTests(unittest.TestCase):
             f"{info['brand'] or 'Unknown CPU'} (Family {info['family']}, "
             f"Model {info['model']}, Stepping {info['stepping']})",
         )
+
+
+class VendorBackendTests(unittest.TestCase):
+    def test_the_module_of_torch_by_that_name_is_returned(self) -> None:
+        # Every build of PyTorch has torch.xpu, also the one for CPUs.
+        self.assertIs(
+            vendor_backend("xpu"),
+            torch.xpu,
+            "vendor_backend(name) must return torch.<name>",
+        )
+
+    def test_a_backend_that_is_not_installed_raises_attribute_error(self) -> None:
+        # No extension adds torch.mlu here.
+        with self.assertRaisesRegex(
+            AttributeError,
+            "has no attribute 'mlu'",
+            msg="vendor_backend must raise AttributeError for a backend that no "
+            "extension has added to torch, as torch.<name> does",
+        ):
+            vendor_backend("mlu")
 
 
 if __name__ == "__main__":

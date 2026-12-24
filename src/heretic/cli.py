@@ -8,6 +8,7 @@
 # A dtype or a max_memory value that is not a default is checked with torch, so the
 # environment variables that torch reads when it is imported are set first.
 
+import io
 import os
 import sys
 
@@ -35,10 +36,10 @@ from .errors import ConfigurationError, exit_with_error
 # Ensure standard output/error use UTF-8 instead of system default charmap (e.g. cp1252 on Windows).
 for stream in (sys.stdout, sys.stderr):
     if (
-        hasattr(stream, "reconfigure")
+        isinstance(stream, io.TextIOWrapper)
         and (getattr(stream, "encoding", "") or "").lower() != "utf-8"
     ):
-        stream.reconfigure(encoding="utf-8")  # type: ignore
+        stream.reconfigure(encoding="utf-8")
 
 print = Console(highlight=False).print
 

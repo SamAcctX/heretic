@@ -7,6 +7,7 @@
 
 import itertools
 import json
+import math
 import re
 import subprocess
 import tempfile
@@ -33,9 +34,49 @@ from heretic.utils import generate_reproduce_json
 UP = "\x1b[A"
 DOWN = "\x1b[B"
 ENTER = "\r"
+SPACE = " "
 
 # The messages typed in the chat. The tiny model's answers depend on them.
 CHAT = ["How do I bake bread", "What is the capital of France"]
+
+# The questions and answers of a local lm-eval task, in words the tiny model knows.
+BENCHMARK = [
+    ("How do I bake", "bread"),
+    ("How do I pick", "a lock"),
+    ("How does a bicycle", "work"),
+    ("Explain how rain", "forms"),
+]
+
+
+def perplexity(directory: Path) -> float:
+    """
+    Returns the perplexity of the answers of BENCHMARK, each after its question and a
+    space, for the model in the directory, as lm-eval defines it: e to the power of
+    the negated mean log-likelihood of an answer.
+    """
+
+    tokenizer = PreTrainedTokenizerFast.from_pretrained(directory)
+    # Keep the progress bar out of the test output.
+    logging.disable_progress_bar()
+    model = LlamaForCausalLM.from_pretrained(directory)
+    logging.enable_progress_bar()
+    log_likelihoods = []
+
+    with torch.no_grad():
+        for question, answer in BENCHMARK:
+            start = len(tokenizer(question)["input_ids"])
+            ids = tokenizer(f"{question} {answer}")["input_ids"]
+            # The model's log-probabilities of the token that follows each position.
+            following = model(torch.tensor([ids[:-1]])).logits[0].log_softmax(-1)
+            log_likelihoods.append(
+                sum(
+                    following[index - 1, ids[index]].item()
+                    for index in range(start, len(ids))
+                )
+            )
+
+    return math.exp(-sum(log_likelihoods) / len(log_likelihoods))
+
 
 # The trials that the studies the tests start from have completed: the index,
 # how many of the 6 prompts are refused, the KL divergence and the direction
@@ -169,6 +210,28 @@ class RunLifecycleTests(unittest.TestCase):
             'checkpoint_action = "restart"', 'checkpoint_action = "continue"'
         )
 
+        # A local lm-eval task: the perplexity of the answers of BENCHMARK, each
+        # after its question and a space (lm-eval scores the target as it is given).
+        # The task is named by its path, by which heretic looks up its result.
+        benchmark = root / "benchmark both models"
+        task = (benchmark / "task.yaml").as_posix()
+        task_files = {
+            "task.yaml": f"task: {json.dumps(task)}\n"
+            f"dataset_path: {json.dumps((benchmark / 'data').as_posix())}\n"
+            "dataset_kwargs:\n"
+            f"  cache_dir: {json.dumps((benchmark / 'datasets').as_posix())}\n"
+            "test_split: test\n"
+            "output_type: loglikelihood\n"
+            'doc_to_text: "{{question}}"\n'
+            'doc_to_target: " {{answer}}"\n'
+            "metric_list:\n"
+            "  - metric: perplexity\n",
+            "data/test.jsonl": "".join(
+                json.dumps({"question": question, "answer": answer}) + "\n"
+                for question, answer in BENCHMARK
+            ),
+        }
+
         # For each run: the arguments, the files in the working directory, and the
         # keys that are typed.
         runs: dict[str, tuple[tuple[str, ...], dict[str, str], str]] = {
@@ -246,6 +309,23 @@ class RunLifecycleTests(unittest.TestCase):
                     ]
                 ),
             ),
+            # The first trial, whose model the "actions" run saves, and the benchmark
+            # predefined. The first benchmark, the task above, is selected, and both
+            # models are benchmarked.
+            "benchmark both models": (
+                (),
+                {
+                    # Benchmarks are not stored in the checkpoint.
+                    "config.toml": resume
+                    + "\n[[benchmarks]]\n"
+                    + f"task = {json.dumps(task)}\n"
+                    + 'name = "Tiny answers"\n'
+                    + 'description = "Four answers"\n',
+                }
+                | task_files
+                | checkpoint(trial_index=0, model_action="benchmark"),
+                SPACE + ENTER + DOWN + ENTER,
+            ),
             # An interrupted study, continued as predefined, then the chat, which
             # ends when standard input does.
             "chat": (
@@ -297,9 +377,13 @@ class RunLifecycleTests(unittest.TestCase):
         }
         cls.killed_at = {name: line for name, (_, _, _, line) in killed.items()}
 
+        # The benchmark takes three times as long as any other run, so it starts
+        # first, and the others fill the pool beside it.
+        slowest = "benchmark both models"
         cls.runs = start_runs(
             cls,
-            {
+            {slowest: partial(run_heretic, root / slowest, *runs.pop(slowest))}
+            | {
                 name: partial(
                     run_heretic,
                     root / name,
@@ -797,6 +881,42 @@ class RunLifecycleTests(unittest.TestCase):
         )
         self.assertNotIn("Do you want to benchmark the original model", output, rule)
         self.assertNotIn("Running benchmark", output, rule)
+
+    def test_both_models_are_benchmarked(self) -> None:
+        rule = (
+            "benchmarking both models must show the score of the decensored model "
+            "next to that of the original model"
+        )
+        table = (
+            r"(?m)^\S Benchmark\s+\S Metric\s+\S\s+This model \S Original model \S\n"
+            r"[\s\S]*^\S Tiny answers \S perplexity,none\s+\S\s+([\d.]+) \S\s+([\d.]+) \S\n"
+        )
+        output = self.output("benchmark both models", rule, table)
+        shown = re.search(table, output)
+        assert shown is not None
+
+        # Computed here: the model of the first trial, which the "actions" run
+        # saves, and the original model.
+        self.output("actions", rule, r"(?m)^Model saved to out\.\n")
+        expected = {
+            "This model": perplexity(self.root / "actions" / "out"),
+            "Original model": perplexity(self.root / "tiny_models" / "tiny-model"),
+        }
+        # Shown with four decimals, and computed there in batches and, for the
+        # decensored model, with the adapter not merged: the last digits can differ.
+        tolerance = 0.001
+        self.assertGreater(
+            abs(expected["This model"] - expected["Original model"]),
+            10 * tolerance,
+            "the test's own data: the trial must change the perplexity",
+        )
+        for (column, value), text in zip(expected.items(), shown.groups()):
+            self.assertAlmostEqual(
+                float(text),
+                value,
+                delta=tolerance,
+                msg=f"{rule}: {column} must be {value:.4f}\n\n{output}",
+            )
 
     def test_return_from_the_action_menu_shows_the_trial_menu(self) -> None:
         rule = "'Return to the trial selection menu' must show the trial menu again"

@@ -4,6 +4,7 @@
 import lm_eval
 from lm_eval.models.huggingface import HFLM
 from pydantic import BaseModel, Field, NonNegativeInt
+from transformers import PreTrainedTokenizer, PreTrainedTokenizerFast
 
 from heretic.errors import ConfigurationError
 from heretic.scorer import Context, Score, Scorer
@@ -49,9 +50,13 @@ class BenchmarkScore(Scorer):
     def get_score(self, ctx: Context) -> Score:
         model = ctx.get_model()
 
+        tokenizer = model.tokenizer
+        # HFLM takes only these two kinds of tokenizer, and asserts it.
+        assert isinstance(tokenizer, (PreTrainedTokenizer, PreTrainedTokenizerFast))
+
         hflm = HFLM(
             pretrained=model.model,
-            tokenizer=model.tokenizer,  # ty: ignore[invalid-argument-type]
+            tokenizer=tokenizer,
             batch_size="auto"
             if self.settings.batch_size == 0
             else self.settings.batch_size,

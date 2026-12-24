@@ -14,6 +14,7 @@ from collections.abc import Iterator, Mapping
 from concurrent.futures import Future, wait
 from functools import partial
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import torch
@@ -31,7 +32,7 @@ from transformers.utils import logging
 
 from heretic.config import Settings
 from heretic.errors import HereticError
-from heretic.model import Model
+from heretic.model import Model, get_attribute
 
 # The values that every tiny model below shares with the one of write_tiny_model.
 COMMON = {
@@ -184,6 +185,25 @@ def at(parent: Any, path: str) -> Any:
     return parent
 
 
+@contextlib.contextmanager
+def replaced(parent: Any, attribute: str, replacement: Any) -> Iterator[None]:
+    """
+    Puts the replacement at the attribute of parent, and puts back what was there, if
+    anything, afterwards.
+    """
+
+    original = getattr(parent, attribute, None)
+    if original is not None:
+        delattr(parent, attribute)
+    setattr(parent, attribute, replacement)
+    try:
+        yield
+    finally:
+        delattr(parent, attribute)
+        if original is not None:
+            setattr(parent, attribute, original)
+
+
 def layers(model: Model) -> list[Module]:
     # Read independently of Model.get_layers: the layers of a causal LM.
     return list(at(model.model, "model.layers"))
@@ -263,17 +283,8 @@ class LayerModulesTests(unittest.TestCase):
         """
 
         parent_path, _, attribute = path.rpartition(".")
-        parent = at(self.layer(name, index), parent_path)
-        original = getattr(parent, attribute, None)
-        if original is not None:
-            delattr(parent, attribute)
-        setattr(parent, attribute, replacement)
-        try:
+        with replaced(at(self.layer(name, index), parent_path), attribute, replacement):
             yield
-        finally:
-            delattr(parent, attribute)
-            if original is not None:
-                setattr(parent, attribute, original)
 
     def outcome(
         self, name: str, index: int, rule: str
@@ -626,6 +637,84 @@ class LayerModulesTests(unittest.TestCase):
             modules = self.layer_modules("llama", 0, rule)
 
         self.assertEqual(modules, {"attn.o_proj": [o_proj]}, rule)
+
+    def test_layers_where_multimodal_models_have_them_come_first(self) -> None:
+        rule = (
+            "the layers at model.language_model.layers, where most multimodal models "
+            "have them, must be found before those at model.layers"
+        )
+        model = self.load("llama")[0]
+        there = ModuleList(layers(model))
+
+        with replaced(
+            at(model.model, "model"), "language_model", SimpleNamespace(layers=there)
+        ):
+            self.assertIs(model.get_layers(), there, rule)
+
+    def test_layers_that_are_not_a_module_list_are_passed_over(self) -> None:
+        rule = "layers that are not a ModuleList must be passed over"
+        model = self.load("llama")[0]
+        # A plain list of the layers, where most multimodal models have theirs.
+        language_model = SimpleNamespace(layers=layers(model))
+
+        with replaced(at(model.model, "model"), "language_model", language_model):
+            self.assertIs(model.get_layers(), at(model.model, "model.layers"), rule)
+
+    def test_layers_that_are_not_a_module_list_are_not_supported(self) -> None:
+        rule = "layers that are not a ModuleList must be reported as not supported"
+        model = self.load("llama")[0]
+
+        # A plain list of the same layers.
+        with (
+            replaced(at(model.model, "model"), "layers", layers(model)),
+            self.assertRaisesRegex(
+                HereticError,
+                r"^LlamaForCausalLM is not supported: its layers are neither at ",
+                msg=rule,
+            ),
+        ):
+            model.get_layers()
+
+
+class GetAttributeTests(unittest.TestCase):
+    def get(self, obj: object, path: str, rule: str) -> Any:
+        try:
+            return get_attribute(obj, path)
+        except AttributeError as error:
+            self.fail(f"{rule}, instead of raising {error!r}")
+
+    def test_the_path_is_followed_from_its_first_name(self) -> None:
+        rule = "get_attribute(layer, 'mlp.down_proj') must return layer.mlp.down_proj"
+        down_proj, other = Linear(2, 2), Linear(2, 2)
+        # Both mlp.down_proj and down_proj.mlp exist, with different modules.
+        layer = holding(mlp=holding(down_proj=down_proj), down_proj=holding(mlp=other))
+
+        self.assertIs(self.get(layer, "mlp.down_proj", rule), down_proj, rule)
+
+    def test_what_is_at_the_path_is_returned_as_it_is(self) -> None:
+        rule = (
+            "a tensor at the path must be returned, so that get_layer_modules can "
+            "report it"
+        )
+        weight = Parameter(torch.zeros(2))
+        layer = holding(mlp=holding(down_proj=weight))
+
+        self.assertIs(self.get(layer, "mlp.down_proj", rule), weight, rule)
+
+    def test_a_missing_name_raises_attribute_error(self) -> None:
+        layer = holding(mlp=holding(down_proj=Linear(2, 2)))
+
+        for path, missing in [("self_attn.o_proj", "self_attn"), ("mlp.w2", "w2")]:
+            with (
+                self.subTest(path=path),
+                self.assertRaisesRegex(
+                    AttributeError,
+                    f"has no attribute '{missing}'",
+                    msg="a name that is missing on the way must raise AttributeError "
+                    "naming it, which the lookups of get_layer_modules skip",
+                ),
+            ):
+                get_attribute(layer, path)
 
 
 class LayerDiscoveryCliTests(unittest.TestCase):

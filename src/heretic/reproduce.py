@@ -18,6 +18,7 @@ import httpx
 import questionary
 import torch
 from huggingface_hub import HfApi, hf_hub_download
+from huggingface_hub.hf_api import LastCommitInfo
 from huggingface_hub.utils import (
     GatedRepoError,
     OfflineModeIsEnabled,
@@ -87,7 +88,8 @@ def collect_reproducibles(path: str):
 
             found += 1
 
-            commit_hash = paths_info[0].last_commit.oid  # ty: ignore[unresolved-attribute]
+            # With expand=True, the Hub sends the last commit of each path.
+            commit_hash = cast(LastCommitInfo, paths_info[0].last_commit).oid
 
             # Use the full commit hash in the heretic model's filename,
             # since we can't reconstruct it if the repository is deleted.

@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from typing import Any, TypeAlias, cast
 
 import torch
-from peft import LoraConfig, PeftModel, get_peft_model
+from peft import LoraConfig, PeftModel, PeftModelForCausalLM, get_peft_model
 from torch import FloatTensor, LongTensor, Tensor
 from torch.nn import Module, ModuleList
 from torch.utils.hooks import RemovableHandle
@@ -26,12 +26,26 @@ from transformers import (
 )
 from transformers.generation import (
     GenerateDecoderOnlyOutput,
+    GenerationMixin,
 )
 
 from .config import QuantizationMethod, Settings
 from .errors import HereticError
 from .system import empty_cache
 from .utils import Prompt, batchify, format_exception, print
+
+
+def get_attribute(obj: object, path: str) -> Any:
+    """
+    Returns the attribute at the dotted path below obj, such as "self_attn.o_proj",
+    and raises AttributeError if a part of the path is missing. Such attributes
+    depend on the model's architecture, and to PyTorch's type hints every attribute
+    of a module is a Tensor or a Module, so the type checker can't follow them.
+    """
+
+    for name in path.split("."):
+        obj = getattr(obj, name)
+    return obj
 
 
 def get_model_class(
@@ -538,11 +552,15 @@ class Model:
 
         # Most multimodal models.
         with suppress(Exception):
-            return model.model.language_model.layers  # ty: ignore[unresolved-attribute, invalid-return-type]
+            layers = get_attribute(model, "model.language_model.layers")
+            if isinstance(layers, ModuleList):
+                return layers
 
         # Text-only models.
         with suppress(Exception):
-            return model.model.layers  # ty: ignore[unresolved-attribute, invalid-return-type]
+            layers = get_attribute(model, "model.layers")
+            if isinstance(layers, ModuleList):
+                return layers
 
         raise HereticError(
             f"{type(model).__name__} is not supported: its layers are neither at "
@@ -569,7 +587,7 @@ class Model:
 
         # Standard self-attention out-projection (most models).
         with suppress(AttributeError):
-            o_proj = layer.self_attn.o_proj  # ty: ignore[unresolved-attribute]
+            o_proj = get_attribute(layer, "self_attn.o_proj")
             # Some models (e.g. thinkingmachines/Inkling-2-Mini) expose
             # `o_proj` as a custom module whose output projection is the
             # `Linear` at `.linear`, rather than being a `Linear` itself.
@@ -589,59 +607,63 @@ class Model:
         # Qwen3.5 MoE hybrid layers use GatedDeltaNet (linear attention) instead of
         # standard self-attention, so self_attn.o_proj doesn't exist on those layers.
         with suppress(AttributeError):
-            try_add("attn.o_proj", layer.linear_attn.out_proj)  # ty: ignore[unresolved-attribute]
+            try_add("attn.o_proj", get_attribute(layer, "linear_attn.out_proj"))
 
         # DeepSeek V4.
         with suppress(AttributeError):
-            try_add("attn.o_proj", layer.self_attn.o_b_proj)  # ty: ignore[unresolved-attribute]
+            try_add("attn.o_proj", get_attribute(layer, "self_attn.o_b_proj"))
 
         # Most dense models.
         with suppress(AttributeError):
-            try_add("mlp.down_proj", layer.mlp.down_proj)  # ty: ignore[unresolved-attribute]
+            try_add("mlp.down_proj", get_attribute(layer, "mlp.down_proj"))
 
         # MoE models whose experts are separate modules (custom model code). Since
         # transformers 5, the experts of its own MoE models are fused into one module
         # that can't be iterated (TypeError); print_unmodifiable_experts names those.
         with suppress(AttributeError, TypeError):
-            for expert in layer.mlp.experts:  # ty:ignore[not-iterable, unresolved-attribute]
-                try_add("mlp.down_proj", expert.down_proj)  # ty: ignore[unresolved-attribute]
+            for expert in get_attribute(layer, "mlp.experts"):
+                try_add("mlp.down_proj", expert.down_proj)
 
         # Shared experts of MoE models (e.g. DeepSeek V4 and GLM 5.3).
         with suppress(AttributeError):
-            try_add("mlp.down_proj", layer.mlp.shared_experts.down_proj)  # ty: ignore[unresolved-attribute]
+            try_add(
+                "mlp.down_proj", get_attribute(layer, "mlp.shared_experts.down_proj")
+            )
 
         # Shared expert of MoE models (e.g. Qwen4-Exp).
         with suppress(AttributeError):
-            try_add("mlp.down_proj", layer.mlp.shared_expert.down_proj)  # ty: ignore[unresolved-attribute]
+            try_add(
+                "mlp.down_proj", get_attribute(layer, "mlp.shared_expert.down_proj")
+            )
 
         # Phi-3.5-MoE (and possibly others).
         with suppress(AttributeError, TypeError):
-            for expert in layer.block_sparse_moe.experts:  # ty:ignore[not-iterable, unresolved-attribute]
-                try_add("mlp.down_proj", expert.w2)  # ty: ignore[unresolved-attribute]
+            for expert in get_attribute(layer, "block_sparse_moe.experts"):
+                try_add("mlp.down_proj", expert.w2)
 
         # LFM dense operator blocks.
         with suppress(AttributeError):
-            try_add("attn.o_proj", layer.conv.out_proj)  # ty: ignore[unresolved-attribute]
+            try_add("attn.o_proj", get_attribute(layer, "conv.out_proj"))
 
         with suppress(AttributeError):
-            try_add("mlp.down_proj", layer.feed_forward.w2)  # ty: ignore[unresolved-attribute]
+            try_add("mlp.down_proj", get_attribute(layer, "feed_forward.w2"))
 
         # LFM transformer blocks.
         with suppress(AttributeError):
-            try_add("attn.o_proj", layer.self_attn.out_proj)  # ty: ignore[unresolved-attribute]
+            try_add("attn.o_proj", get_attribute(layer, "self_attn.out_proj"))
 
         with suppress(AttributeError, TypeError):
-            for expert in layer.feed_forward.experts:  # ty:ignore[not-iterable, unresolved-attribute]
-                try_add("mlp.down_proj", expert.w2)  # ty: ignore[unresolved-attribute]
+            for expert in get_attribute(layer, "feed_forward.experts"):
+                try_add("mlp.down_proj", expert.w2)
 
         # Granite MoE Hybrid - attention layers with shared_mlp.
         with suppress(AttributeError):
-            try_add("mlp.down_proj", layer.shared_mlp.output_linear)  # ty: ignore[unresolved-attribute]
+            try_add("mlp.down_proj", get_attribute(layer, "shared_mlp.output_linear"))
 
         # Granite MoE Hybrid - MoE layers with experts.
         with suppress(AttributeError, TypeError):
-            for expert in layer.moe.experts:  # ty:ignore[not-iterable, unresolved-attribute]
-                try_add("mlp.down_proj", expert.output_linear)  # ty: ignore[unresolved-attribute]
+            for expert in get_attribute(layer, "moe.experts"):
+                try_add("mlp.down_proj", expert.output_linear)
 
         if not modules:
             raise HereticError(
@@ -734,14 +756,15 @@ class Model:
             return_token_type_ids=False,
         ).to(self.model.device)
 
-        # FIXME: The type checker has been disabled here because of the extremely complex
-        #        interplay between different generate() signatures and dynamic delegation.
+        # Before apply_lora, the model is a transformers model; after it, PEFT's
+        # wrapper of one. Both have generate().
+        assert isinstance(self.model, (GenerationMixin, PeftModelForCausalLM))
         outputs = self.model.generate(
             **inputs,
             **kwargs,
             pad_token_id=self.tokenizer.pad_token_id,
             do_sample=False,  # Use greedy decoding to ensure deterministic outputs.
-        )  # ty:ignore[call-non-callable]
+        )
 
         return inputs, outputs
 
@@ -1214,13 +1237,14 @@ class Model:
             skip_special_tokens=True,
         )
 
-        # FIXME: The type checker has been disabled here because of the extremely complex
-        #        interplay between different generate() signatures and dynamic delegation.
+        # Before apply_lora, the model is a transformers model; after it, PEFT's
+        # wrapper of one. Both have generate().
+        assert isinstance(self.model, (GenerationMixin, PeftModelForCausalLM))
         outputs = self.model.generate(
             **inputs,
             streamer=streamer,
             max_new_tokens=4096,
-        )  # ty:ignore[call-non-callable]
+        )
 
         # This cast is valid because str is the return type
         # when passing a sequence of token IDs.
