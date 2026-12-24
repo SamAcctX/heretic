@@ -8,6 +8,7 @@ from optuna.study import StudyDirection
 from pydantic import BaseModel
 
 from .config import DatasetSpecification, ScorerConfig, Settings
+from .errors import ConfigurationError
 from .model import Model
 from .plugin import Context, is_builtin_plugin, load_plugin
 from .scorer import Score, Scorer
@@ -54,6 +55,8 @@ class Evaluator:
         scorer_configs = self.settings.scorers
 
         scorer_keys: set[str] = set()
+        # The key of the scorer that has each name.
+        scorer_names: dict[str, str] = {}
 
         # Resolve plugin classes from names and validate.
         for config in scorer_configs:
@@ -67,13 +70,10 @@ class Evaluator:
             # Instantiate scorers.
             instance_name = config.instance_name or None
 
-            raw_settings = scorer_cls.get_settings_raw(
+            scorer_settings: BaseModel | None = scorer_cls.validate_settings(
                 self.settings.model_extra,
                 "scorer",
                 instance_name,
-            )
-            scorer_settings: BaseModel | None = scorer_cls.validate_settings(
-                raw_settings
             )
 
             scorer = scorer_cls(
@@ -89,7 +89,7 @@ class Evaluator:
                 else f"{scorer_cls.__name__}_{instance_name}"
             )
             if scorer_key in scorer_keys:
-                raise ValueError(
+                raise ConfigurationError(
                     f"Duplicate scorer instance name: {scorer_key}. "
                     "Give each instance a unique `instance_name`."
                 )
@@ -100,6 +100,14 @@ class Evaluator:
                 if instance_name
                 else scorer.score_name
             )
+            # Scores are told apart by their names, also those that go to Optuna.
+            if scorer_instance_name in scorer_names:
+                raise ConfigurationError(
+                    f"Scorers {scorer_names[scorer_instance_name]} and {scorer_key} "
+                    f"both have the name '{scorer_instance_name}'. Scorer names must "
+                    "be unique; change a score_name or set an instance_name."
+                )
+            scorer_names[scorer_instance_name] = scorer_key
             self._scorer_entries.append(
                 ScorerEntry(scorer=scorer, config=config, name=scorer_instance_name)
             )

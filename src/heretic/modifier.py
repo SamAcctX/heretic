@@ -129,13 +129,10 @@ def load_and_init_modifiers(
         # Instantiate modifiers.
         instance_name = config.instance_name or None
 
-        raw_settings = modifier_cls.get_settings_raw(
+        modifier_settings: BaseModel | None = modifier_cls.validate_settings(
             settings.model_extra,
             "modifier",
             instance_name,
-        )
-        modifier_settings: BaseModel | None = modifier_cls.validate_settings(
-            raw_settings
         )
 
         modifier = modifier_cls(

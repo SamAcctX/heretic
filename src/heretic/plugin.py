@@ -20,7 +20,7 @@ from typing import (
     get_type_hints,
 )
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from torch import Tensor
 
 from .config import DatasetSpecification, SingleDatasetSpecification
@@ -48,10 +48,41 @@ def get_plugin_namespace(
     if cur is None:
         return {}
     if not isinstance(cur, dict):
-        raise TypeError(
+        raise ConfigurationError(
             f"Plugin namespace [{namespace}] must be a table/object, got {type(cur).__name__}"
         )
     return cur
+
+
+def _settings_path(settings: Any, location: tuple[int | str, ...]) -> list[int | str]:
+    """
+    Returns the keys and indexes of a pydantic error location that are in the
+    settings, leaving out the names of union members that pydantic adds to it
+    (such as `SingleDatasetSpecification`).
+    """
+    path = []
+    for key in location:
+        if (isinstance(settings, dict) and key in settings) or (
+            isinstance(settings, list) and isinstance(key, int)
+        ):
+            path.append(key)
+            settings = settings[key]
+    return path
+
+
+def _table_sets(table: dict[str, Any], path: list[int | str]) -> bool:
+    """
+    Whether a plugin table sets the value at the path of the merged settings:
+    a value in it that is not a table replaces the base table's value whole.
+    """
+    value: Any = table
+    for key in path:
+        if not isinstance(value, dict):
+            break
+        if key not in value:
+            return False
+        value = value[key]
+    return True
 
 
 def is_builtin_plugin(name: str) -> bool:
@@ -379,18 +410,62 @@ class Plugin:
     @classmethod
     def validate_settings(
         cls,
-        raw_namespace: dict[str, Any] | None,
+        model_extra: dict[str, Any] | None,
+        top_namespace: str,
+        instance_name: str | None,
     ) -> BaseModel | None:
         """
-        Validates plugin settings for this plugin class.
+        Validates the settings of this plugin class and optional instance,
+        as `get_settings_raw` reads them.
 
         - If a settings model is present: returns an instance of that model.
         - Otherwise returns None.
+
+        Raises ConfigurationError if a value is invalid, naming its table and key.
         """
         settings_model = cls.get_settings_model()
         if settings_model is None:
             return None
-        return settings_model.model_validate(raw_namespace or {})
+
+        raw_settings = cls.get_settings_raw(model_extra, top_namespace, instance_name)
+        try:
+            return settings_model.model_validate(raw_settings)
+        except ValidationError as error:
+            table = f"{top_namespace}.{cls.__name__}"
+            instance_table = f"{table}_{instance_name}"
+            instance = (
+                get_plugin_namespace(model_extra, instance_table)
+                if instance_name
+                else {}
+            )
+            located = []
+            for details in error.errors():
+                found = _settings_path(raw_settings, details["loc"])
+                # The key of a missing value is not in the settings.
+                missing = details["loc"][-1:] if details["type"] == "missing" else ()
+                # A value is named in the instance table if that table sets it,
+                # a missing value if that table sets the table it is missing from.
+                owner = (
+                    instance_table
+                    if instance and _table_sets(instance, found)
+                    else table
+                )
+                located.append(([*found, *missing], owner, details["msg"]))
+            problems = [
+                f"{'.'.join(map(str, [owner, *path]))}: {message}"
+                for path, owner, message in located
+                # pydantic reports each member of a union that the value doesn't
+                # match. When one member's error is inside the value, the value has
+                # that member's shape: the others' errors about the whole value
+                # are left out.
+                if not any(
+                    len(other) > len(path) and other[: len(path)] == path
+                    for other, _, _ in located
+                )
+            ]
+            raise ConfigurationError(
+                f"Invalid plugin settings: {'; '.join(problems)}"
+            ) from error
 
     def write_settings_to_config(
         self,
