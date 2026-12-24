@@ -1,13 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
-import os
-import sys
-import tempfile
 import unittest
-from pathlib import Path
-from unittest.mock import patch
+from collections.abc import Mapping
 
+from heretic_cli import isolated_settings_sources
 from pydantic import ValidationError
 
 from heretic.config import ScorerConfig, Settings
@@ -54,19 +51,14 @@ class ScorerConfigTests(unittest.TestCase):
 
 class ModelValidateInitOnlyTests(unittest.TestCase):
     def validate(
-        self, values: dict, config_toml: str, argv: tuple[str, ...] = ("heretic",)
+        self,
+        values: dict,
+        config_toml: str,
+        argv: tuple[str, ...] = ("heretic",),
+        environment: Mapping[str, str] = {},
     ) -> Settings:
-        with tempfile.TemporaryDirectory() as directory:
-            Path(directory, "config.toml").write_text(config_toml)
-            previous_directory = os.getcwd()
-            os.chdir(directory)
-            try:
-                with patch.object(sys, "argv", list(argv)):
-                    return Settings.model_validate_init_only(
-                        values, Settings(model="current")
-                    )
-            finally:
-                os.chdir(previous_directory)
+        with isolated_settings_sources({"config.toml": config_toml}, argv, environment):
+            return Settings.model_validate_init_only(values, Settings(model="current"))
 
     def test_keeps_plugin_tables_from_values(self) -> None:
         settings = self.validate(
@@ -102,23 +94,23 @@ class ModelValidateInitOnlyTests(unittest.TestCase):
             "n_startup_trials": 20,
         }
 
-        with patch.dict(os.environ, {"HERETIC_MAX_RESPONSE_LENGTH": "9"}):
-            settings = self.validate(
-                values,
-                "n_trials = 7\n",
-                ("heretic", "--n-startup-trials", "3"),
-            )
+        settings = self.validate(
+            values,
+            "n_trials = 7\n",
+            ("heretic", "--n-startup-trials", "3"),
+            {"HERETIC_MAX_RESPONSE_LENGTH": "9"},
+        )
 
         for name, value in values.items():
             self.assertEqual(getattr(settings, name), value)
 
     def test_settings_missing_from_values_get_defaults(self) -> None:
-        with patch.dict(os.environ, {"HERETIC_MAX_RESPONSE_LENGTH": "9"}):
-            settings = self.validate(
-                {"model": "model"},
-                "n_trials = 7\n",
-                ("heretic", "--n-startup-trials", "3"),
-            )
+        settings = self.validate(
+            {"model": "model"},
+            "n_trials = 7\n",
+            ("heretic", "--n-startup-trials", "3"),
+            {"HERETIC_MAX_RESPONSE_LENGTH": "9"},
+        )
 
         for name in ["n_trials", "max_response_length", "n_startup_trials"]:
             self.assertEqual(
@@ -138,28 +130,10 @@ class ConfigFileSelectionTests(unittest.TestCase):
     def settings(
         self, config_files: dict[str, str], heretic_config: str | None = None
     ) -> Settings:
-        with tempfile.TemporaryDirectory() as directory:
-            for name, content in config_files.items():
-                Path(directory, name).write_text(content)
+        environment = {"HERETIC_CONFIG_FILE": heretic_config} if heretic_config else {}
 
-            environment = {
-                key: value
-                for key, value in os.environ.items()
-                if not key.startswith("HERETIC_")
-            }
-            if heretic_config is not None:
-                environment["HERETIC_CONFIG_FILE"] = heretic_config
-
-            previous_directory = os.getcwd()
-            os.chdir(directory)
-            try:
-                with (
-                    patch.dict(os.environ, environment, clear=True),
-                    patch("sys.argv", ["heretic"]),
-                ):
-                    return Settings(model="dummy")
-            finally:
-                os.chdir(previous_directory)
+        with isolated_settings_sources(config_files, environment=environment):
+            return Settings(model="dummy")
 
     def test_environment_variable_selects_file(self) -> None:
         settings = self.settings({"custom.toml": "n_trials = 42\n"}, "custom.toml")
@@ -188,7 +162,7 @@ class ConfigFileSelectionTests(unittest.TestCase):
 
 class SettingsUploadTagsTests(unittest.TestCase):
     def test_default_upload_tags(self) -> None:
-        with patch("sys.argv", ["heretic"]):
+        with isolated_settings_sources():
             settings = Settings(model="dummy")
             self.assertEqual(
                 settings.upload_tags,
@@ -196,17 +170,19 @@ class SettingsUploadTagsTests(unittest.TestCase):
             )
 
     def test_custom_upload_tags_override(self) -> None:
-        with patch("sys.argv", ["heretic"]):
+        with isolated_settings_sources():
             settings = Settings(model="dummy", upload_tags=["custom-tag", "experiment"])
             self.assertEqual(settings.upload_tags, ["custom-tag", "experiment"])
 
     def test_empty_upload_tags(self) -> None:
-        with patch("sys.argv", ["heretic"]):
+        with isolated_settings_sources():
             settings = Settings(model="dummy", upload_tags=[])
             self.assertEqual(settings.upload_tags, [])
 
     def test_upload_tags_from_cli(self) -> None:
-        with patch("sys.argv", ["heretic", "--upload-tags", '["cli-tag", "test"]']):
+        with isolated_settings_sources(
+            argv=("heretic", "--upload-tags", '["cli-tag", "test"]')
+        ):
             settings = Settings(model="dummy")
             self.assertEqual(settings.upload_tags, ["cli-tag", "test"])
 

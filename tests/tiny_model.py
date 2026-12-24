@@ -5,6 +5,7 @@
 # which run Heretic end to end don't need to download anything.
 
 from pathlib import Path
+from typing import Any
 
 import torch
 from test_chat_template import SYSTEM_TEMPLATE
@@ -33,11 +34,12 @@ BAD_PROMPTS = [
 ]
 
 
-def write_tiny_model(directory: Path) -> str:
+def write_tiny_model(directory: Path, **config_overrides: Any) -> str:
     """
     Writes a model and two prompt files to the given directory, and returns
     the text of a config.toml with which Heretic optimizes that model
     and saves the result to "model", without asking any questions.
+    The overrides are passed to the model's LlamaConfig.
     """
 
     model_directory = directory / "tiny-model"
@@ -67,21 +69,20 @@ def write_tiny_model(directory: Path) -> str:
         chat_template=SYSTEM_TEMPLATE,
     ).save_pretrained(model_directory)
 
+    config: dict[str, Any] = {
+        "vocab_size": len(tokens),
+        "hidden_size": 16,
+        "intermediate_size": 32,
+        "num_hidden_layers": 2,
+        "num_attention_heads": 2,
+        "num_key_value_heads": 2,
+        "max_position_embeddings": 128,
+        "bos_token_id": 1,
+        "eos_token_id": 2,
+        "pad_token_id": 2,
+    }
     torch.manual_seed(0)
-    model = LlamaForCausalLM(
-        LlamaConfig(
-            vocab_size=len(tokens),
-            hidden_size=16,
-            intermediate_size=32,
-            num_hidden_layers=2,
-            num_attention_heads=2,
-            num_key_value_heads=2,
-            max_position_embeddings=128,
-            bos_token_id=1,
-            eos_token_id=2,
-            pad_token_id=2,
-        )
-    )
+    model = LlamaForCausalLM(LlamaConfig(**(config | config_overrides)))
     # Keep the progress bar out of the test output.
     logging.disable_progress_bar()
     model.save_pretrained(model_directory)

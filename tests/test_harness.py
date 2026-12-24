@@ -1,0 +1,352 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
+
+# Tests of what the other tests stand on: heretic_cli.py and tiny_model.py.
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from concurrent.futures import Future
+from functools import partial
+from itertools import accumulate
+from pathlib import Path
+from unittest.mock import patch
+
+from heretic_cli import check_run, heretic_environment, run_heretic, start_runs
+from safetensors.torch import load_file
+from tiny_model import write_tiny_model
+
+
+def run_test_config(directory: Path) -> subprocess.CompletedProcess[str]:
+    """
+    Runs test_config.py from a new directory holding a config.toml with an
+    invalid value, with HERETIC_* variables that are invalid as well.
+    """
+
+    directory.mkdir()
+    (directory / "config.toml").write_text("batch_size = -1\n", encoding="utf-8")
+
+    return subprocess.run(
+        [
+            *(sys.executable, "-m", "unittest", "discover"),
+            *("-s", Path(__file__).parent, "-p", "test_config.py"),
+        ],
+        cwd=directory,
+        # Heretic reads its variables whatever their case.
+        env=os.environ | {"HERETIC_BATCH_SIZE": "-1", "heretic_n_trials": "0"},
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        encoding="utf-8",
+        timeout=600,
+        check=False,
+    )
+
+
+def finished(status: int, output: str) -> Future[subprocess.CompletedProcess[str]]:
+    """
+    Returns a run that has ended with the given status and output.
+    """
+
+    run = Future()
+    run.set_result(subprocess.CompletedProcess(["heretic"], status, output))
+    return run
+
+
+def timed_out(output: str) -> Future[subprocess.CompletedProcess[str]]:
+    """
+    Returns a run that did not end in time, after printing the given output.
+    """
+
+    run = Future()
+    run.set_exception(subprocess.TimeoutExpired(["heretic"], 5, output))
+    return run
+
+
+# What a Python prints that starts with the test run's PYTHONPATH.
+PYTHON_PATH_MARKER = "sitecustomize.py of the test run's PYTHONPATH"
+
+
+class HereticCliTests(unittest.TestCase):
+    runs: dict[str, Future[subprocess.CompletedProcess[str]]]
+    stop_calls: list[str]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        root = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+        python_path = root / "python-path"
+        python_path.mkdir()
+        (python_path / "sitecustomize.py").write_text(
+            f"print({PYTHON_PATH_MARKER!r})\n", encoding="utf-8"
+        )
+        decoy = root / "bin" / "heretic"
+        decoy.parent.mkdir()
+        decoy.write_text(
+            "#!/bin/sh\necho another heretic, found on PATH\nexit 3\n", encoding="utf-8"
+        )
+        decoy.chmod(0o755)
+        # What heretic must not get from the test run: its width, its Python path,
+        # and another heretic first on its PATH.
+        cls.enterClassContext(
+            patch.dict(
+                os.environ,
+                {
+                    "COLUMNS": "40",
+                    "PYTHONPATH": str(python_path),
+                    "PATH": f"{decoy.parent}{os.pathsep}{os.environ['PATH']}",
+                },
+            )
+        )
+        cls.stop_calls = []
+
+        def stop(output: str) -> bool:
+            cls.stop_calls.append(output)
+            return output.count("\n") == 2
+
+        cls.runs = start_runs(
+            cls,
+            {
+                "test_config": partial(run_test_config, root / "test_config"),
+                "help": partial(run_heretic, root / "help", ("--help",), {}, ""),
+                # Heretic reports this on standard error, before the heavy imports.
+                "error": partial(
+                    run_heretic, root / "error", ("--model", "--help"), {}, ""
+                ),
+                "stopped": partial(
+                    run_heretic, root / "stopped", ("--help",), {}, "", stop
+                ),
+                "timeout": partial(
+                    run_heretic, root / "timeout", (), {}, "", timeout=0
+                ),
+            },
+        )
+
+    def test_test_config_ignores_the_surroundings_of_the_test_run(self) -> None:
+        result = self.runs["test_config"].result()
+
+        self.assertEqual(
+            result.returncode,
+            0,
+            "test_config.py must pass when it is run from a folder with a config.toml "
+            "of its own, and with HERETIC_* variables set: the settings it builds must "
+            f"read neither\n\n{result.stderr}",
+        )
+        self.assertRegex(
+            result.stderr,
+            r"(?m)^Ran [1-9]\d* tests? in ",
+            "the run of test_config.py from such a folder must run its tests, "
+            f"or it proves nothing\n\n{result.stderr}",
+        )
+
+    def test_environment(self) -> None:
+        self.assertEqual(
+            heretic_environment(
+                {
+                    "PATH": "/usr/bin",
+                    "HERETIC_BATCH_SIZE": "-1",
+                    "heretic_n_trials": "0",
+                    "HF_HOME": "/elsewhere",
+                    "hf_endpoint": "http://localhost:9",
+                    "HF_HUB_OFFLINE": "0",
+                    "HF_TOKEN": "hf_real",
+                    "FORCE_COLOR": "1",
+                    "PY_COLORS": "1",
+                    "PYTHONHOME": "/elsewhere",
+                    "PYTHONPATH": "/elsewhere",
+                    "COLUMNS": "40",
+                    "TTY_COMPATIBLE": "1",
+                    "OMP_NUM_THREADS": "32",
+                }
+            ),
+            {
+                "PATH": "/usr/bin",
+                "COLUMNS": "200",
+                "TTY_COMPATIBLE": "0",
+                "HF_HUB_OFFLINE": "1",
+                "HF_TOKEN": "not-a-real-token",
+                "OMP_NUM_THREADS": "1",
+            },
+            "heretic must run without the settings, the Hugging Face configuration, "
+            "the output options and the Python paths of the test run, offline, "
+            "with a fake token and one thread",
+        )
+
+    def test_heretic_gets_that_environment(self) -> None:
+        rule = (
+            "the heretic installed for the test run's Python must run in the "
+            "environment that run_heretic builds"
+        )
+        check_run(self, self.runs["help"], rule, 0, "(?m)^usage: heretic")
+        output = self.runs["help"].result().stdout
+
+        self.assertGreater(
+            max(map(len, output.splitlines())),
+            100,
+            f"{rule}, with 200 columns instead of the test run's 40",
+        )
+        self.assertNotIn(
+            PYTHON_PATH_MARKER, output, f"{rule}, without the test run's PYTHONPATH"
+        )
+
+    def test_standard_error_is_part_of_the_output(self) -> None:
+        check_run(
+            self,
+            self.runs["error"],
+            "what heretic prints to standard error must be part of its output",
+            2,
+            "(?m)^heretic: error: argument --model: expected one argument",
+        )
+
+    def test_stop(self) -> None:
+        output = self.runs["stopped"].result().stdout
+
+        self.assertRegex(
+            output,
+            r"\Ausage: heretic.*\n.*\n\Z",
+            "a run must be stopped at the first line after which its stop condition "
+            "holds for the output so far",
+        )
+        self.assertEqual(
+            self.stop_calls,
+            list(accumulate(output.splitlines(keepends=True))),
+            "the stop condition must be asked after every line, about the output "
+            "so far with that line, and not again once it holds",
+        )
+
+    def test_timeout(self) -> None:
+        with self.assertRaisesRegex(
+            Exception,
+            "^a run must end in time, instead of running forever",
+            msg="a run that does not end in time must be stopped and reported",
+        ):
+            check_run(self, self.runs["timeout"], "a run must end in time", 0, "")
+
+        # Stopped at 0 s, heretic has printed nothing: it prints only after its
+        # imports.
+        self.assertEqual(
+            getattr(self.runs["timeout"].exception(), "output", None),
+            "",
+            "a run that does not end in time must be stopped then, and its output "
+            "so far reported, not left to end by itself",
+        )
+
+    def test_check_passes_a_run_that_followed_the_rule(self) -> None:
+        check_run(self, finished(1, "Error: model\n"), "rule", 1, "(?m)^Error: model")
+
+    def test_check_fails_a_run_that_did_not(self) -> None:
+        for run, failure in (
+            (finished(0, "Error: model\n"), " : rule\n\nError: model\n"),
+            (finished(1, "Other error\n"), " : rule, and report what happened$"),
+            (finished(1, "Error: model\nTraceback\n"), " : rule, without crashing$"),
+            (
+                timed_out("Loading model\n"),
+                (
+                    "^rule, instead of running forever\n\n"
+                    ".+ timed out after 5 seconds\n\nLoading model\n$"
+                ),
+            ),
+        ):
+            with (
+                self.subTest(failure=failure),
+                self.assertRaisesRegex(
+                    Exception,
+                    failure,
+                    msg="the shared check must fail a run with a wrong exit status, "
+                    "without the expected message, with a traceback, or that did "
+                    "not end in time, and name the rule and show the output",
+                ),
+            ):
+                check_run(self, run, "rule", 1, "(?m)^Error: model")
+
+
+class RunHereticCleanupTests(unittest.TestCase):
+    def test_time_limit_ends_with_the_run(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        before = set(threading.enumerate())
+
+        def mistake(output: str) -> bool:
+            raise ValueError("a mistake in a stop condition")
+
+        with self.assertRaisesRegex(ValueError, "^a mistake in a stop condition$"):
+            run_heretic(root / "help", ("--help",), {}, "", mistake)
+
+        timers = [
+            thread
+            for thread in set(threading.enumerate()) - before
+            if isinstance(thread, threading.Timer)
+        ]
+
+        for timer in timers:
+            timer.join(10)
+
+        self.assertEqual(
+            [timer for timer in timers if timer.is_alive()],
+            [],
+            "the time limit of a run must end with the run, also when the run "
+            "fails, or the test process waits for it to run out",
+        )
+
+
+# The values of the model's config that write_tiny_model sets.
+TINY_CONFIG = {
+    "vocab_size": 51,
+    "hidden_size": 16,
+    "intermediate_size": 32,
+    "num_hidden_layers": 2,
+    "num_attention_heads": 2,
+    "num_key_value_heads": 2,
+    "max_position_embeddings": 128,
+    "bos_token_id": 1,
+    "eos_token_id": 2,
+    "pad_token_id": 2,
+}
+
+
+class TinyModelTests(unittest.TestCase):
+    def test_config_overrides(self) -> None:
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+        # The model without overrides is written second, so that overrides that
+        # stay behind for the next model are found too.
+        for name, overrides, layers, rule in (
+            (
+                "one layer",
+                {"num_hidden_layers": 1},
+                {"0"},
+                "write_tiny_model must pass its overrides to the model's config",
+            ),
+            (
+                "default",
+                {},
+                {"0", "1"},
+                (
+                    "without overrides, write_tiny_model must write the model it "
+                    "always wrote, also after a model with overrides"
+                ),
+            ),
+        ):
+            directory = root / name
+            directory.mkdir()
+            write_tiny_model(directory, **overrides)
+            model = directory / "tiny-model"
+            config = json.loads((model / "config.json").read_text(encoding="utf-8"))
+            saved_layers = {
+                key.split(".")[2]
+                for key in load_file(model / "model.safetensors")
+                if key.startswith("model.layers.")
+            }
+
+            with self.subTest(name):
+                self.assertEqual(
+                    {key: config[key] for key in TINY_CONFIG},
+                    TINY_CONFIG | overrides,
+                    rule,
+                )
+                self.assertEqual(saved_layers, layers, f"{rule}, and build it so")
+
+
+if __name__ == "__main__":
+    unittest.main()

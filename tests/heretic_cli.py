@@ -1,0 +1,202 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
+
+# What the tests that run the real heretic CLI share, and the way to build
+# Settings in-process without reading the surroundings of the test run.
+
+import contextlib
+import os
+import subprocess
+import sys
+import sysconfig
+import tempfile
+import threading
+import unittest
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor
+from pathlib import Path
+from typing import TypeVar
+from unittest.mock import patch
+
+T = TypeVar("T")
+
+# The installed console script: the tests run the real CLI in a subprocess.
+HERETIC = Path(sysconfig.get_path("scripts")) / "heretic"
+
+
+def heretic_environment(variables: Mapping[str, str] = os.environ) -> dict[str, str]:
+    """
+    Returns the environment in which the tests run heretic: the given variables
+    without heretic's settings, Hugging Face's configuration and what changes
+    the output or the Python that runs, plus what makes the runs repeatable.
+    """
+
+    environment = {
+        name: value
+        for name, value in variables.items()
+        # Heretic reads its variables whatever their case.
+        if not name.upper().startswith(("HERETIC_", "HF_"))
+        and name.upper() not in {"FORCE_COLOR", "PY_COLORS", "PYTHONHOME", "PYTHONPATH"}
+    }
+    # Keeps Rich from wrapping or coloring the messages that the tests check.
+    environment["COLUMNS"] = "200"
+    environment["TTY_COMPATIBLE"] = "0"
+    # The model and the prompts are local: nothing may be downloaded,
+    # and no real access token may be used.
+    environment["HF_HUB_OFFLINE"] = "1"
+    environment["HF_TOKEN"] = "not-a-real-token"
+    # One thread is enough for the tiny model. With more, the runs that are
+    # started at the same time slow each other down.
+    environment["OMP_NUM_THREADS"] = "1"
+    return environment
+
+
+def run_heretic(
+    directory: Path,
+    arguments: tuple[str, ...],
+    files: Mapping[str, str],
+    keys: str,
+    stop: Callable[[str], bool] = lambda output: False,
+    timeout: float = 600,
+) -> subprocess.CompletedProcess[str]:
+    """
+    Runs heretic in a new directory containing the given files, typing the given
+    keys, and returns its output. Heretic is stopped as soon as `stop` is true
+    for its output so far. If it runs longer than `timeout` seconds, it is stopped
+    then, and TimeoutExpired is raised with its output so far.
+    """
+
+    directory.mkdir()
+
+    for name, content in files.items():
+        (directory / name).parent.mkdir(exist_ok=True)
+        (directory / name).write_text(content, encoding="utf-8")
+
+    timed_out = threading.Event()
+
+    def kill() -> None:
+        timed_out.set()
+        process.kill()
+
+    timer = threading.Timer(timeout, kill)
+
+    try:
+        with subprocess.Popen(
+            [HERETIC, *arguments],
+            cwd=directory,
+            env=heretic_environment(),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            encoding="utf-8",
+        ) as process:
+            assert process.stdin is not None and process.stdout is not None
+            timer.start()
+            process.stdin.write(keys)
+            process.stdin.close()
+            output = ""
+
+            for line in process.stdout:
+                output += line
+
+                if stop(output):
+                    process.kill()
+                    break
+    finally:
+        # Only once heretic has ended, because it might not end after `stop`
+        # either, and also after an error, or the timer keeps the test process
+        # alive until it runs out.
+        timer.cancel()
+
+    if timed_out.is_set():
+        raise subprocess.TimeoutExpired(process.args, timeout, output)
+
+    return subprocess.CompletedProcess(process.args, process.returncode, output)
+
+
+def start_runs(
+    test_class: type[unittest.TestCase],
+    runs: Mapping[str, Callable[[], T]],
+    then: Mapping[str, tuple[str, Callable[[T], T]]] = {},
+) -> dict[str, Future[T]]:
+    """
+    Starts the given runs from setUpClass, four at a time, in a pool that is shut
+    down after the tests of the class, and returns their futures by name. A run
+    in `then` names a run whose result it needs: it waits for that run and is
+    called with its result. The run it names must come before it.
+    """
+
+    pool = test_class.enterClassContext(ThreadPoolExecutor(max_workers=4))
+    futures = {name: pool.submit(run) for name, run in runs.items()}
+
+    for name, (before, run) in then.items():
+        futures[name] = pool.submit(
+            lambda before, run: run(before.result()), futures[before], run
+        )
+
+    return futures
+
+
+def run_result(
+    test: unittest.TestCase,
+    run: Future[subprocess.CompletedProcess[str]],
+    rule: str,
+) -> subprocess.CompletedProcess[str]:
+    """
+    Returns the result of a run, or fails with the rule that the run proves and
+    the output so far if the run did not end in time.
+    """
+
+    try:
+        return run.result()
+    except subprocess.TimeoutExpired as error:
+        test.fail(f"{rule}, instead of running forever\n\n{error}\n\n{error.output}")
+
+
+def check_run(
+    test: unittest.TestCase,
+    run: Future[subprocess.CompletedProcess[str]],
+    rule: str,
+    status: int,
+    message: str,
+) -> None:
+    """
+    Checks that a run ended with the given exit status and printed what matches
+    the regular expression `message`, without a traceback. Every failure names
+    the rule that the run proves.
+    """
+
+    result = run_result(test, run, rule)
+    test.assertEqual(result.returncode, status, f"{rule}\n\n{result.stdout}")
+    test.assertRegex(result.stdout, message, f"{rule}, and report what happened")
+    test.assertNotIn("Traceback", result.stdout, f"{rule}, without crashing")
+
+
+@contextlib.contextmanager
+def isolated_settings_sources(
+    files: Mapping[str, str] = {},
+    argv: Sequence[str] = ("heretic",),
+    environment: Mapping[str, str] = {},
+) -> Iterator[None]:
+    """
+    Lets Settings be built in-process from the given sources only: a new working
+    directory holding the given files, the given HERETIC_* variables instead of
+    those of the test run, and the given command line.
+    """
+
+    with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory):
+        for name, content in files.items():
+            Path(directory, name).write_text(content, encoding="utf-8")
+
+        variables = {
+            name: value
+            for name, value in os.environ.items()
+            # Heretic reads its variables whatever their case.
+            if not name.upper().startswith("HERETIC_")
+        }
+
+        with (
+            patch.dict(os.environ, variables | dict(environment), clear=True),
+            patch.object(sys, "argv", list(argv)),
+        ):
+            yield

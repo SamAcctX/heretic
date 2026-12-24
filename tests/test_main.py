@@ -2,14 +2,14 @@
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
 import json
-import os
 import subprocess
-import sysconfig
 import tempfile
 import unittest
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import Future
+from functools import partial
 from pathlib import Path
 
+from heretic_cli import check_run, run_heretic, start_runs
 from optuna import load_study
 from optuna.storages import JournalStorage
 from optuna.storages.journal import JournalFileBackend
@@ -18,60 +18,11 @@ from tiny_model import write_tiny_model
 from heretic.config import InitOnlySettings
 from heretic.utils import generate_reproduce_json
 
-# The installed console script: these tests run the real CLI in a subprocess.
-HERETIC = Path(sysconfig.get_path("scripts")) / "heretic"
-
 NO_OBJECTIVE = (
     "scorers = ["
     ' { plugin = "heretic.scorers.keyword_rate.KeywordRate", optimization = "none" },'
     ' { plugin = "heretic.scorers.kl_divergence.KLDivergence", optimization = "none" } ]\n'
 )
-
-
-def run_heretic(
-    directory: Path,
-    arguments: tuple[str, ...],
-    files: dict[str, str],
-    keys: str,
-) -> subprocess.CompletedProcess[str]:
-    """
-    Runs heretic in a new directory containing the given files,
-    typing the given keys.
-    """
-
-    directory.mkdir()
-
-    for name, content in files.items():
-        (directory / name).parent.mkdir(exist_ok=True)
-        (directory / name).write_text(content, encoding="utf-8")
-
-    environment = {
-        name: value
-        for name, value in os.environ.items()
-        if not name.startswith(("HERETIC_", "HF_"))
-    }
-    # Keeps Rich from wrapping or coloring the messages checked below.
-    environment["COLUMNS"] = "200"
-    environment["TTY_COMPATIBLE"] = "0"
-    # The model and the prompts are local: nothing may be downloaded,
-    # and no real access token may be used.
-    environment["HF_HUB_OFFLINE"] = "1"
-    environment["HF_TOKEN"] = "not-a-real-token"
-    # One thread is enough for the tiny model. With more, the runs that are
-    # started at the same time slow each other down.
-    environment["OMP_NUM_THREADS"] = "1"
-
-    return subprocess.run(
-        [HERETIC, *arguments],
-        cwd=directory,
-        env=environment,
-        input=keys,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        encoding="utf-8",
-        timeout=600,
-        check=False,
-    )
 
 
 def create_reproduce_json(directory: Path, model_action: str | None) -> str:
@@ -182,19 +133,14 @@ class ExitStatusTests(unittest.TestCase):
             ),
         }
 
-        # The runs don't depend on each other, so four of them run at a time,
-        # to save time. Each of them works in a directory of its own.
-        pool = cls.enterClassContext(ThreadPoolExecutor(max_workers=4))
-        cls.runs = {
-            name: pool.submit(run_heretic, root / name, *run)
-            for name, run in runs.items()
-        }
-
         def reproduce(
-            name: str, model_action: str | None, keys: str
+            name: str,
+            model_action: str | None,
+            keys: str,
+            success: subprocess.CompletedProcess[str],
         ) -> subprocess.CompletedProcess[str]:
-            # The file to reproduce from is created from the successful run.
-            cls.runs["success"].result()
+            # The file to reproduce from is created from the successful run,
+            # which has ended by now.
             return run_heretic(
                 root / name,
                 (
@@ -211,27 +157,28 @@ class ExitStatusTests(unittest.TestCase):
                 keys,
             )
 
-        # Without a predefined action, the action menu is shown: choose "Save",
-        # which fails, then "Exit program".
-        for name, model_action, typed in (
-            ("failed save when reproducing", "save", ""),
-            ("failed interactive action when reproducing", None, keys),
-        ):
-            cls.runs[name] = pool.submit(reproduce, name, model_action, typed)
+        # The runs don't depend on each other, except on the successful run for the
+        # file to reproduce from, so four of them run at a time, to save time.
+        # Each of them works in a directory of its own.
+        cls.runs = start_runs(
+            cls,
+            {
+                name: partial(run_heretic, root / name, *run)
+                for name, run in runs.items()
+            },
+            # Without a predefined action, the action menu is shown: choose "Save",
+            # which fails, then "Exit program".
+            then={
+                name: ("success", partial(reproduce, name, model_action, typed))
+                for name, model_action, typed in (
+                    ("failed save when reproducing", "save", ""),
+                    ("failed interactive action when reproducing", None, keys),
+                )
+            },
+        )
 
     def check(self, run: str, rule: str, status: int, message: str) -> None:
-        """
-        Checks the exit status of a run and what it reported.
-        """
-
-        try:
-            result = self.runs[run].result()
-        except subprocess.TimeoutExpired as error:
-            self.fail(f"{rule}, instead of running forever\n\n{error}")
-
-        self.assertEqual(result.returncode, status, f"{rule}\n\n{result.stdout}")
-        self.assertRegex(result.stdout, message, f"{rule}, and report what happened")
-        self.assertNotIn("Traceback", result.stdout, f"{rule}, without crashing")
+        check_run(self, self.runs[run], rule, status, message)
 
     def check_saved(self, run: str, rule: str) -> None:
         self.check(run, rule, 0, r"(?m)^Model saved to model\.")
