@@ -192,6 +192,34 @@ class HereticCliTests(unittest.TestCase):
             "with a fake token and one thread",
         )
 
+    def test_hub_environment(self) -> None:
+        self.assertEqual(
+            heretic_environment(
+                {
+                    "PATH": "/usr/bin",
+                    "HF_HOME": "/elsewhere",
+                    "HF_HUB_OFFLINE": "1",
+                    "HF_TOKEN": "hf_real",
+                    "hf_token": "hf_real",
+                    "HF_HUB_VERBOSITY": "debug",
+                    "HUGGING_FACE_HUB_TOKEN": "hf_real",
+                    "HUGGINGFACE_HUB_CACHE": "/elsewhere/cache",
+                },
+                Path("/runs/huggingface"),
+            ),
+            {
+                "PATH": "/usr/bin",
+                "COLUMNS": "200",
+                "TTY_COMPATIBLE": "0",
+                "HF_HOME": "/runs/huggingface",
+                "HF_HUB_VERBOSITY": "error",
+                "OMP_NUM_THREADS": "1",
+            },
+            "with a Hugging Face home, heretic must read from the real Hub as an "
+            "anonymous caller: online, with neither the test run's token nor a fake "
+            "one, in that home, and without the Hub's notes",
+        )
+
     def test_heretic_gets_that_environment(self) -> None:
         rule = (
             "the heretic installed for the test run's Python must run in the "

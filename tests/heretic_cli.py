@@ -30,27 +30,40 @@ HERETIC = Path(sysconfig.get_path("scripts")) / "heretic"
 SLOTS_VARIABLE = "UNIT_TEST_HERETIC_SLOTS"
 
 
-def heretic_environment(variables: Mapping[str, str] = os.environ) -> dict[str, str]:
+def heretic_environment(
+    variables: Mapping[str, str] = os.environ, hub_home: Path | None = None
+) -> dict[str, str]:
     """
     Returns the environment in which the tests run heretic: the given variables
     without heretic's settings, Hugging Face's configuration and what changes
     the output or the Python that runs, plus what makes the runs repeatable.
+    Heretic runs offline, unless a new Hugging Face home `hub_home` is given:
+    then it reads from the real Hub, without an access token.
     """
 
     environment = {
         name: value
         for name, value in variables.items()
         # Heretic reads its variables whatever their case.
-        if not name.upper().startswith(("HERETIC_", "HF_"))
+        if not name.upper().startswith(("HERETIC_", "HF_", "HUGGING"))
         and name.upper() not in {"FORCE_COLOR", "PY_COLORS", "PYTHONHOME", "PYTHONPATH"}
     }
     # Keeps Rich from wrapping or coloring the messages that the tests check.
     environment["COLUMNS"] = "200"
     environment["TTY_COMPATIBLE"] = "0"
-    # The model and the prompts are local: nothing may be downloaded,
-    # and no real access token may be used.
-    environment["HF_HUB_OFFLINE"] = "1"
-    environment["HF_TOKEN"] = "not-a-real-token"
+
+    if hub_home is None:
+        # The model and the prompts are local: nothing may be downloaded,
+        # and no real access token may be used.
+        environment["HF_HUB_OFFLINE"] = "1"
+        environment["HF_TOKEN"] = "not-a-real-token"
+    else:
+        # A new home holds no stored token, so heretic calls the Hub anonymously.
+        environment["HF_HOME"] = str(hub_home)
+        # The Hub's notes to anonymous callers would land in the middle of
+        # heretic's lines.
+        environment["HF_HUB_VERBOSITY"] = "error"
+
     # One thread is enough for the tiny model. With more, the runs that are
     # started at the same time slow each other down.
     environment["OMP_NUM_THREADS"] = "1"
@@ -96,13 +109,15 @@ def run_heretic(
     stop: Callable[[str], bool] = lambda output: False,
     timeout: float = 600,
     environment: Mapping[str, str] = {},
+    hub: bool = False,
 ) -> subprocess.CompletedProcess[str]:
     """
     Runs heretic in a new directory containing the given files, typing the given
     keys, and returns its output. Heretic is stopped as soon as `stop` is true
     for its output so far. If it runs longer than `timeout` seconds, it is stopped
     then, and TimeoutExpired is raised with its output so far. The variables in
-    `environment` are added to those of heretic_environment().
+    `environment` are added to those of heretic_environment(). With `hub`, it
+    reads from the real Hub, with its Hugging Face home in the directory.
     """
 
     directory.mkdir()
@@ -126,7 +141,10 @@ def run_heretic(
             subprocess.Popen(
                 [HERETIC, *arguments],
                 cwd=directory,
-                env=heretic_environment() | dict(environment),
+                env=heretic_environment(
+                    hub_home=directory / "huggingface" if hub else None
+                )
+                | dict(environment),
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
