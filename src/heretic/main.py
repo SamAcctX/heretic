@@ -40,6 +40,7 @@ import rich.traceback
 import torch
 import transformers
 from huggingface_hub import HfApi, ModelCard, ModelCardData
+from huggingface_hub.errors import HFValidationError
 from lm_eval.models.huggingface import HFLM
 from optuna import Study, Trial, TrialPruned
 from optuna.exceptions import ExperimentalWarning
@@ -429,6 +430,24 @@ def run(settings: Settings):
             os.unlink(study_checkpoint_file)
             backend = JournalFileBackend(study_checkpoint_file, lock_obj=lock_obj)
             storage = JournalStorage(backend)
+
+    # The Hugging Face libraries take every name that is not a directory for a repo ID,
+    # so a wrong path would end in tracebacks about the form of repo IDs.
+    for field in ("model", "evaluate_model"):
+        name = getattr(settings, field)
+
+        if name is None or os.path.isdir(name):
+            continue
+
+        try:
+            repo_id = is_hf_path(name)
+        except HFValidationError:
+            raise ConfigurationError(
+                f"{field}: '{name}' is neither a directory nor a valid Hugging Face repo ID"
+            ) from None
+
+        if not repo_id:
+            raise ConfigurationError(f"{field}: '{name}' is not a directory")
 
     model = Model(settings)
     print()

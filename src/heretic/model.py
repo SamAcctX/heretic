@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
-from collections.abc import Callable
-from contextlib import suppress
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
 from datetime import UTC, datetime
 from typing import Any, TypeAlias, cast
 
@@ -29,6 +29,7 @@ from transformers.generation import (
 )
 
 from .config import QuantizationMethod, Settings
+from .errors import HereticError
 from .system import empty_cache
 from .utils import Prompt, batchify, format_exception, print
 
@@ -44,6 +45,26 @@ def get_model_class(
         return AutoModelForCausalLM
 
 
+@contextmanager
+def reported_as_load_failure(model: str) -> Iterator[None]:
+    """
+    Reports an error raised while the model is loaded as a HereticError
+    that names the model and the cause.
+    """
+
+    try:
+        yield
+    except Exception as error:
+        # main() shuts Heretic down for an error raised while an interrupt
+        # was handled; wrapping it would hide the interrupt.
+        if isinstance(error.__context__, KeyboardInterrupt):
+            raise
+
+        raise HereticError(
+            f"Could not load model '{model}': {format_exception(error)}"
+        ) from error
+
+
 def check_model_resident(model: PreTrainedModel | PeftModel) -> None:
     """
     Ensure that all of the model's weights are resident in memory.
@@ -53,7 +74,7 @@ def check_model_resident(model: PreTrainedModel | PeftModel) -> None:
     if not offloaded:
         return
 
-    raise Exception(
+    raise HereticError(
         "The model does not fit into the available device memory: "
         f"{len(offloaded)} weights (such as {', '.join(offloaded[:3])}) had to "
         "be offloaded to CPU or disk. Heretic cannot process offloaded models "
@@ -152,22 +173,30 @@ class Model:
         print()
         print(f"Loading model [bold]{settings.model}[/]...")
 
-        # PreTrainedTokenizerBase is the "base class for all tokenizer backends"
-        # according to the documentation.
-        self.tokenizer = cast(
-            PreTrainedTokenizerBase,
-            AutoTokenizer.from_pretrained(
-                settings.model,
-                **self.revision_kwargs,
-            ),
-        )
+        with reported_as_load_failure(settings.model):
+            # PreTrainedTokenizerBase is the "base class for all tokenizer backends"
+            # according to the documentation.
+            self.tokenizer = cast(
+                PreTrainedTokenizerBase,
+                AutoTokenizer.from_pretrained(
+                    settings.model,
+                    **self.revision_kwargs,
+                ),
+            )
 
-        # Multimodal models have a processor we'll want to save.
-        self.processor = None
-        if get_model_class(settings.model) == AutoModelForImageTextToText:
-            self.processor = AutoProcessor.from_pretrained(
-                settings.model,
-                **self.revision_kwargs,
+            # Multimodal models have a processor we'll want to save.
+            self.processor = None
+            if get_model_class(settings.model) == AutoModelForImageTextToText:
+                self.processor = AutoProcessor.from_pretrained(
+                    settings.model,
+                    **self.revision_kwargs,
+                )
+
+        # Every prompt is rendered with the chat template. Without one,
+        # the weights would be loaded with every dtype, and fail every time.
+        if self.tokenizer.chat_template is None:
+            raise HereticError(
+                f"Heretic needs a model with a chat template, and '{settings.model}' has none"
             )
 
         # Fallback for tokenizers that don't declare a special pad token.
@@ -193,6 +222,9 @@ class Model:
 
         self.trusted_models = set()
 
+        # Only an empty list of dtypes leaves this unchanged.
+        formatted = "no dtypes to try"
+
         for dtype in settings.dtypes:
             print(f"* Trying dtype [bold]{dtype}[/]...")
 
@@ -217,6 +249,10 @@ class Model:
                     **extra_kwargs,
                 )
 
+                # Offloaded weights would fail the test run below, with every dtype,
+                # without saying why.
+                check_model_resident(self.model)
+
                 self.dtype = self.model.dtype
 
                 # If we reach this point and the model requires trust_remote_code,
@@ -240,6 +276,8 @@ class Model:
                     # for generating responses.
                     # use_cache=False,
                 )
+            except HereticError:
+                raise
             except Exception as error:
                 self.model = None
                 empty_cache()
@@ -258,9 +296,7 @@ class Model:
             break
 
         if self.model is None:
-            raise Exception("Failed to load model with all configured dtypes.")
-
-        check_model_resident(self.model)
+            raise HereticError(f"Could not load model '{settings.model}': {formatted}")
 
         print(f"* Transformer model with [bold]{len(self.get_layers())}[/] layers")
 
@@ -446,17 +482,18 @@ class Model:
         if quantization_config is not None:
             extra_kwargs["quantization_config"] = quantization_config
 
-        self.model = get_model_class(self.settings.model).from_pretrained(
-            self.settings.model,
-            dtype=self.dtype,
-            device_map=self.settings.device_map,
-            max_memory=self.max_memory,
-            trust_remote_code=True
-            if self.settings.model in self.trusted_models
-            else None,
-            **self.revision_kwargs,
-            **extra_kwargs,
-        )
+        with reported_as_load_failure(self.settings.model):
+            self.model = get_model_class(self.settings.model).from_pretrained(
+                self.settings.model,
+                dtype=self.dtype,
+                device_map=self.settings.device_map,
+                max_memory=self.max_memory,
+                trust_remote_code=True
+                if self.settings.model in self.trusted_models
+                else None,
+                **self.revision_kwargs,
+                **extra_kwargs,
+            )
 
         check_model_resident(self.model)
 
