@@ -121,6 +121,24 @@ class HereticCliTests(unittest.TestCase):
                 "timeout": partial(
                     run_heretic, root / "timeout", (), {}, "", timeout=0
                 ),
+                # Variables given to a run: one that the environment of the runs
+                # sets as well, and one that it leaves out.
+                "wide": partial(
+                    run_heretic,
+                    root / "wide",
+                    ("--help",),
+                    {},
+                    "",
+                    environment={"COLUMNS": "300"},
+                ),
+                "added": partial(
+                    run_heretic,
+                    root / "added",
+                    ("--help",),
+                    {},
+                    "",
+                    environment={"PYTHONPATH": str(python_path)},
+                ),
             },
         )
 
@@ -189,6 +207,35 @@ class HereticCliTests(unittest.TestCase):
         )
         self.assertNotIn(
             PYTHON_PATH_MARKER, output, f"{rule}, without the test run's PYTHONPATH"
+        )
+
+    def test_given_variables_replace_those_of_that_environment(self) -> None:
+        rule = (
+            "a variable given to run_heretic must replace the one of the same name "
+            "in the environment that it builds"
+        )
+        check_run(self, self.runs["wide"], rule, 0, "(?m)^usage: heretic")
+
+        self.assertGreater(
+            max(map(len, self.runs["wide"].result().stdout.splitlines())),
+            200,
+            f"{rule}: 300 columns were given",
+        )
+
+    def test_given_variables_are_added_to_that_environment(self) -> None:
+        rule = (
+            "a variable given to run_heretic must be added to the environment that "
+            "it builds, also one that it leaves out, and the rest of that "
+            "environment must stay"
+        )
+        check_run(self, self.runs["added"], rule, 0, "(?m)^usage: heretic")
+        output = self.runs["added"].result().stdout
+
+        self.assertIn(PYTHON_PATH_MARKER, output, f"{rule}: a PYTHONPATH was given")
+        self.assertGreater(
+            max(map(len, output.splitlines())),
+            100,
+            f"{rule}, with its 200 columns instead of the test run's 40",
         )
 
     def test_standard_error_is_part_of_the_output(self) -> None:
