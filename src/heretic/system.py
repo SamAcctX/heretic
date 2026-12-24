@@ -9,6 +9,7 @@ import platform
 import re
 import subprocess
 import sys
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -163,17 +164,28 @@ class HereticVersionInfo:
 def get_heretic_version_info() -> HereticVersionInfo:
     """Detects version and installation source (PyPI, Git, Local) of heretic-llm."""
 
-    package_name = "heretic-llm"
-    origin_metadata: dict[str, Any] = {"type": "unknown"}
     # This package must be installed for this code to run.
-    distribution = importlib.metadata.distribution(package_name)
-
-    base_version = distribution.version.lstrip("v")
+    distribution = importlib.metadata.distribution("heretic-llm")
 
     try:
         direct_url_content = distribution.read_text("direct_url.json")
     except Exception:
         direct_url_content = None
+
+    return parse_heretic_version_info(distribution.version, direct_url_content)
+
+
+def parse_heretic_version_info(
+    version: str,
+    direct_url_content: str | None,
+) -> HereticVersionInfo:
+    """
+    Builds the version information from the version of the installed package and the
+    content of the direct_url.json that the installer wrote (None if there is none).
+    """
+
+    origin_metadata: dict[str, Any] = {"type": "unknown"}
+    base_version = version.lstrip("v")
 
     if not direct_url_content:
         # Standard PyPI installation.
@@ -327,7 +339,11 @@ def get_accelerator_info_dict() -> dict[str, Any]:
 def get_accelerator_info(include_warnings: bool = True) -> str:
     """Convenience wrapper for hardware detection and console-friendly formatting."""
 
-    info = get_accelerator_info_dict()
+    return format_accelerator_info(get_accelerator_info_dict(), include_warnings)
+
+
+def format_accelerator_info(info: dict[str, Any], include_warnings: bool) -> str:
+    """Formats the output of get_accelerator_info_dict for the console."""
 
     if info["type"] is None:
         suffix = " Operations will be slow." if include_warnings else ""
@@ -373,25 +389,31 @@ def get_cpu_info() -> str:
     """Gets the CPU brand name."""
 
     info = get_cpu_info_dict()
-    parts = []
-    parts.append(
+    details = (
         f"Family {info['family']}, Model {info['model']}, Stepping {info['stepping']}"
     )
-
-    details = f" ({'; '.join(parts)})" if parts else ""
     brand = info["brand"] or "Unknown CPU"
-    return f"{brand}{details}"
+    return f"{brand} ({details})"
 
 
-def get_python_env_info_dict() -> dict[str, str]:
+def get_python_env_info_dict(
+    environ: Mapping[str, str] = os.environ,
+    prefix: str = sys.prefix,
+    base_prefix: str = sys.base_prefix,
+) -> dict[str, str]:
+    """
+    Describes the running Python and the kind of environment it runs in, which is
+    told by the environment variables and the interpreter's prefixes given.
+    """
+
     implementation = platform.python_implementation()
     compiler = platform.python_compiler()
 
     # Check for Conda.
-    if "CONDA_PREFIX" in os.environ:
+    if "CONDA_PREFIX" in environ:
         env_type = "Conda"
     # Check for Virtualenv/Venv.
-    elif hasattr(sys, "base_prefix") and sys.base_prefix != sys.prefix:
+    elif base_prefix != prefix:
         env_type = "Virtualenv/Venv"
     else:
         env_type = "System"

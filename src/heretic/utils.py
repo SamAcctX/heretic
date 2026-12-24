@@ -532,6 +532,39 @@ def format_hf_link(
     return link
 
 
+def format_accelerator_markdown(accelerators: dict[str, Any]) -> str:
+    """Formats the output of get_accelerator_info_dict for the reproduce README."""
+
+    if accelerators["type"] is None:
+        return "**No GPU or other accelerator detected.**"
+
+    devices = accelerators["devices"]
+    total_vram = sum(device.get("vram_gb", 0) for device in devices)
+    vram_suffix = f" ({total_vram:.2f} GB total VRAM)" if total_vram > 0 else ""
+    accelerator_lines = [
+        f"- **{accelerators['type']}:** Detected {len(devices)} device(s){vram_suffix}"
+    ]
+
+    if accelerators.get("api_name") and accelerators.get("api_version"):
+        accelerator_lines.append(
+            f"  - **{accelerators['api_name']}:** {accelerators['api_version']}"
+        )
+
+    if accelerators.get("driver_version"):
+        accelerator_lines.append(
+            f"  - **Driver Version:** {accelerators['driver_version']}"
+        )
+
+    accelerator_lines.append("- **Devices:**")
+    for i, device in enumerate(devices):
+        vram = f" ({device['vram_gb']:.2f} GB)" if device.get("vram_gb") else ""
+        accelerator_lines.append(
+            f"  - **{accelerators['type']} {i}:** {device['name']}{vram}"
+        )
+
+    return "\n".join(accelerator_lines)
+
+
 def generate_reproduce_readme(
     settings: Settings,
     dataset_specifications: list[DatasetSpecification],
@@ -562,34 +595,7 @@ def generate_reproduce_readme(
         cpu = get_cpu_info_dict()
         python_env = get_python_env_info_dict()
 
-        accelerators = get_accelerator_info_dict()
-        if accelerators["type"] is None:
-            accelerator_report = "**No GPU or other accelerator detected.**"
-        else:
-            devices = accelerators["devices"]
-            total_vram = sum(device.get("vram_gb", 0) for device in devices)
-            vram_suffix = f" ({total_vram:.2f} GB total VRAM)" if total_vram > 0 else ""
-            accelerator_lines = [
-                f"- **{accelerators['type']}:** Detected {len(devices)} device(s){vram_suffix}"
-            ]
-
-            if accelerators.get("api_name") and accelerators.get("api_version"):
-                accelerator_lines.append(
-                    f"  - **{accelerators['api_name']}:** {accelerators['api_version']}"
-                )
-
-            if accelerators.get("driver_version"):
-                accelerator_lines.append(
-                    f"  - **Driver Version:** {accelerators['driver_version']}"
-                )
-
-            accelerator_lines.append("- **Devices:**")
-            for i, device in enumerate(devices):
-                vram = f" ({device['vram_gb']:.2f} GB)" if device.get("vram_gb") else ""
-                accelerator_lines.append(
-                    f"  - **{accelerators['type']} {i}:** {device['name']}{vram}"
-                )
-            accelerator_report = "\n".join(accelerator_lines)
+        accelerator_report = format_accelerator_markdown(get_accelerator_info_dict())
 
         system_report = f"""## System
 

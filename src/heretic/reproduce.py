@@ -315,6 +315,45 @@ def format_version_information(version_information: dict[str, Any]) -> str:
         return f"{version}-unknown-{random.randint(2**16, 2**17)}"
 
 
+def get_accelerator_comparisons(
+    this: dict[str, Any],
+    original: dict[str, Any],
+) -> list[tuple[str, Any, Any, MismatchSeverity]]:
+    """
+    Returns what check_environment compares between the accelerators of this system
+    and those of the original system, both as returned by get_accelerator_info_dict,
+    as (component, this, original, severity).
+    """
+
+    comparisons = [
+        ("Accelerator type", this["type"], original["type"], MismatchSeverity.HIGH),
+    ]
+
+    if this["type"] and this["type"] == original["type"]:
+        comparisons += [
+            (
+                this["api_name"],
+                this["api_version"],
+                original["api_version"],
+                MismatchSeverity.MEDIUM,
+            ),
+            (
+                "Driver version",
+                this["driver_version"],
+                original["driver_version"],
+                MismatchSeverity.MEDIUM,
+            ),
+            (
+                "Devices",
+                "\n".join([device["name"] for device in this["devices"]]),
+                "\n".join([device["name"] for device in original["devices"]]),
+                MismatchSeverity.MEDIUM,
+            ),
+        ]
+
+    return comparisons
+
+
 def check_environment(
     settings: Settings,
     reproduction_information: dict[str, Any],
@@ -366,43 +405,11 @@ def check_environment(
             MismatchSeverity.LOW,
         )
 
-        accelerators = get_accelerator_info_dict()
-
-        verify(
-            system_mismatches,
-            "Accelerator type",
-            accelerators["type"],
-            system["accelerators"]["type"],
-            MismatchSeverity.HIGH,
-        )
-
-        if (
-            accelerators["type"]
-            and accelerators["type"] == system["accelerators"]["type"]
+        for comparison in get_accelerator_comparisons(
+            get_accelerator_info_dict(),
+            system["accelerators"],
         ):
-            verify(
-                system_mismatches,
-                accelerators["api_name"],
-                accelerators["api_version"],
-                system["accelerators"]["api_version"],
-                MismatchSeverity.MEDIUM,
-            )
-            verify(
-                system_mismatches,
-                "Driver version",
-                accelerators["driver_version"],
-                system["accelerators"]["driver_version"],
-                MismatchSeverity.MEDIUM,
-            )
-            verify(
-                system_mismatches,
-                "Devices",
-                "\n".join([device["name"] for device in accelerators["devices"]]),
-                "\n".join(
-                    [device["name"] for device in system["accelerators"]["devices"]]
-                ),
-                MismatchSeverity.MEDIUM,
-            )
+            verify(system_mismatches, *comparison)
 
     else:
         print(
