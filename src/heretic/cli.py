@@ -31,6 +31,54 @@ def _is_help_invocation() -> bool:
     return "-h" in args or "--help" in args
 
 
+# The options that take no value: the bool settings, as --name and --no-name.
+FLAGS = {
+    f"--{prefix}{name.replace('_', '-')}"
+    for name, field in Settings.model_fields.items()
+    if field.annotation is bool
+    for prefix in ("", "no-")
+}
+
+
+def _insert_model_option() -> None:
+    """
+    Lets the model be given without --model: inserts --model before the one argument
+    that is neither an option nor an option's value, wherever it is. The modes that
+    need no model get an empty one instead.
+    """
+
+    options = set()
+    # The positions of the arguments that are neither options nor their values.
+    models = []
+    # argv[0] is the program name.
+    index = 1
+
+    while index < len(sys.argv):
+        option, equals, _ = sys.argv[index].partition("=")
+
+        if option.startswith("-"):
+            options.add(option)
+
+            # Unless it follows "=", the value of an option is the next argument.
+            if not equals and option not in FLAGS:
+                index += 1
+        else:
+            models.append(index)
+
+        index += 1
+
+    # A model has been explicitly provided.
+    if "--model" in options:
+        return
+
+    if "--collect-reproducibles" in options or "--reproduce" in options:
+        # Work around the "model" argument being required
+        # when Heretic is invoked in a non-processing mode.
+        sys.argv.extend(["--model", ""])
+    elif len(models) == 1:
+        sys.argv.insert(models[0], "--model")
+
+
 def load_settings() -> Settings:
     """
     Handles --help, prints the banner and returns the settings from the command line,
@@ -52,26 +100,7 @@ def load_settings() -> Settings:
     )
     print()
 
-    if (
-        # There is at least one argument (argv[0] is the program name).
-        len(sys.argv) > 1
-        # Heretic is being invoked in standard (model processing) mode.
-        and "--collect-reproducibles" not in sys.argv
-        and "--reproduce" not in sys.argv
-        # No model has been explicitly provided.
-        and "--model" not in sys.argv
-        # The last argument is a parameter value rather than a flag (such as "--help").
-        and not sys.argv[-1].startswith("-")
-    ):
-        # Assume the last argument is the model.
-        sys.argv.insert(-1, "--model")
-
-    # Work around the "model" argument being required
-    # when Heretic is invoked in a non-processing mode.
-    if (
-        "--collect-reproducibles" in sys.argv or "--reproduce" in sys.argv
-    ) and "--model" not in sys.argv:
-        sys.argv.extend(["--model", ""])
+    _insert_model_option()
 
     try:
         # The required argument "model" must be provided by the user,
