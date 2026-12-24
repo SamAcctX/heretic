@@ -7,9 +7,10 @@ import random
 import shutil
 from dataclasses import asdict
 from enum import IntEnum
+from http.client import HTTPException
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, cast
+from typing import Any, Literal, cast
 from urllib.request import urlopen
 
 import cpuinfo
@@ -23,6 +24,7 @@ from huggingface_hub.utils import (
     disable_progress_bars,
     enable_progress_bars,
 )
+from pydantic import BaseModel, ValidationError, field_validator
 from questionary import Choice, Style
 from rich.table import Table
 
@@ -127,20 +129,124 @@ def collect_reproducibles(path: str):
     print(f"Already stored: [bold]{found - downloaded}[/] files")
 
 
+# The parts of a version 4 reproduce.json file that Heretic reads.
+# Other keys are allowed, and kept as they are.
+
+
+class HereticVersionInformation(BaseModel):
+    version: str
+    metadata: dict[str, Any]
+
+    @field_validator("metadata")
+    @classmethod
+    def check_metadata(cls, metadata: dict[str, Any]) -> dict[str, Any]:
+        # What format_version_information reads. Without a type,
+        # the installation is taken to be of unknown origin.
+        if "type" in metadata:
+            if metadata["type"] not in ["pypi", "git", "local"]:
+                raise ValueError(f"unknown type {metadata['type']!r}")
+
+            if metadata["type"] == "git" and not (
+                isinstance(metadata.get("url"), str)
+                and isinstance(metadata.get("commit_hash"), str)
+            ):
+                raise ValueError("type 'git' needs a url and a commit_hash")
+
+        return metadata
+
+
+class EnvironmentInformation(BaseModel):
+    heretic: HereticVersionInformation
+    pytorch_version: str
+    requirements: dict[str, str]
+
+
+class ScoreDisplay(BaseModel):
+    md_display: str
+
+
+class ScoreRecord(BaseModel):
+    name: str
+    score: ScoreDisplay
+    baseline: ScoreDisplay
+
+
+class ReproductionInformation(BaseModel):
+    version: Literal["4"]
+    environment: EnvironmentInformation
+    settings: dict[str, Any]
+    parameters: dict[str, Any]
+    scores: list[ScoreRecord]
+    hashes: dict[str, str]
+
+
+def invalid_reproduction_information(
+    path: str,
+    error: ValidationError,
+    *location: str,
+) -> HereticError:
+    """
+    Returns the error that reports the first problem `error` found
+    in the reproduction information from `path`, by its location
+    in the file, below `location`.
+    """
+    details = error.errors()[0]
+    field = ".".join(str(part) for part in (*location, *details["loc"]))
+    return HereticError(
+        f"Invalid reproduction information in {path}: {field}: {details['msg']}"
+    )
+
+
 def load_reproduction_information(path: str) -> dict[str, Any]:
-    if path.lower().startswith(("http://", "https://")):
-        # The path is a URL on the web.
+    try:
+        if path.lower().startswith(("http://", "https://")):
+            # The path is a URL on the web.
 
-        # Obtain raw download URL.
-        path = path.replace("/blob/", "/raw/")  # Hugging Face, GitHub
-        path = path.replace("/src/branch/", "/raw/branch/")  # Codeberg
+            # Obtain raw download URL.
+            url = path.replace("/blob/", "/raw/")  # Hugging Face, GitHub
+            url = url.replace("/src/branch/", "/raw/branch/")  # Codeberg
 
-        json_str = urlopen(path).read().decode("utf-8")
-    else:
-        # The path is (assumed to be) a local file system path.
-        json_str = Path(path).read_text(encoding="utf-8")
+            json_str = urlopen(url).read().decode("utf-8")
+        else:
+            # The path is (assumed to be) a local file system path.
+            json_str = Path(path).read_text(encoding="utf-8")
 
-    return json.loads(json_str)
+        reproduction_information = json.loads(json_str)
+    # Both are ValueErrors, so they must be handled first.
+    except UnicodeDecodeError as error:
+        raise HereticError(
+            f"The reproduction information in {path} is not UTF-8 text: {error}"
+        ) from error
+    except json.JSONDecodeError as error:
+        raise HereticError(
+            f"The reproduction information in {path} is not valid JSON: {error}"
+        ) from error
+    except (OSError, ValueError, HTTPException) as error:
+        raise HereticError(
+            f"Can't read the reproduction information from {path}: {error}"
+        ) from error
+
+    if not isinstance(reproduction_information, dict):
+        raise HereticError(
+            f"The reproduction information in {path} is not a JSON object"
+        )
+
+    version = reproduction_information.get("version")
+
+    if isinstance(version, str) and version != "4":
+        raise HereticError(
+            f"Unsupported file format version: {version}. "
+            "This version of Heretic reads version 4 (plugin-based) reproduce.json files. "
+            "Older files were produced before the introduction of the plugin system and are not supported. "
+            "Please install Heretic 1.4 to use these files."
+        )
+
+    try:
+        ReproductionInformation.model_validate(reproduction_information)
+    except ValidationError as error:
+        raise invalid_reproduction_information(path, error) from error
+
+    return reproduction_information
 
 
 class MismatchSeverity(IntEnum):

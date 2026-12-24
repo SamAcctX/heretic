@@ -47,6 +47,7 @@ from optuna.samplers import TPESampler
 from optuna.storages import JournalStorage
 from optuna.storages.journal import JournalFileBackend, JournalFileOpenLock
 from optuna.trial import FrozenTrial, TrialState, create_trial
+from pydantic import ValidationError
 from questionary import Choice, Style
 from rich.markup import escape
 from rich.table import Table
@@ -65,6 +66,7 @@ from .plugin import Context, is_builtin_plugin
 from .reproduce import (
     check_environment,
     collect_reproducibles,
+    invalid_reproduction_information,
     load_reproduction_information,
 )
 from .system import empty_cache, get_accelerator_info
@@ -248,23 +250,26 @@ def run(settings: Settings):
         # FIXME: "Reproduction"/"reproducibility" name inconsistency!
         reproduction_information = load_reproduction_information(settings.reproduce)
 
-        if reproduction_information["version"] != "4":
-            print(
-                f"[red]Unsupported file format version: [bold]{reproduction_information['version']}[/].[/] "
-                "This version of Heretic reads version 4 (plugin-based) reproduce.json files. "
-                "Older files were produced before the introduction of the plugin system and are not supported. "
-                "Please install Heretic 1.4 to use these files."
-            )
-            raise SystemExit(1)
-
         if not check_environment(settings, reproduction_information):
+            # Choosing "Exit program" in the menu is not a failure.
+            if settings.ignore_mismatches is False:
+                raise HereticError(
+                    "The reproduction was not attempted, because the environment "
+                    "differs from the original one, and ignore_mismatches is false."
+                )
+
             return
 
         print()
 
-        settings = Settings.model_validate_init_only(
-            reproduction_information["settings"], settings
-        )
+        try:
+            settings = Settings.model_validate_init_only(
+                reproduction_information["settings"], settings
+            )
+        except ValidationError as error:
+            raise invalid_reproduction_information(
+                settings.reproduce, error, "settings"
+            ) from error
 
     if settings.seed is None:
         settings.seed = random.randint(0, 2**32 - 1)
@@ -893,6 +898,17 @@ def run(settings: Settings):
                     },
                 )
 
+                # The parameters come from the file, so the modifier
+                # might not accept them.
+                try:
+                    modifier.render_trial_parameters(trial)
+                except Exception as error:
+                    raise HereticError(
+                        f"Invalid reproduction information in {settings.reproduce}: "
+                        f"parameters: not accepted by the modifier {modifier_name}: "
+                        f"{type(error).__name__}: {error}"
+                    ) from error
+
                 print()
                 print("Restoring model from reproduction information...")
             else:
@@ -1140,13 +1156,32 @@ def run(settings: Settings):
                             if reproduction_mode:
                                 print("Verifying hashes of weight files...")
 
+                                folder = Path(save_directory).resolve()
+                                refused = 0
+
                                 for (
                                     filename,
                                     original_sha256,
                                 ) in reproduction_information["hashes"].items():
                                     file_path = Path(save_directory) / filename
 
-                                    if file_path.exists():
+                                    # The names come from the file, which can come from anywhere,
+                                    # so a file outside the folder is never opened. Unlike
+                                    # Path.resolve() before Python 3.13, realpath() doesn't
+                                    # raise for a link loop.
+                                    try:
+                                        real_path = Path(os.path.realpath(file_path))
+                                        in_folder = real_path.is_relative_to(folder)
+                                    except ValueError:
+                                        # A null character, which no file name has.
+                                        in_folder = False
+
+                                    if Path(filename).is_absolute() or not in_folder:
+                                        print(
+                                            f"[bold]{escape(filename)}:[/] [red]Refused, because the name is absolute or leads outside the folder[/]"
+                                        )
+                                        refused += 1
+                                    elif file_path.exists():
                                         sha256 = get_file_sha256(file_path)
 
                                         if sha256.lower() == original_sha256.lower():
@@ -1161,6 +1196,12 @@ def run(settings: Settings):
                                         print(
                                             f"[bold]{filename}:[/] [red]File not found[/]"
                                         )
+
+                                if refused:
+                                    raise HereticError(
+                                        f"{refused} of the hashes were not verified, because their "
+                                        "names are absolute or lead outside the folder."
+                                    )
 
                         case "upload":
                             # We don't use huggingface_hub.login() because that stores the token on disk,

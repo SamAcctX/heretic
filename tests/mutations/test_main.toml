@@ -2,16 +2,14 @@
 
 [[mutation]]
 name = "unsupported-reproduce-version-exit-dropped"
-file = "src/heretic/main.py"
+file = "src/heretic/reproduce.py"
 old = '''
-                "Please install Heretic 1.4 to use these files."
-            )
-            raise SystemExit(1)
+        raise HereticError(
+            f"Unsupported file format version: {version}. "
 '''
 new = '''
-                "Please install Heretic 1.4 to use these files."
-            )
-            return
+        HereticError(
+            f"Unsupported file format version: {version}. "
 '''
 tests = [
     "test_main.ExitStatusTests.test_unsupported_reproduce_file",
@@ -19,16 +17,16 @@ tests = [
 
 [[mutation]]
 name = "unsupported-reproduce-version-status-2"
-file = "src/heretic/main.py"
+file = "src/heretic/reproduce.py"
 old = '''
-                "Please install Heretic 1.4 to use these files."
-            )
-            raise SystemExit(1)
+        raise HereticError(
+            f"Unsupported file format version: {version}. "
 '''
 new = '''
-                "Please install Heretic 1.4 to use these files."
-            )
-            raise SystemExit(2)
+        from .errors import ConfigurationError
+
+        raise ConfigurationError(
+            f"Unsupported file format version: {version}. "
 '''
 tests = [
     "test_main.ExitStatusTests.test_unsupported_reproduce_file",
@@ -341,9 +339,9 @@ tests = [
 
 [[mutation]]
 name = "reproduce-version-checked-against-3"
-file = "src/heretic/main.py"
-old = 'if reproduction_information["version"] != "4":'
-new = 'if reproduction_information["version"] != "3":'
+file = "src/heretic/reproduce.py"
+old = 'if isinstance(version, str) and version != "4":'
+new = 'if isinstance(version, str) and version != "3":'
 tests = [
     "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
     "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
@@ -387,8 +385,8 @@ tests = [
 
 [[mutation]]
 name = "reproduce-version-check-dropped"
-file = "src/heretic/main.py"
-old = 'if reproduction_information["version"] != "4":'
+file = "src/heretic/reproduce.py"
+old = 'if isinstance(version, str) and version != "4":'
 new = "if False:"
 tests = [
     "test_main.ExitStatusTests.test_unsupported_reproduce_file",
