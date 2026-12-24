@@ -34,7 +34,7 @@ DISABLE = re.compile(
 
 ALLOWED = Counter(
     [
-        ("src/heretic/main.py", "# type: ignore"),
+        ("src/heretic/cli.py", "# type: ignore"),
         ("src/heretic/main.py", "# ty: ignore[unresolved-attribute]"),
         ("src/heretic/main.py", "# ty: ignore[invalid-argument-type]"),
         ("src/heretic/main.py", "# ty: ignore[invalid-argument-type]"),

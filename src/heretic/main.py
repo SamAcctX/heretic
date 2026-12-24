@@ -15,27 +15,8 @@ if (
 if "TORCH_CPP_LOG_LEVEL" not in os.environ:
     os.environ["TORCH_CPP_LOG_LEVEL"] = "ERROR"
 
-# Ensure standard output/error use UTF-8 instead of system default charmap (e.g. cp1252 on Windows).
-for stream in (sys.stdout, sys.stderr):
-    if (
-        hasattr(stream, "reconfigure")
-        and (getattr(stream, "encoding", "") or "").lower() != "utf-8"
-    ):
-        stream.reconfigure(encoding="utf-8")  # type: ignore
-
-
+from .cli import load_settings
 from .config import Settings
-
-
-def _is_help_invocation() -> bool:
-    args = sys.argv[1:]
-    return "-h" in args or "--help" in args
-
-
-# Parse and handle CLI help before importing heavyweight ML/runtime dependencies.
-if _is_help_invocation():
-    Settings()
-
 
 # FIXME: Rich progress bars are currently disabled because of rendering issues
 #        when used from multiple threads in parallel (e.g. by huggingface_hub).
@@ -55,7 +36,6 @@ import random
 import re
 import time
 import warnings
-from importlib.metadata import version
 from os.path import commonprefix
 from pathlib import Path
 from typing import Any, cast
@@ -77,7 +57,6 @@ from optuna.samplers import TPESampler
 from optuna.storages import JournalStorage
 from optuna.storages.journal import JournalFileBackend, JournalFileOpenLock
 from optuna.trial import FrozenTrial, TrialState, create_trial
-from pydantic import ValidationError
 from questionary import Choice, Style
 from rich.markup import escape
 from rich.table import Table
@@ -234,56 +213,7 @@ def _decide_what_to_export(strategy: ExportStrategy) -> tuple[bool, bool]:
     )
 
 
-def run():
-    # Modified "Pagga" font from https://budavariam.github.io/asciiart-text/
-    print(f"[cyan]█░█░█▀▀░█▀▄░█▀▀░▀█▀░█░█▀▀[/]  v{version('heretic-llm')}")
-    print(
-        "[cyan]█▀█░█▀▀░█▀▄░█▀▀░░█░░█░█░░[/]  [blue underline]https://heretic-project.org[/]"
-    )
-    print(
-        "[cyan]▀░▀░▀▀▀░▀░▀░▀▀▀░░▀░░▀░▀▀▀[/]  [blue underline]https://github.com/Vinay-Umrethe/heretic[/]"
-    )
-    print()
-
-    if (
-        # There is at least one argument (argv[0] is the program name).
-        len(sys.argv) > 1
-        # Heretic is being invoked in standard (model processing) mode.
-        and "--collect-reproducibles" not in sys.argv
-        and "--reproduce" not in sys.argv
-        # No model has been explicitly provided.
-        and "--model" not in sys.argv
-        # The last argument is a parameter value rather than a flag (such as "--help").
-        and not sys.argv[-1].startswith("-")
-    ):
-        # Assume the last argument is the model.
-        sys.argv.insert(-1, "--model")
-
-    # Work around the "model" argument being required
-    # when Heretic is invoked in a non-processing mode.
-    if (
-        "--collect-reproducibles" in sys.argv or "--reproduce" in sys.argv
-    ) and "--model" not in sys.argv:
-        sys.argv.extend(["--model", ""])
-
-    try:
-        # The required argument "model" must be provided by the user,
-        # either on the command line or in the configuration file.
-        settings = Settings()
-    except ValidationError as error:
-        print(f"[red]Configuration contains [bold]{error.error_count()}[/] errors:[/]")
-
-        for error_details in error.errors():
-            print(
-                f"[bold]{error_details['loc'][0]}[/]: [yellow]{error_details['msg']}[/]"
-            )
-
-        print()
-        print(
-            "Run [bold]heretic --help[/] or see [bold]config.default.toml[/] for details about configuration parameters."
-        )
-        raise SystemExit(2) from None
-
+def run(settings: Settings):
     if settings.collect_reproducibles is not None:
         collect_reproducibles(settings.collect_reproducibles)
         return
@@ -1655,11 +1585,11 @@ def run():
                         raise SystemExit(1)
 
 
-def main():
+def main(settings: Settings | None = None):
     rich.traceback.install()
 
     try:
-        run()
+        run(load_settings() if settings is None else settings)
     except HereticError as error:
         exit_with_error(error)
     except BaseException as error:

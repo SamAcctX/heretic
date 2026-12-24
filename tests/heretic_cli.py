@@ -95,12 +95,14 @@ def run_heretic(
     keys: str,
     stop: Callable[[str], bool] = lambda output: False,
     timeout: float = 600,
+    environment: Mapping[str, str] = {},
 ) -> subprocess.CompletedProcess[str]:
     """
     Runs heretic in a new directory containing the given files, typing the given
     keys, and returns its output. Heretic is stopped as soon as `stop` is true
     for its output so far. If it runs longer than `timeout` seconds, it is stopped
-    then, and TimeoutExpired is raised with its output so far.
+    then, and TimeoutExpired is raised with its output so far. The variables in
+    `environment` are added to those of heretic_environment().
     """
 
     directory.mkdir()
@@ -124,7 +126,7 @@ def run_heretic(
             subprocess.Popen(
                 [HERETIC, *arguments],
                 cwd=directory,
-                env=heretic_environment(),
+                env=heretic_environment() | dict(environment),
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
