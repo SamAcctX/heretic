@@ -4,17 +4,7 @@
 import os
 import sys
 
-# Enable expandable segments to reduce memory fragmentation on multi-GPU setups.
-if (
-    "PYTORCH_ALLOC_CONF" not in os.environ
-    and "PYTORCH_CUDA_ALLOC_CONF" not in os.environ
-):
-    os.environ["PYTORCH_ALLOC_CONF"] = "expandable_segments:True"
-
-# Silence warning spam from PyTorch's C++ logging.
-if "TORCH_CPP_LOG_LEVEL" not in os.environ:
-    os.environ["TORCH_CPP_LOG_LEVEL"] = "ERROR"
-
+# Before torch: heretic.cli sets the environment variables that torch reads.
 from .cli import load_settings
 from .config import Settings
 

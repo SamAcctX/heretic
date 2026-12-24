@@ -202,7 +202,8 @@ class ExitStatusTests(unittest.TestCase):
     def test_unsupported_reproduce_file(self) -> None:
         self.check(
             "unsupported reproduce file",
-            "an unsupported reproduce.json version must exit with status 1",
+            "--reproduce must work without a model, and an unsupported "
+            "reproduce.json version must exit with status 1",
             1,
             "(?m)^Unsupported file format version: 3",
         )

@@ -114,12 +114,6 @@ def load_and_init_modifiers(
     then runs their initialization hooks.
     """
     modifier_configs = settings.modifiers
-    if not modifier_configs:
-        raise ValueError("No modifiers configured. Set 'modifiers' in config.toml")
-    if len(modifier_configs) > 1:
-        raise ValueError("Using multiple modifiers is not yet supported")
-
-    modifier_keys: set[str] = set()
 
     modifier_entries: list[ModifierEntry] = []
 
@@ -148,20 +142,6 @@ def load_and_init_modifiers(
             heretic_settings=settings,
             settings=modifier_settings,
         )
-
-        # External labeling key: ensures multiple instances can coexist.
-        # Uses underscore to match the TOML namespace format (`modifier.<Class>_<instance>`).
-        modifier_key = (
-            modifier_cls.__name__
-            if not instance_name
-            else f"{modifier_cls.__name__}_{instance_name}"
-        )
-        if modifier_key in modifier_keys:
-            raise ValueError(
-                f"Duplicate modifier instance name: {modifier_key}. "
-                "Give each instance a unique `instance_name`."
-            )
-        modifier_keys.add(modifier_key)
 
         modifier_instance_name = (
             f"{modifier.modifier_name} - {instance_name}"

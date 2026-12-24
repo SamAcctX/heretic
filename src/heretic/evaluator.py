@@ -52,8 +52,6 @@ class Evaluator:
         then runs their initialization hooks.
         """
         scorer_configs = self.settings.scorers
-        if not scorer_configs:
-            raise ValueError("No scorers configured. Set 'scorers' in config.toml")
 
         scorer_keys: set[str] = set()
 

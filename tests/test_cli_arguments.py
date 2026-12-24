@@ -166,6 +166,9 @@ class PositionalModelTests(unittest.TestCase):
             "a value that starts with '-' is a value, not an option, also when "
             "another argument follows it: the argument after it must be taken for "
             "the model",
+            # A negative seed is refused too: -1 was taken as the seed.
+            "(?m)^Configuration contains 2 errors:\nn_trials: Input should be greater "
+            "than 0\nseed: Input should be greater than or equal to 0$",
         )
 
     def test_reproduce_with_equals(self) -> None:

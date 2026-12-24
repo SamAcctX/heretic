@@ -7,12 +7,13 @@ import re
 import subprocess
 import tempfile
 import unittest
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future
 from functools import partial
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from heretic_cli import check_run, run_heretic, start_runs
+from heretic_cli import check_run, isolated_settings_sources, run_heretic, start_runs
 from pydantic import TypeAdapter, ValidationError
 
 from heretic.config import InitOnlySettings, Settings
@@ -42,6 +43,26 @@ NOT_A_BENCHMARK = f"{NOT_A_TABLE} or instance of BenchmarkSpecification"
 BLANK_NAME = "Value error, cannot be empty or whitespace"
 DOT_IN_NAME = "Value error, '.' is not allowed"
 SPACE_IN_NAME = "Value error, whitespace is not allowed"
+EMPTY = "String should have at least 1 character"
+NO_ENTRY = "List should have at least 1 item after validation, not 0"
+TWO_ENTRIES = "List should have at most 1 item after validation, not 2"
+SEED_TOO_LARGE = "Input should be less than or equal to 4294967295"
+NOT_A_CHECKPOINT_ACTION = "Input should be 'continue' or 'restart'"
+NOT_A_REPRODUCIBILITY_LEVEL = "Input should be 'full', 'basic' or 'none'"
+NUL = "Value error, NUL characters are not allowed"
+
+
+def not_a_dtype(dtype: str) -> str:
+    return f"Value error, {dtype!r} is neither 'auto' nor a PyTorch dtype"
+
+
+def not_a_memory_size(size: str, device: str) -> str:
+    return f"Value error, {size!r} for {device!r} is not a size such as '20GB'"
+
+
+def not_a_shard_size(size: str) -> str:
+    return f"Value error, {size!r} is not a size such as '5GB'"
+
 
 # Valid entries of the settings that hold tables. An invalid value below is one
 # of these with a single key changed, so that it is refused for that key alone.
@@ -111,6 +132,7 @@ SETTINGS: dict[str, Row] = {
         invalid=[
             (None, NOT_A_STRING),
             (5, NOT_A_STRING),
+            ("", EMPTY),
         ],
     ),
     "model_commit": Row(
@@ -138,11 +160,18 @@ SETTINGS: dict[str, Row] = {
         ],
     ),
     "dtypes": Row(
-        valid=[["bfloat16", "float32"]],
+        # Each default entry, and dtypes that are not in the default.
+        valid=[["auto"], ["float16"], ["bfloat16", "float32"], ["float64", "half"]],
         invalid=[
             (None, NOT_A_LIST),
             ("float32", NOT_A_LIST),
             ([32], NOT_A_STRING),
+            ([], NO_ENTRY),
+            (["float17"], not_a_dtype("float17")),
+            (["auto", "bogus"], not_a_dtype("bogus")),
+            ([""], not_a_dtype("")),
+            # A module of torch, not a dtype.
+            (["nn"], not_a_dtype("nn")),
         ],
     ),
     "quantization": Row(
@@ -162,10 +191,15 @@ SETTINGS: dict[str, Row] = {
         ],
     ),
     "max_memory": Row(
-        valid=[None, {"0": "20GB", "cpu": "64GB"}],
+        # Accelerate takes binary units too.
+        valid=[None, {"0": "20GB", "cpu": "64GB"}, {"cpu": "1.5GiB"}],
         invalid=[
             ("20GB", NOT_A_TABLE),
             ({"0": 20}, NOT_A_STRING),
+            ({"0": "20GB", "cpu": "lots"}, not_a_memory_size("lots", "cpu")),
+            ({"cpu": ""}, not_a_memory_size("", "cpu")),
+            # Accelerate's parser raises an OverflowError for it.
+            ({"cpu": "infGB"}, not_a_memory_size("infGB", "cpu")),
         ],
     ),
     "offload_outputs_to_cpu": Row(
@@ -239,6 +273,7 @@ SETTINGS: dict[str, Row] = {
         ],
         invalid=[
             (None, NOT_A_LIST),
+            ([], NO_ENTRY),
             (SCORER, NOT_A_LIST),
             (["module.Scorer"], NOT_A_SCORER),
             ([{"optimization": "minimize"}], MISSING),
@@ -257,13 +292,13 @@ SETTINGS: dict[str, Row] = {
     "modifiers": Row(
         valid=[
             [MODIFIER],
-            [
-                MODIFIER | {"instance_name": "Small-1"},
-                MODIFIER | {"instance_name": None},
-            ],
+            [MODIFIER | {"instance_name": "Small-1"}],
+            [MODIFIER | {"instance_name": None}],
         ],
         invalid=[
             (None, NOT_A_LIST),
+            ([], NO_ENTRY),
+            ([MODIFIER, MODIFIER | {"instance_name": "Small-1"}], TWO_ENTRIES),
             (MODIFIER, NOT_A_LIST),
             (["module.Modifier"], NOT_A_MODIFIER),
             ([{"instance_name": "Small-1"}], MISSING),
@@ -296,8 +331,10 @@ SETTINGS: dict[str, Row] = {
         ],
     ),
     "seed": Row(
-        valid=[None, 0, 12345],
+        valid=[None, 0, 12345, 2**32 - 1],
         invalid=[
+            (-1, NEGATIVE),
+            (2**32, SEED_TOO_LARGE),
             (1.5, FRACTION),
             ("many", NOT_A_NUMBER),
         ],
@@ -331,11 +368,17 @@ SETTINGS: dict[str, Row] = {
         ],
     ),
     "max_shard_size": Row(
-        valid=["5GB", 1, 5000000000],
+        valid=["5GB", "500mb", 1, 5000000000],
         invalid=[
             (None, NOT_AN_INTEGER, NOT_A_STRING),
             (0, NOT_POSITIVE, NOT_A_STRING),
             (1.5, FRACTION, NOT_A_STRING),
+            ("banana", not_a_shard_size("banana")),
+            # Saving takes only decimal units, unlike max_memory.
+            ("5GiB", not_a_shard_size("5GiB")),
+            ("", not_a_shard_size("")),
+            # The Hub's parser raises an OverflowError for it.
+            ("infGB", not_a_shard_size("infGB")),
         ],
     ),
     "export_strategy": Row(
@@ -348,7 +391,9 @@ SETTINGS: dict[str, Row] = {
     "checkpoint_action": Row(
         valid=[None, "continue", "restart"],
         invalid=[
-            (5, NOT_A_STRING),
+            (5, NOT_A_CHECKPOINT_ACTION),
+            ("contnue", NOT_A_CHECKPOINT_ACTION),
+            ("", NOT_A_CHECKPOINT_ACTION),
         ],
     ),
     "trial_index": Row(
@@ -394,7 +439,9 @@ SETTINGS: dict[str, Row] = {
     "upload_reproducibility_information": Row(
         valid=[None, "full", "basic", "none"],
         invalid=[
-            (5, NOT_A_STRING),
+            (5, NOT_A_REPRODUCIBILITY_LEVEL),
+            ("fulll", NOT_A_REPRODUCIBILITY_LEVEL),
+            ("", NOT_A_REPRODUCIBILITY_LEVEL),
         ],
     ),
     "upload_tags": Row(
@@ -427,6 +474,96 @@ SETTINGS: dict[str, Row] = {
     ),
 }
 
+# The settings that take integers. Pydantic would take true and false for 1 and 0,
+# but they are refused.
+INTEGERS = {
+    "device_map",
+    "batch_size",
+    "max_batch_size",
+    "max_response_length",
+    "n_trials",
+    "n_startup_trials",
+    "seed",
+    "max_shard_size",
+    "trial_index",
+    "n_additional_trials",
+}
+
+# The settings for which an empty string means something. Every other setting
+# refuses it.
+EMPTY_ALLOWED = {"response_prefix", "system_prompt"}
+
+# A plugin table of each kind, which the settings keep as they are.
+PLUGIN_TABLES = {
+    "scorer": {"KeywordRate": {"markers": ["sorry"]}},
+    "modifier": {"Abliteration": {"good_prompts": DATASET}},
+}
+
+
+def replacing(
+    value: Any,
+    part: Callable[[Any], bool],
+    new: Callable[[Any], Any],
+    tables: bool = True,
+) -> Iterator[Any]:
+    """
+    Yields a copy of the value for each of its parts for which `part` is true, with
+    that part replaced by `new(part)`. The parts are the value itself, the items of
+    its lists and, if `tables`, the keys and values of its tables, at any depth.
+    """
+
+    if part(value):
+        yield new(value)
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            for changed in replacing(item, part, new, tables):
+                yield [*value[:index], changed, *value[index + 1 :]]
+    elif isinstance(value, dict) and tables:
+        for key, item in value.items():
+            for changed in replacing(key, part, new, tables):
+                yield {(changed if k == key else k): v for k, v in value.items()}
+            for changed in replacing(item, part, new, tables):
+                yield value | {key: changed}
+
+
+def changed_valid_values(
+    part: Callable[[Any], bool], new: Callable[[Any], Any], tables: bool = True
+) -> list[tuple[str, Any]]:
+    """Returns the settings and values that replacing() makes of every valid value."""
+    return [
+        (name, changed)
+        for name, row in SETTINGS.items()
+        for value in row.valid
+        for changed in replacing(value, part, new, tables)
+    ]
+
+
+def is_integer(value: Any) -> bool:
+    return type(value) is int
+
+
+def is_string(value: Any) -> bool:
+    return isinstance(value, str)
+
+
+def with_nul(text: str) -> str:
+    return text[:1] + "\0" + text[1:]
+
+
+def refusals(values: dict[str, Any]) -> set[tuple[tuple[Any, ...], str]]:
+    """
+    Returns the settings and the messages that the values are refused with,
+    nothing if they are taken.
+    """
+
+    try:
+        InitOnlySettings.model_validate({"model": "org/model"} | values)
+    except ValidationError as error:
+        return {(error["loc"][:1], error["msg"]) for error in error.errors()}
+
+    return set()
+
+
 # A value that no setting takes: a table that holds a list. The runs of the real
 # CLI give it to every setting, once in each source: written this way in
 # config.toml, and as this JSON on the command line and in the environment.
@@ -446,15 +583,18 @@ ANY_STRING = {
     "response_prefix",
     "study_checkpoint_dir",
     "modified_model_type",
-    "max_shard_size",
-    "checkpoint_action",
     "save_directory",
     "upload_repo_id",
-    "upload_reproducibility_information",
     "system_prompt",
 }
 # On the command line these settings are flags, which take no value.
 FLAGS = {"offload_outputs_to_cpu", "print_debug_information", "enable_shell"}
+# The plugin tables of PLUGIN_TABLES with a NUL character, which can't be given
+# on the command line or in the environment.
+NUL_TOML = (
+    '[scorer.KeywordRate]\nmarkers = ["sor\\u0000ry"]\n'
+    '[modifier.Abliteration.good_prompts]\ndataset = "prompts.txt\\u0000"\n'
+)
 
 # What heretic prints for a configuration that is not valid.
 CONFIGURATION_ERROR = (
@@ -515,19 +655,139 @@ class SettingsTableTests(unittest.TestCase):
                         f"and every one of them reported for {name}: {messages}"
                     )
 
-                    with self.assertRaises(ValidationError, msg=rule) as refused:
+                    try:
                         InitOnlySettings.model_validate(
                             {"model": "org/model", name: value}
                         )
+                    except ValidationError as error:
+                        refused = {(e["loc"][0], e["msg"]) for e in error.errors()}
+                    # Any other exception ends heretic in a traceback.
+                    except Exception as error:
+                        self.fail(f"{rule}, not raise {error!r}")
+                    else:
+                        self.fail(f"{rule}; it is taken")
 
                     self.assertEqual(
-                        {
-                            (error["loc"][0], error["msg"])
-                            for error in refused.exception.errors()
-                        },
-                        {(name, message) for message in messages},
-                        rule,
+                        refused, {(name, message) for message in messages}, rule
                     )
+
+    def test_booleans_are_not_integers(self) -> None:
+        cases = changed_valid_values(is_integer, lambda _: True)
+        cases += changed_valid_values(is_integer, lambda _: False)
+        self.assertEqual(
+            {name for name, value in cases},
+            INTEGERS,
+            "every setting of INTEGERS must have an integer among its valid values, "
+            "and no other setting: the booleans to refuse are made from them",
+        )
+
+        for name, value in cases:
+            with self.subTest(setting=name, value=value):
+                rule = (
+                    f"{name} must refuse {value!r}, reported for {name}: true and "
+                    "false are not integers"
+                )
+                refused = refusals({name: value})
+                self.assertIn(((name,), NOT_AN_INTEGER), refused, rule)
+                self.assertEqual({loc for loc, message in refused}, {(name,)}, rule)
+
+    def test_integers_on_the_command_line(self) -> None:
+        # The text of an integer is a valid size for max_shard_size only as an
+        # integer, which text is not turned into, and device_map takes tables.
+        integers = {
+            name: next(value for value in SETTINGS[name].valid if is_integer(value))
+            for name in sorted(INTEGERS - {"device_map", "max_shard_size"})
+        }
+        argv = [
+            "heretic",
+            "--model=org/model",
+            *(
+                f"--{name.replace('_', '-')}={value}"
+                for name, value in integers.items()
+            ),
+        ]
+
+        with isolated_settings_sources(argv=argv):
+            settings = Settings()
+
+        self.assertEqual(
+            {name: getattr(settings, name) for name in integers},
+            integers,
+            "the integer settings must take integers given as text on the command line",
+        )
+
+    def test_nul_characters(self) -> None:
+        cases = changed_valid_values(is_string, with_nul)
+
+        for name, value in cases:
+            with self.subTest(setting=name, value=value):
+                self.assertEqual(
+                    refusals({name: value}),
+                    {((name,), NUL)},
+                    f"{name} must refuse {value!r}, reported for {name} alone: a "
+                    "NUL character is not allowed anywhere in a setting",
+                )
+
+        values = dict(cases)
+        self.assertEqual(
+            refusals(values),
+            {((name,), NUL) for name in values},
+            "a NUL character in each of several settings must be reported for each "
+            "of them, not once for all",
+        )
+
+    def test_nul_characters_in_plugin_tables(self) -> None:
+        settings = InitOnlySettings.model_validate(
+            {"model": "org/model"} | PLUGIN_TABLES
+        )
+        self.assertEqual(
+            settings.model_extra,
+            PLUGIN_TABLES,
+            "the settings must keep the plugin tables as they are",
+        )
+
+        for name, table in PLUGIN_TABLES.items():
+            for value in replacing(table, is_string, with_nul):
+                with self.subTest(table=name, value=value):
+                    self.assertEqual(
+                        refusals({name: value}),
+                        {((name,), NUL)},
+                        f"the plugin table {name} must be refused as {value!r}, "
+                        f"reported for {name}: a NUL character is not allowed "
+                        "anywhere in the settings",
+                    )
+
+    def test_empty_strings(self) -> None:
+        # The strings in tables are left out: there an empty string can mean
+        # something, such as the whole model as a key of device_map, or no
+        # prefix for a dataset.
+        cases = changed_valid_values(
+            lambda value: is_string(value) and value != "", lambda _: "", tables=False
+        )
+        self.assertLessEqual(
+            EMPTY_ALLOWED,
+            {name for name, value in cases},
+            "every setting of EMPTY_ALLOWED must have a string among its valid values",
+        )
+
+        for name, value in cases:
+            with self.subTest(setting=name, value=value):
+                refused = refusals({name: value})
+
+                if name in EMPTY_ALLOWED:
+                    self.assertEqual(
+                        refused,
+                        set(),
+                        f"{name} must take {value!r}: an empty string means "
+                        "something for it",
+                    )
+                else:
+                    rule = (
+                        f"{name} must refuse {value!r}, reported for {name}: an "
+                        "empty string means nothing for it"
+                    )
+                    self.assertTrue(refused, rule)
+                    self.assertEqual({loc for loc, message in refused}, {(name,)}, rule)
 
 
 class SettingsSourcesTests(unittest.TestCase):
@@ -541,7 +801,7 @@ class SettingsSourcesTests(unittest.TestCase):
         runs: dict[str, tuple[tuple[str, ...], str, dict[str, str]]] = {
             "junk in config.toml": (
                 (),
-                "".join(f"{name} = {JUNK_TOML}\n" for name in SETTINGS),
+                "".join(f"{name} = {JUNK_TOML}\n" for name in SETTINGS) + NUL_TOML,
                 {},
             ),
             "junk on the command line": (
@@ -610,7 +870,22 @@ class SettingsSourcesTests(unittest.TestCase):
         self.assertEqual(self.reported(run, rule), [("n_trials", message)], rule)
 
     def test_config_file(self) -> None:
-        self.check_junk("junk in config.toml", "in config.toml", set(SETTINGS))
+        rule = (
+            "a table that holds a list, in config.toml, must be reported under the "
+            "name of every setting, and a NUL character in a plugin table under the "
+            "name of the table, with exit status 2"
+        )
+        reported = self.reported("junk in config.toml", rule)
+        self.assertEqual(
+            {name for name, message in reported},
+            set(SETTINGS) | set(PLUGIN_TABLES),
+            rule,
+        )
+        self.assertEqual(
+            {(name, message) for name, message in reported if name in PLUGIN_TABLES},
+            {(name, NUL) for name in PLUGIN_TABLES},
+            rule,
+        )
 
     def test_command_line(self) -> None:
         self.check_junk(

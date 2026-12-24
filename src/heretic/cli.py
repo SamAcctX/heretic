@@ -4,9 +4,24 @@
 # The console script starts here. Everything up to a valid configuration happens
 # before the heavyweight ML/runtime dependencies are imported, so that --help and
 # a mistake in the configuration are answered at once. This module must therefore
-# import nothing that imports torch, and neither must validating the settings.
+# import nothing that imports torch, and neither must validating the default settings.
+# A dtype or a max_memory value that is not a default is checked with torch, so the
+# environment variables that torch reads when it is imported are set first.
 
+import os
 import sys
+
+# Enable expandable segments to reduce memory fragmentation on multi-GPU setups.
+if (
+    "PYTORCH_ALLOC_CONF" not in os.environ
+    and "PYTORCH_CUDA_ALLOC_CONF" not in os.environ
+):
+    os.environ["PYTORCH_ALLOC_CONF"] = "expandable_segments:True"
+
+# Silence warning spam from PyTorch's C++ logging.
+if "TORCH_CPP_LOG_LEVEL" not in os.environ:
+    os.environ["TORCH_CPP_LOG_LEVEL"] = "ERROR"
+
 from importlib.metadata import version
 
 import rich.traceback

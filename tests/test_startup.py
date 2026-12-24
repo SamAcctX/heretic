@@ -97,6 +97,45 @@ settings = load_settings()
 print(json.dumps({"model": settings.model, "modules": sorted(sys.modules)}))
 """
 
+# Values that are checked with torch, which validating them imports.
+CHECKED_WITH_TORCH = (
+    'model = "unused-in-test"\ndtypes = ["float64"]\nmax_memory = { cpu = "8GB" }\n'
+)
+
+# The environment variables that torch reads when it is imported, with heretic's
+# defaults.
+TORCH_DEFAULTS = {
+    "PYTORCH_ALLOC_CONF": "expandable_segments:True",
+    "TORCH_CPP_LOG_LEVEL": "ERROR",
+}
+
+# Builds the settings the way the console script does, in a new interpreter
+# without those variables (importing heretic sets them in the test process), and
+# reports them as they are when torch is imported.
+TORCH_ENVIRONMENT = """
+import json
+import os
+import sys
+
+NAMES = ("PYTORCH_ALLOC_CONF", "TORCH_CPP_LOG_LEVEL")
+
+for name in (*NAMES, "PYTORCH_CUDA_ALLOC_CONF"):
+    os.environ.pop(name, None)
+
+seen = {}
+
+def note_environment(event, args):
+    if event == "import" and args[0] == "torch" and not seen:
+        seen.update({name: os.environ.get(name) for name in NAMES})
+
+sys.addaudithook(note_environment)
+
+from heretic.cli import load_settings
+
+load_settings()
+print(json.dumps(seen))
+"""
+
 # Imports heretic.cli with standard output replaced, as a test runner or a notebook
 # replaces it, by a stream that can't be switched to UTF-8.
 CAPTURED_OUTPUT = """
@@ -314,6 +353,9 @@ class EarlyStartTests(unittest.TestCase):
                 "captured output": partial(
                     run_python, root / "captured", CAPTURED_OUTPUT, ""
                 ),
+                "torch environment": partial(
+                    run_python, root / "torch", TORCH_ENVIRONMENT, CHECKED_WITH_TORCH
+                ),
                 "crash": partial(
                     run_heretic, root / "crash", (), {"config.toml": MALFORMED}, ""
                 ),
@@ -440,6 +482,20 @@ class EarlyStartTests(unittest.TestCase):
             "none of the heavy packages",
         )
 
+    def test_torch_environment_is_set_before_validation_imports_torch(self) -> None:
+        rule = (
+            "heretic's defaults for the environment variables that torch reads must "
+            "be set before validating a dtype or max_memory imports torch"
+        )
+        result = run_result(self, self.runs["torch environment"], rule)
+        self.assertEqual(result.returncode, 0, f"{rule}\n\n{result.stderr}")
+        seen = json.loads(result.stdout.splitlines()[-1])
+        # Without torch imported, the check below would prove nothing.
+        self.assertNotEqual(seen, {}, f"{rule}; validating imported no torch")
+        self.assertEqual(
+            seen, TORCH_DEFAULTS, f"{rule}; when torch was imported: {seen}"
+        )
+
     def test_import_with_captured_output(self) -> None:
         rule = (
             "importing heretic.cli must work when standard output is a stream that "
@@ -509,7 +565,11 @@ class LoadSettingsTests(unittest.TestCase):
             ([], config, {"model": "from-config"}),
             (["--n-trials=5"], config, {"model": "from-config", "n_trials": 5}),
             # A negative number is an option's value, not an option or a model.
-            (["--seed", "-1"], config, {"model": "from-config", "seed": -1}),
+            (
+                ["--system-prompt", "-1"],
+                config,
+                {"model": "from-config", "system_prompt": "-1"},
+            ),
             (["--model", "m"], {}, {"model": "m"}),
             (
                 ["--collect-reproducibles", "d"],

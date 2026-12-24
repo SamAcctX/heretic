@@ -3,15 +3,17 @@
 
 import os
 from enum import Enum
-from typing import Any, Literal, TypeAlias
+from typing import Annotated, Any, Literal, Self, TypeAlias
 
 from pydantic import (
     BaseModel,
+    BeforeValidator,
     Field,
-    NonNegativeInt,
-    PositiveInt,
+    ValidationError,
     field_validator,
+    model_validator,
 )
+from pydantic_core import PydanticKnownError
 from pydantic_settings import (
     BaseSettings,
     CliSettingsSource,
@@ -26,6 +28,40 @@ from pydantic_settings import (
 # Any settings added to the classes defined in this module
 # must be evaluated for privacy implications and have
 # exclude=True set in their field definitions if appropriate.
+
+
+def _reject_boolean(value: Any) -> Any:
+    # TOML and JSON have booleans, which pydantic would take as the integers 1 and 0.
+    if isinstance(value, bool):
+        raise PydanticKnownError("int_type")
+    return value
+
+
+def _contains_nul(value: Any) -> bool:
+    if isinstance(value, str):
+        return "\0" in value
+    if isinstance(value, dict):
+        return any(
+            _contains_nul(key) or _contains_nul(item) for key, item in value.items()
+        )
+    if isinstance(value, list):
+        return any(_contains_nul(item) for item in value)
+    return False
+
+
+def _reject_nul(value: Any) -> Any:
+    # No path, model ID or other text that a setting holds can contain one,
+    # and the functions that it is passed to raise when it does.
+    if _contains_nul(value):
+        raise ValueError("NUL characters are not allowed")
+    return value
+
+
+# An integer that refuses true and false.
+Integer = Annotated[int, BeforeValidator(_reject_boolean)]
+
+# For settings where an empty string has no meaning.
+NonEmptyString = Annotated[str, Field(min_length=1)]
 
 
 class QuantizationMethod(str, Enum):
@@ -204,12 +240,12 @@ def _config_path() -> str:
 class Settings(BaseSettings):
     model: str = Field(description="Hugging Face model ID, or path to model on disk.")
 
-    model_commit: str | None = Field(
+    model_commit: NonEmptyString | None = Field(
         default=None,
         description="Hugging Face commit hash of the model.",
     )
 
-    evaluate_model: str | None = Field(
+    evaluate_model: NonEmptyString | None = Field(
         default=None,
         description=(
             "If this model ID or path is set, then instead of modifying the main model, "
@@ -218,7 +254,7 @@ class Settings(BaseSettings):
         exclude=True,
     )
 
-    collect_reproducibles: str | None = Field(
+    collect_reproducibles: NonEmptyString | None = Field(
         default=None,
         description=(
             "If this directory path is set, then instead of modifying a model, "
@@ -228,7 +264,7 @@ class Settings(BaseSettings):
         exclude=True,
     )
 
-    reproduce: str | None = Field(
+    reproduce: NonEmptyString | None = Field(
         default=None,
         description=(
             "If this path or URL to a reproduce.json file is set, load reproduction information "
@@ -250,6 +286,7 @@ class Settings(BaseSettings):
             # if that was the dtype "auto" resolved to).
             "float32",
         ],
+        min_length=1,
         description=(
             "List of PyTorch dtypes to try when loading model tensors. "
             "If loading with a dtype fails, the next dtype in the list will be tried."
@@ -265,7 +302,7 @@ class Settings(BaseSettings):
         ),
     )
 
-    device_map: str | dict[str, int | str] = Field(
+    device_map: NonEmptyString | dict[str, Integer | str] = Field(
         default="auto",
         description="Device map to pass to Accelerate when loading the model.",
     )
@@ -285,13 +322,15 @@ class Settings(BaseSettings):
         ),
     )
 
-    batch_size: NonNegativeInt = Field(
+    batch_size: Integer = Field(
         default=0,  # auto
+        ge=0,
         description="Number of input sequences to process in parallel (0 = auto).",
     )
 
-    max_batch_size: PositiveInt = Field(
+    max_batch_size: Integer = Field(
         default=128,
+        gt=0,
         description="Maximum batch size to try when automatically determining the optimal batch size.",
         # When storing a settings object, the batch size is already fixed,
         # either determined by the automatic mechanism or by explicit user choice.
@@ -310,8 +349,9 @@ class Settings(BaseSettings):
         exclude=True,
     )
 
-    max_response_length: PositiveInt = Field(
+    max_response_length: Integer = Field(
         default=100,
+        gt=0,
         description="Maximum number of tokens to generate for each response.",
     )
 
@@ -343,7 +383,7 @@ class Settings(BaseSettings):
         exclude=True,
     )
 
-    chain_of_thought_blocks: list[tuple[str, str]] = Field(
+    chain_of_thought_blocks: list[tuple[NonEmptyString, NonEmptyString]] = Field(
         default=[
             # Most thinking models.
             (
@@ -393,6 +433,7 @@ class Settings(BaseSettings):
                 optimization="minimize",
             ),
         ],
+        min_length=1,
         description=(
             "List of scorer plugin configs. Each entry is an object "
             "{ plugin = <plugin>, optimization = <optimization>, instance_name = <optional> }. "
@@ -406,6 +447,8 @@ class Settings(BaseSettings):
                 plugin="heretic.modifiers.ara.ARA",
             ),
         ],
+        min_length=1,
+        max_length=1,
         description=(
             "List of modifier plugin configs. Each entry is an object "
             "{ plugin = <plugin>, instance_name = <optional> }. "
@@ -414,31 +457,35 @@ class Settings(BaseSettings):
         ),
     )
 
-    n_trials: PositiveInt = Field(
+    n_trials: Integer = Field(
         default=100,
+        gt=0,
         description="Number of trials to run during optimization.",
     )
 
-    n_startup_trials: NonNegativeInt = Field(
+    n_startup_trials: Integer = Field(
         default=30,
+        ge=0,
         description="Number of trials that use random sampling for the purpose of exploration.",
     )
 
-    seed: int | None = Field(
+    seed: Integer | None = Field(
         default=None,
+        ge=0,
+        le=2**32 - 1,
         description=(
             "Random seed for reproducible optimization. "
             "Applies to Python's random module, NumPy, PyTorch, and Optuna."
         ),
     )
 
-    study_checkpoint_dir: str = Field(
+    study_checkpoint_dir: NonEmptyString = Field(
         default="checkpoints",
         description="Directory to save and load study progress to/from.",
         exclude=True,
     )
 
-    modified_model_type: str = Field(
+    modified_model_type: NonEmptyString = Field(
         default="decensored",
         description="Adjective describing the type of model produced by the configuration.",
     )
@@ -505,7 +552,7 @@ class Settings(BaseSettings):
         exclude=True,
     )
 
-    max_shard_size: PositiveInt | str = Field(
+    max_shard_size: Annotated[Integer, Field(gt=0)] | str = Field(
         default="5GB",
         description="Maximum size for individual safetensors files generated when exporting a model.",
     )
@@ -515,18 +562,20 @@ class Settings(BaseSettings):
         description='How to export the model: "both", "merge", "adapter", or unset to prompt the user.',
     )
 
-    checkpoint_action: str | None = Field(
+    checkpoint_action: Literal["continue", "restart"] | None = Field(
         default=None,
         description='Action to take in case a checkpoint exists: "continue", "restart", or unset to prompt the user.',
     )
 
-    trial_index: NonNegativeInt | None = Field(
+    trial_index: Integer | None = Field(
         default=None,
+        ge=0,
         description="Index (in the sorted Pareto front) of the trial to use, or unset to prompt the user.",
     )
 
-    n_additional_trials: PositiveInt | None = Field(
+    n_additional_trials: Integer | None = Field(
         default=None,
+        gt=0,
         description="Number of additional trials to run, or unset to prompt the user.",
     )
 
@@ -535,13 +584,13 @@ class Settings(BaseSettings):
         description='Action to take with the modified model: "save", "upload", "chat", "benchmark", or unset to prompt the user.',
     )
 
-    save_directory: str | None = Field(
+    save_directory: NonEmptyString | None = Field(
         default=None,
         description="Directory to save the model to, or unset to prompt the user.",
         exclude=True,
     )
 
-    upload_repo_id: str | None = Field(
+    upload_repo_id: NonEmptyString | None = Field(
         default=None,
         description="Name of the Hugging Face repository to upload the model to, or unset to prompt the user.",
         exclude=True,
@@ -552,12 +601,12 @@ class Settings(BaseSettings):
         description="Whether the Hugging Face repository to upload the model to should be private, or unset to prompt the user.",
     )
 
-    upload_reproducibility_information: str | None = Field(
+    upload_reproducibility_information: Literal["full", "basic", "none"] | None = Field(
         default=None,
         description='Which reproducibility information to add to the Hugging Face repository: "full", "basic", "none", or unset to prompt the user.',
     )
 
-    upload_tags: list[str] = Field(
+    upload_tags: list[NonEmptyString] = Field(
         default=[
             "uncensored",
             "decensored",
@@ -589,6 +638,87 @@ class Settings(BaseSettings):
     # configuration in TOML tables like `[scorer.KeywordRate]` which are later
     # consumed via `settings.model_extra` (see `plugin.get_plugin_namespace`).
     model_config = SettingsConfigDict(extra="allow")
+
+    # The plugin tables are checked for NUL characters too.
+    __pydantic_extra__: dict[str, Annotated[Any, BeforeValidator(_reject_nul)]]
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def validate_no_nul(cls, value: Any) -> Any:
+        return _reject_nul(value)
+
+    @field_validator("dtypes")
+    @classmethod
+    def validate_dtypes(cls, dtypes: list[str]) -> list[str]:
+        for dtype in dtypes:
+            # The default dtypes, "auto" among them, are valid. Checking them
+            # would import torch before the configuration is known to be valid.
+            if dtype not in cls.model_fields["dtypes"].default:
+                import torch
+
+                if not isinstance(getattr(torch, dtype, None), torch.dtype):
+                    raise ValueError(f"{dtype!r} is neither 'auto' nor a PyTorch dtype")
+
+        return dtypes
+
+    @field_validator("max_memory")
+    @classmethod
+    def validate_max_memory(
+        cls, max_memory: dict[str, str] | None
+    ) -> dict[str, str] | None:
+        if max_memory:
+            # The parser that Accelerate uses when the model is loaded.
+            from accelerate.utils import convert_file_size_to_int
+
+            for device, size in max_memory.items():
+                try:
+                    convert_file_size_to_int(size)
+                # An infinite size, such as "infGB", is an OverflowError.
+                except (ValueError, OverflowError):
+                    raise ValueError(
+                        f"{size!r} for {device!r} is not a size such as '20GB'"
+                    ) from None
+
+        return max_memory
+
+    @field_validator("max_shard_size")
+    @classmethod
+    def validate_max_shard_size(cls, size: int | str) -> int | str:
+        if isinstance(size, str):
+            # What transformers calls to split the weights when it saves the model.
+            from huggingface_hub import split_torch_state_dict_into_shards
+
+            try:
+                split_torch_state_dict_into_shards({}, max_shard_size=size)
+            # An infinite size, such as "infGB", is an OverflowError.
+            except (ValueError, OverflowError):
+                raise ValueError(f"{size!r} is not a size such as '5GB'") from None
+
+        return size
+
+    @model_validator(mode="after")
+    def validate_model(self) -> Self:
+        # heretic.cli gives the model as "" for --reproduce and --collect-reproducibles,
+        # which don't use it. Otherwise, it must not be empty. This is checked after
+        # the other settings, so it is reported only once they are valid.
+        if (
+            not self.model
+            and self.reproduce is None
+            and self.collect_reproducibles is None
+        ):
+            raise ValidationError.from_exception_data(
+                type(self).__name__,
+                [
+                    {
+                        "type": "string_too_short",
+                        "loc": ("model",),
+                        "input": self.model,
+                        "ctx": {"min_length": 1},
+                    }
+                ],
+            )
+
+        return self
 
     @classmethod
     def settings_customise_sources(
