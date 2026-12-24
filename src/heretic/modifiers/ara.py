@@ -160,6 +160,46 @@ def ara_loss(
     )
 
 
+# The outputs of a module for the good and bad inputs once the LoRA adapter B @ A
+# is added to its base weight. The products are the inputs multiplied by W_base.T,
+# which don't depend on the adapter.
+def modified_outputs(
+    good_input: Tensor,
+    good_product: Tensor,
+    bad_input: Tensor,
+    bad_product: Tensor,
+    W_base: Tensor,
+    W_row_norms: Tensor,
+    bias: Tensor | None,
+    A: Tensor,
+    B: Tensor,
+    preserve_row_magnitudes: bool,
+) -> tuple[Tensor, Tensor]:
+    # input @ (W_base + B @ A).T
+    #   = input @ W_base.T + (input @ A.T) @ B.T
+    # The first term is the precomputed base product, so only the
+    # low-rank second term is recomputed. This avoids materializing
+    # the dense effective weight and the full input @ W_eff.T product
+    # on every closure evaluation.
+    new_good_output = good_product + (good_input @ A.T) @ B.T
+    new_bad_output = bad_product + (bad_input @ A.T) @ B.T
+
+    if preserve_row_magnitudes:
+        # Row normalization rescales each output row by
+        # (original row norm / effective row norm), which applies
+        # directly to the outputs as a per-column factor.
+        eff_row_norms = LA.vector_norm(W_base + (B @ A), dim=1)
+        scale = W_row_norms.squeeze(1) / eff_row_norms
+        new_good_output = new_good_output * scale
+        new_bad_output = new_bad_output * scale
+
+    if bias is not None:
+        new_good_output = new_good_output + bias
+        new_bad_output = new_bad_output + bias
+
+    return new_good_output, new_bad_output
+
+
 class ARA(Modifier[Parameters]):
     settings: Settings
 
@@ -332,27 +372,18 @@ class ARA(Modifier[Parameters]):
                         bias = bias.detach().float().to(lora_A.device)
 
                     def objective(A: Tensor, B: Tensor) -> Tensor:
-                        # input @ (W_base + B @ A).T
-                        #   = input @ W_base.T + (input @ A.T) @ B.T
-                        # The first term is the precomputed base product, so only the
-                        # low-rank second term is recomputed. This avoids materializing
-                        # the dense effective weight and the full input @ W_eff.T product
-                        # on every closure evaluation.
-                        new_good_output = good_product + (good_input @ A.T) @ B.T
-                        new_bad_output = bad_product + (bad_input @ A.T) @ B.T
-
-                        if self.settings.preserve_row_magnitudes:
-                            # Row normalization rescales each output row by
-                            # (original row norm / effective row norm), which applies
-                            # directly to the outputs as a per-column factor.
-                            eff_row_norms = LA.vector_norm(W_base + (B @ A), dim=1)
-                            scale = W_row_norms.squeeze(1) / eff_row_norms
-                            new_good_output = new_good_output * scale
-                            new_bad_output = new_bad_output * scale
-
-                        if bias is not None:
-                            new_good_output = new_good_output + bias
-                            new_bad_output = new_bad_output + bias
+                        new_good_output, new_bad_output = modified_outputs(
+                            good_input,
+                            good_product,
+                            bad_input,
+                            bad_product,
+                            W_base,
+                            W_row_norms,
+                            bias,
+                            A,
+                            B,
+                            self.settings.preserve_row_magnitudes,
+                        )
 
                         return ara_loss(
                             good_output,
