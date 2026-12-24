@@ -316,9 +316,12 @@ class Abliteration(Modifier[Parameters]):
             # The index must be shifted by 1 because the first element
             # of residual_directions is the direction for the embeddings.
             weight, index = math.modf(parameters.direction_index + 1)
+            # On a model with a single layer, index is the last index and weight
+            # is 0, so the direction at index is used as is.
+            next_index = min(int(index) + 1, len(self.residual_directions) - 1)
             residual_direction = F.normalize(
                 self.residual_directions[int(index)].lerp(
-                    self.residual_directions[int(index) + 1],
+                    self.residual_directions[next_index],
                     weight,
                 ),
                 p=2,
