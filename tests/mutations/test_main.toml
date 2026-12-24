@@ -1,0 +1,678 @@
+# Mutations that tests/test_main.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "unsupported-reproduce-version-exit-dropped"
+file = "src/heretic/main.py"
+old = '''
+                "Please install Heretic 1.4 to use these files."
+            )
+            raise SystemExit(1)
+'''
+new = '''
+                "Please install Heretic 1.4 to use these files."
+            )
+            return
+'''
+tests = [
+    "test_main.ExitStatusTests.test_unsupported_reproduce_file",
+]
+
+[[mutation]]
+name = "unsupported-reproduce-version-status-2"
+file = "src/heretic/main.py"
+old = '''
+                "Please install Heretic 1.4 to use these files."
+            )
+            raise SystemExit(1)
+'''
+new = '''
+                "Please install Heretic 1.4 to use these files."
+            )
+            raise SystemExit(2)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_unsupported_reproduce_file",
+]
+
+[[mutation]]
+name = "no-objectives-exit-dropped"
+file = "src/heretic/main.py"
+old = '''
+            "See [bold]config.default.toml[/] for details."
+        )
+        raise SystemExit(2)
+'''
+new = '''
+            "See [bold]config.default.toml[/] for details."
+        )
+        return
+'''
+tests = [
+    "test_main.ExitStatusTests.test_no_optimization_objective",
+]
+
+[[mutation]]
+name = "no-objectives-status-1"
+file = "src/heretic/main.py"
+old = '''
+            "See [bold]config.default.toml[/] for details."
+        )
+        raise SystemExit(2)
+'''
+new = '''
+            "See [bold]config.default.toml[/] for details."
+        )
+        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_no_optimization_objective",
+]
+
+[[mutation]]
+name = "action-error-exit-dropped"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        pass
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_save",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]
+
+[[mutation]]
+name = "action-error-trial-half-dropped"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_action_of_interactively_chosen_trial",
+]
+
+[[mutation]]
+name = "action-error-action-half-dropped"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action",
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+]
+
+[[mutation]]
+name = "action-error-condition-removed"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        True
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action",
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_action_of_interactively_chosen_trial",
+]
+
+[[mutation]]
+name = "action-error-condition-inverted"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        not (
+                            (settings.trial_index is not None or reproduction_mode)
+                            and settings.model_action is not None
+                        )
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action",
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_action_of_interactively_chosen_trial",
+    "test_main.ExitStatusTests.test_failed_predefined_save",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]
+
+[[mutation]]
+name = "action-error-and-replaced-by-or"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        or settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action",
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_action_of_interactively_chosen_trial",
+]
+
+[[mutation]]
+name = "action-error-status-0"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(0)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_save",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]
+
+[[mutation]]
+name = "action-error-status-2"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(2)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_save",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]
+
+[[mutation]]
+name = "single-line-action-error-not-printed"
+file = "src/heretic/main.py"
+old = '''
+                    else:
+                        print(f"[red]Error: {formatted}[/]")
+'''
+new = '''
+                    else:
+                        pass
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action",
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_action_of_interactively_chosen_trial",
+    "test_main.ExitStatusTests.test_failed_predefined_save",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]
+
+[[mutation]]
+name = "status-1-after-successful-action"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+
+                if (settings.trial_index is not None or reproduction_mode) and settings.model_action is not None:
+                    raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_predefined_save_to_an_existing_folder",
+    "test_main.ExitStatusTests.test_successful_predefined_action",
+]
+
+[[mutation]]
+name = "action-error-not-printed"
+file = "src/heretic/main.py"
+old = '''
+                    if "\n" in formatted:
+                        print(f"[red]Error:\n{formatted}[/]")
+                    else:
+                        print(f"[red]Error: {formatted}[/]")
+'''
+new = ""
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action",
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_action_of_interactively_chosen_trial",
+    "test_main.ExitStatusTests.test_failed_predefined_save",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]
+
+[[mutation]]
+name = "reproduce-version-checked-against-3"
+file = "src/heretic/main.py"
+old = 'if reproduction_information["version"] != "4":'
+new = 'if reproduction_information["version"] != "3":'
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_unsupported_reproduce_file",
+]
+
+[[mutation]]
+name = "objectives-check-dropped"
+file = "src/heretic/main.py"
+old = '''
+    if not reproduction_mode and not evaluator.get_objective_names():
+'''
+new = '''
+    if False:
+'''
+tests = [
+    "test_main.ExitStatusTests.test_no_optimization_objective",
+]
+
+[[mutation]]
+name = "action-error-reraised"
+file = "src/heretic/main.py"
+old = '''
+                    if "\n" in formatted:
+                        print(f"[red]Error:\n{formatted}[/]")
+                    else:
+                        print(f"[red]Error: {formatted}[/]")
+'''
+new = '''
+                    raise
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action",
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_action_of_interactively_chosen_trial",
+    "test_main.ExitStatusTests.test_failed_predefined_save",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]
+
+[[mutation]]
+name = "reproduce-version-check-dropped"
+file = "src/heretic/main.py"
+old = 'if reproduction_information["version"] != "4":'
+new = "if False:"
+tests = [
+    "test_main.ExitStatusTests.test_unsupported_reproduce_file",
+]
+
+[[mutation]]
+name = "only-save-failures-counted"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action == "save"
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+]
+
+[[mutation]]
+name = "no-action-menu-after-failure"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    action_loop_active = False
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action",
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+]
+
+[[mutation]]
+name = "no-trial-menu-after-failure"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    trial_loop_active = False
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_action_of_interactively_chosen_trial",
+]
+
+[[mutation]]
+name = "upload-skipped-with-token"
+file = "src/heretic/main.py"
+old = '''
+                            if not token:
+                                continue
+
+                            user = huggingface_hub.whoami(token)
+'''
+new = '''
+                            if token:
+                                continue
+
+                            user = huggingface_hub.whoami(token)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+]
+
+[[mutation]]
+name = "save-folder-not-created"
+file = "src/heretic/main.py"
+old = '''
+                            os.makedirs(save_directory, exist_ok=True)
+'''
+new = ""
+tests = [
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]
+
+[[mutation]]
+name = "existing-save-folder-rejected"
+file = "src/heretic/main.py"
+old = '''
+                            os.makedirs(save_directory, exist_ok=True)
+'''
+new = '''
+                            os.makedirs(save_directory)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_predefined_save_to_an_existing_folder",
+]
+
+[[mutation]]
+name = "new-save-folder-rejected"
+file = "src/heretic/main.py"
+old = '''
+                            os.makedirs(save_directory, exist_ok=True)
+'''
+new = '''
+                            if not Path(save_directory).is_dir():
+                                raise NotADirectoryError(save_directory)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action",
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_action_of_interactively_chosen_trial",
+    "test_main.ExitStatusTests.test_failed_predefined_save",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+    "test_main.ExitStatusTests.test_successful_predefined_action",
+]
+
+[[mutation]]
+name = "nothing-exported-but-reported-saved"
+file = "src/heretic/main.py"
+old = '''
+                            os.makedirs(save_directory, exist_ok=True)
+'''
+new = '''
+                            os.makedirs(save_directory, exist_ok=True)
+                            export_adapter = export_merged = False
+'''
+tests = [
+    "test_main.ExitStatusTests.test_predefined_save_to_an_existing_folder",
+    "test_main.ExitStatusTests.test_successful_predefined_action",
+]
+
+[[mutation]]
+name = "any-model-action-accepted"
+file = "src/heretic/config.py"
+old = 'model_action: Literal["save", "upload", "chat", "benchmark"] | None'
+new = "model_action: str | None"
+tests = [
+    "test_main.ExitStatusTests.test_unknown_predefined_action",
+]
+
+[[mutation]]
+name = "model-action-upload-not-accepted"
+file = "src/heretic/config.py"
+old = 'model_action: Literal["save", "upload", "chat", "benchmark"] | None'
+new = 'model_action: Literal["save", "chat", "benchmark"] | None'
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+    "test_main.ExitStatusTests.test_unknown_predefined_action",
+]
+
+[[mutation]]
+name = "model-action-chat-not-accepted"
+file = "src/heretic/config.py"
+old = 'model_action: Literal["save", "upload", "chat", "benchmark"] | None'
+new = 'model_action: Literal["save", "upload", "benchmark"] | None'
+tests = [
+    "test_main.ExitStatusTests.test_unknown_predefined_action",
+]
+
+[[mutation]]
+name = "model-action-benchmark-not-accepted"
+file = "src/heretic/config.py"
+old = 'model_action: Literal["save", "upload", "chat", "benchmark"] | None'
+new = 'model_action: Literal["save", "upload", "chat"] | None'
+tests = [
+    "test_main.ExitStatusTests.test_unknown_predefined_action",
+]
+
+[[mutation]]
+name = "reproducing-failure-needs-predefined-trial"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+]
+
+[[mutation]]
+name = "failures-only-counted-when-reproducing"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_save",
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]
+
+[[mutation]]
+name = "menu-action-failures-counted-when-reproducing"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and (settings.model_action is not None or reproduction_mode)
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+]
+
+[[mutation]]
+name = "action-failures-never-counted"
+file = "src/heretic/main.py"
+old = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        (settings.trial_index is not None or reproduction_mode)
+                        and settings.model_action is not None
+                    ):
+                        raise SystemExit(1)
+'''
+new = '''
+                    if (
+                        # When reproducing, there is only one trial.
+                        False
+                    ):
+                        raise SystemExit(1)
+'''
+tests = [
+    "test_main.ExitStatusTests.test_failed_predefined_save",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_upload",
+    "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]

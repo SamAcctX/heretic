@@ -1,0 +1,100 @@
+# Mutations that tests/test_reproduce.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "reproduce-loop-fix-reverted"
+file = "src/heretic/main.py"
+old = '''
+            if settings.trial_index is not None or reproduction_mode:
+'''
+new = '''
+            if settings.trial_index is not None:
+'''
+tests = [
+    "test_reproduce.PredefinedActionTests.test_reproduction_runs_a_predefined_action_once",
+]
+
+[[mutation]]
+name = "ends-whenever-action-predefined"
+file = "src/heretic/main.py"
+old = '''
+            if settings.trial_index is not None or reproduction_mode:
+'''
+new = '''
+            if settings.trial_index is not None or settings.model_action is not None:
+'''
+tests = [
+    "test_reproduce.PredefinedActionTests.test_predefined_action_leads_back_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "always-ends-after-one-trial"
+file = "src/heretic/main.py"
+old = '''
+            if settings.trial_index is not None or reproduction_mode:
+'''
+new = '''
+            if True:
+'''
+tests = [
+    "test_reproduce.PredefinedActionTests.test_predefined_action_leads_back_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "only-normal-runs-end-after-one-trial"
+file = "src/heretic/main.py"
+old = '''
+            if settings.trial_index is not None or reproduction_mode:
+'''
+new = '''
+            if settings.trial_index is not None or not reproduction_mode:
+'''
+tests = [
+    "test_reproduce.PredefinedActionTests.test_predefined_action_leads_back_to_the_trial_menu",
+    "test_reproduce.PredefinedActionTests.test_reproduction_runs_a_predefined_action_once",
+]
+
+[[mutation]]
+name = "action-repeated-without-choosing-trial"
+file = "src/heretic/main.py"
+old = '''
+                if settings.model_action is not None:
+                    action_loop_active = False
+'''
+new = ""
+tests = [
+    "test_reproduce.PredefinedActionTests.test_predefined_action_leads_back_to_the_trial_menu",
+    "test_reproduce.PredefinedActionTests.test_reproduction_runs_a_predefined_action_once",
+]
+
+[[mutation]]
+name = "menu-not-shown-again-when-reproducing"
+file = "src/heretic/main.py"
+old = '''
+                if settings.model_action is not None:
+                    action_loop_active = False
+'''
+new = '''
+                if settings.model_action is not None or reproduction_mode:
+                    action_loop_active = False
+'''
+tests = [
+    "test_reproduce.PredefinedActionTests.test_reproduction_without_a_predefined_action_shows_the_menu_again",
+]
+
+[[mutation]]
+name = "action-not-run-when-reproducing"
+file = "src/heretic/main.py"
+old = '''
+                if settings.model_action is not None:
+                    action_loop_active = False
+'''
+new = '''
+                if settings.model_action is not None:
+                    action_loop_active = False
+                if reproduction_mode:
+                    break
+'''
+tests = [
+    "test_reproduce.PredefinedActionTests.test_reproduction_runs_a_predefined_action_once",
+    "test_reproduce.PredefinedActionTests.test_reproduction_without_a_predefined_action_shows_the_menu_again",
+]

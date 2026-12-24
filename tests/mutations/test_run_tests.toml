@@ -1,0 +1,2793 @@
+# Mutations that tests/test_run_tests.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "default-cwd"
+file = "tests/run_tests.py"
+old = '''
+for test_directory in script_directory.iterdir():
+'''
+new = '''
+for test_directory in Path.cwd().iterdir():
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_each_test_that_is_run_is_announced",
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_nothing_is_reported_as_skipped_when_no_test_was_skipped",
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "skip-without-config"
+file = "tests/run_tests.py"
+old = '''
+        if config_file.is_file() and not hash_files:
+'''
+new = '''
+        if not hash_files:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_without_config_and_hash_file_is_ignored",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+]
+
+[[mutation]]
+name = "skip-all-with-config"
+file = "tests/run_tests.py"
+old = '''
+        if config_file.is_file() and not hash_files:
+'''
+new = '''
+        if config_file.is_file():
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_nothing_is_reported_as_skipped_when_no_test_was_skipped",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+]
+
+[[mutation]]
+name = "skip-not-recorded"
+file = "tests/run_tests.py"
+old = '''
+            skipped_tests.append(test_directory.name)
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_tests_are_reported_with_how_to_run_them",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+]
+
+[[mutation]]
+name = "skip-break"
+file = "tests/run_tests.py"
+old = '''
+            skipped_tests.append(test_directory.name)
+'''
+new = '''
+            skipped_tests.append(test_directory.name)
+            break
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_each_test_that_is_run_is_announced",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+]
+
+[[mutation]]
+name = "noconfig-dropped"
+file = "tests/run_tests.py"
+old = '''
+        if hash_files and not config_file.is_file():
+'''
+new = '''
+        if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+]
+
+[[mutation]]
+name = "noconfig-exists"
+file = "tests/run_tests.py"
+old = '''
+        if hash_files and not config_file.is_file():
+'''
+new = '''
+        if hash_files and not config_file.exists():
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+]
+
+[[mutation]]
+name = "noconfig-is-dir"
+file = "tests/run_tests.py"
+old = '''
+        if hash_files and not config_file.is_file():
+'''
+new = '''
+        if hash_files and config_file.is_dir():
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+]
+
+[[mutation]]
+name = "noconfig-without-hashes"
+file = "tests/run_tests.py"
+old = '''
+        if hash_files and not config_file.is_file():
+'''
+new = '''
+        if not config_file.is_file():
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_without_config_and_hash_file_is_ignored",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+]
+
+[[mutation]]
+name = "noconfig-with-config"
+file = "tests/run_tests.py"
+old = '''
+        if hash_files and not config_file.is_file():
+'''
+new = '''
+        if hash_files:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+]
+
+[[mutation]]
+name = "noconfig-not-recorded"
+file = "tests/run_tests.py"
+old = '''
+            failed_tests.append((test_directory.name, ["no config.toml"]))
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+]
+
+[[mutation]]
+name = "noconfig-no-message"
+file = "tests/run_tests.py"
+old = '''
+            print(
+                f"Test {test_directory.name} has FAILED!\n"
+                f"It has hash files, but no config.toml.\n"
+            )
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+]
+
+[[mutation]]
+name = "noconfig-break"
+file = "tests/run_tests.py"
+old = '''
+            failed_tests.append((test_directory.name, ["no config.toml"]))
+'''
+new = '''
+            failed_tests.append((test_directory.name, ["no config.toml"]))
+            break
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "run-without-config"
+file = "tests/run_tests.py"
+old = '''
+        if config_file.is_file() and hash_files:
+'''
+new = '''
+        if hash_files:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+]
+
+[[mutation]]
+name = "run-without-hashfiles"
+file = "tests/run_tests.py"
+old = '''
+        if config_file.is_file() and hash_files:
+'''
+new = '''
+        if config_file.is_file():
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_run_with_only_skipped_tests_fails",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+]
+
+[[mutation]]
+name = "no-empty-hash-check"
+file = "tests/run_tests.py"
+old = '''
+            if not valid_hashes:
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+]
+
+[[mutation]]
+name = "empty-hash-inverted"
+file = "tests/run_tests.py"
+old = '''
+            if not valid_hashes:
+'''
+new = '''
+            if valid_hashes:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "empty-hash-after-run"
+file = "tests/run_tests.py"
+old = '''
+            # Without any hash to compare against, nothing would be checked.
+            if not valid_hashes:
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"Its hash files don't list any file.\n"
+                )
+                failed_tests.append((test_directory.name, ["no hashes listed"]))
+                continue
+
+            # Remove the output of earlier runs, so that stale files
+            # cannot be mistaken for the output of this run.
+            shutil.rmtree(test_directory / "model", ignore_errors=True)
+
+            # A dangling symbolic link doesn't exist, but can't be written to.
+            if os.path.lexists(test_directory / "model"):
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"The output of an earlier run could not be removed.\n"
+                )
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+                continue
+
+            result = subprocess.run(
+                [
+                    "uv",
+                    "run",
+                    "--project",
+                    project_directory,
+                    "--directory",
+                    test_directory,
+                    "heretic",
+                ],
+                check=False,
+            )
+
+            print()
+'''
+new = '''
+            # Remove the output of earlier runs, so that stale files
+            # cannot be mistaken for the output of this run.
+            shutil.rmtree(test_directory / "model", ignore_errors=True)
+
+            # A dangling symbolic link doesn't exist, but can't be written to.
+            if os.path.lexists(test_directory / "model"):
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"The output of an earlier run could not be removed.\n"
+                )
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+                continue
+
+            result = subprocess.run(
+                [
+                    "uv",
+                    "run",
+                    "--project",
+                    project_directory,
+                    "--directory",
+                    test_directory,
+                    "heretic",
+                ],
+                check=False,
+            )
+
+            print()
+
+            # Without any hash to compare against, nothing would be checked.
+            if not valid_hashes:
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"Its hash files don't list any file.\n"
+                )
+                failed_tests.append((test_directory.name, ["no hashes listed"]))
+                continue
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+]
+
+[[mutation]]
+name = "empty-hash-no-continue"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append((test_directory.name, ["no hashes listed"]))
+                continue
+'''
+new = '''
+                failed_tests.append((test_directory.name, ["no hashes listed"]))
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+]
+
+[[mutation]]
+name = "empty-hash-break"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append((test_directory.name, ["no hashes listed"]))
+                continue
+'''
+new = '''
+                failed_tests.append((test_directory.name, ["no hashes listed"]))
+                break
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "empty-hash-not-recorded"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append((test_directory.name, ["no hashes listed"]))
+'''
+new = ""
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+]
+
+[[mutation]]
+name = "empty-hash-no-message"
+file = "tests/run_tests.py"
+old = '''
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"Its hash files don't list any file.\n"
+                )
+'''
+new = '''
+                pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+]
+
+[[mutation]]
+name = "no-rmtree"
+file = "tests/run_tests.py"
+old = '''
+            shutil.rmtree(test_directory / "model", ignore_errors=True)
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "rmtree-no-ignore"
+file = "tests/run_tests.py"
+old = '''
+            shutil.rmtree(test_directory / "model", ignore_errors=True)
+'''
+new = '''
+            shutil.rmtree(test_directory / "model")
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_each_test_that_is_run_is_announced",
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_tests_are_reported_with_how_to_run_them",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "rmtree-after-run"
+file = "tests/run_tests.py"
+old = '''
+            # Remove the output of earlier runs, so that stale files
+            # cannot be mistaken for the output of this run.
+            shutil.rmtree(test_directory / "model", ignore_errors=True)
+
+            # A dangling symbolic link doesn't exist, but can't be written to.
+            if os.path.lexists(test_directory / "model"):
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"The output of an earlier run could not be removed.\n"
+                )
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+                continue
+
+            result = subprocess.run(
+                [
+                    "uv",
+                    "run",
+                    "--project",
+                    project_directory,
+                    "--directory",
+                    test_directory,
+                    "heretic",
+                ],
+                check=False,
+            )
+
+            print()
+'''
+new = '''
+            result = subprocess.run(
+                [
+                    "uv",
+                    "run",
+                    "--project",
+                    project_directory,
+                    "--directory",
+                    test_directory,
+                    "heretic",
+                ],
+                check=False,
+            )
+
+            print()
+
+            # Remove the output of earlier runs, so that stale files
+            # cannot be mistaken for the output of this run.
+            shutil.rmtree(test_directory / "model", ignore_errors=True)
+
+            # A dangling symbolic link doesn't exist, but can't be written to.
+            if os.path.lexists(test_directory / "model"):
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"The output of an earlier run could not be removed.\n"
+                )
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+                continue
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "no-stale-check"
+file = "tests/run_tests.py"
+old = '''
+            if os.path.lexists(test_directory / "model"):
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+]
+
+[[mutation]]
+name = "stale-check-inverted"
+file = "tests/run_tests.py"
+old = '''
+            if os.path.lexists(test_directory / "model"):
+'''
+new = '''
+            if not os.path.lexists(test_directory / "model"):
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "stale-check-is-dir"
+file = "tests/run_tests.py"
+old = '''
+            if os.path.lexists(test_directory / "model"):
+'''
+new = '''
+            if os.path.isdir(test_directory / "model"):
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+]
+
+[[mutation]]
+name = "stale-no-continue"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+                continue
+'''
+new = '''
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+]
+
+[[mutation]]
+name = "stale-break"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+                continue
+'''
+new = '''
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+                break
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "stale-not-recorded"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+'''
+new = ""
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+]
+
+[[mutation]]
+name = "stale-no-message"
+file = "tests/run_tests.py"
+old = '''
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"The output of an earlier run could not be removed.\n"
+                )
+'''
+new = '''
+                pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+]
+
+[[mutation]]
+name = "no-rmtree-no-check"
+file = "tests/run_tests.py"
+old = '''
+            shutil.rmtree(test_directory / "model", ignore_errors=True)
+
+            # A dangling symbolic link doesn't exist, but can't be written to.
+            if os.path.lexists(test_directory / "model"):
+'''
+new = '''
+            pass
+
+            # A dangling symbolic link doesn't exist, but can't be written to.
+            if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "no-rc-check"
+file = "tests/run_tests.py"
+old = '''
+            if result.returncode != 0:
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+]
+
+[[mutation]]
+name = "check-true"
+file = "tests/run_tests.py"
+old = '''
+                check=False,
+'''
+new = '''
+                check=True,
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "rc-inverted"
+file = "tests/run_tests.py"
+old = '''
+            if result.returncode != 0:
+'''
+new = '''
+            if result.returncode == 0:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "rc-eq1"
+file = "tests/run_tests.py"
+old = '''
+            if result.returncode != 0:
+'''
+new = '''
+            if result.returncode == 1:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+]
+
+[[mutation]]
+name = "rc-after-hash-check"
+file = "tests/run_tests.py"
+old = '''
+            if result.returncode != 0:
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"heretic exited with code {result.returncode}.\n"
+                )
+                failed_tests.append(
+                    (test_directory.name, [f"heretic exit code {result.returncode}"])
+                )
+                continue
+
+            # Track which specific files failed within this test directory.
+            failed_files: list[str] = []
+            for filename, hashes in valid_hashes.items():
+                # Unlike Path.is_file, this doesn't raise for a name that
+                # the file system can't hold on any supported Python version.
+                if not os.path.isfile(test_directory / "model" / filename):
+                    print(
+                        f"Test {test_directory.name} has FAILED!\n"
+                        f"Output file {filename} is missing.\n"
+                    )
+                    failed_files.append(filename)
+                    continue
+
+                sha256 = get_file_sha256(test_directory / "model" / filename)
+
+                if sha256.lower() not in hashes:
+                    print(
+                        f"Test {test_directory.name} has FAILED!\n"
+                        f"Output file {filename} doesn't match any valid hash.\n\n"
+                        f"Valid hashes:\n"
+                        f"{chr(10).join(hashes)}\n\n"
+                        f"Actual hash:\n"
+                        f"{sha256}\n"
+                    )
+                    failed_files.append(filename)
+'''
+new = '''
+            # Track which specific files failed within this test directory.
+            failed_files: list[str] = []
+            for filename, hashes in valid_hashes.items():
+                # Unlike Path.is_file, this doesn't raise for a name that
+                # the file system can't hold on any supported Python version.
+                if not os.path.isfile(test_directory / "model" / filename):
+                    print(
+                        f"Test {test_directory.name} has FAILED!\n"
+                        f"Output file {filename} is missing.\n"
+                    )
+                    failed_files.append(filename)
+                    continue
+
+                sha256 = get_file_sha256(test_directory / "model" / filename)
+
+                if sha256.lower() not in hashes:
+                    print(
+                        f"Test {test_directory.name} has FAILED!\n"
+                        f"Output file {filename} doesn't match any valid hash.\n\n"
+                        f"Valid hashes:\n"
+                        f"{chr(10).join(hashes)}\n\n"
+                        f"Actual hash:\n"
+                        f"{sha256}\n"
+                    )
+                    failed_files.append(filename)
+
+            if result.returncode != 0:
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"heretic exited with code {result.returncode}.\n"
+                )
+                failed_tests.append(
+                    (test_directory.name, [f"heretic exit code {result.returncode}"])
+                )
+                continue
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+]
+
+[[mutation]]
+name = "rc-no-continue"
+file = "tests/run_tests.py"
+old = '''
+                )
+                continue
+'''
+new = '''
+                )
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+]
+
+[[mutation]]
+name = "rc-break"
+file = "tests/run_tests.py"
+old = '''
+                )
+                continue
+'''
+new = '''
+                )
+                break
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "rc-abort"
+file = "tests/run_tests.py"
+old = '''
+                )
+                continue
+'''
+new = '''
+                )
+                sys.exit("Tests failed.")
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "rc-not-recorded"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append(
+                    (test_directory.name, [f"heretic exit code {result.returncode}"])
+                )
+'''
+new = ""
+tests = [
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+]
+
+[[mutation]]
+name = "rc-no-message"
+file = "tests/run_tests.py"
+old = '''
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"heretic exited with code {result.returncode}.\n"
+                )
+'''
+new = '''
+                pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+]
+
+[[mutation]]
+name = "rc-reported-plus1"
+file = "tests/run_tests.py"
+old = '''
+                    f"heretic exited with code {result.returncode}.\n"
+                )
+                failed_tests.append(
+                    (test_directory.name, [f"heretic exit code {result.returncode}"])
+'''
+new = '''
+                    f"heretic exited with code {result.returncode + 1}.\n"
+                )
+                failed_tests.append(
+                    (test_directory.name, [f"heretic exit code {result.returncode + 1}"])
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+]
+
+[[mutation]]
+name = "rc-message-plus1"
+file = "tests/run_tests.py"
+old = '''
+                    f"heretic exited with code {result.returncode}.\n"
+'''
+new = '''
+                    f"heretic exited with code {result.returncode + 1}.\n"
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+]
+
+[[mutation]]
+name = "rc-summary-plus1"
+file = "tests/run_tests.py"
+old = '''
+                    (test_directory.name, [f"heretic exit code {result.returncode}"])
+'''
+new = '''
+                    (test_directory.name, [f"heretic exit code {result.returncode + 1}"])
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+]
+
+[[mutation]]
+name = "first-hash-file-only"
+file = "tests/run_tests.py"
+old = '''
+                for hash_file in hash_files:
+'''
+new = '''
+                for hash_file in hash_files[:1]:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+]
+
+[[mutation]]
+name = "last-hash-file-only"
+file = "tests/run_tests.py"
+old = '''
+                for hash_file in hash_files:
+'''
+new = '''
+                for hash_file in hash_files[-1:]:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+]
+
+[[mutation]]
+name = "no-pooling"
+file = "tests/run_tests.py"
+old = '''
+                                valid_hashes[filename].add(sha256.lower())
+'''
+new = '''
+                                valid_hashes[filename] = {sha256.lower()}
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+]
+
+[[mutation]]
+name = "no-lower-listed"
+file = "tests/run_tests.py"
+old = '''
+                                valid_hashes[filename].add(sha256.lower())
+'''
+new = '''
+                                valid_hashes[filename].add(sha256)
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+]
+
+[[mutation]]
+name = "no-missing-check"
+file = "tests/run_tests.py"
+old = '''
+                if not os.path.isfile(test_directory / "model" / filename):
+'''
+new = '''
+                if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "missing-not-recorded"
+file = "tests/run_tests.py"
+old = '''
+                        f"Output file {filename} is missing.\n"
+                    )
+                    failed_files.append(filename)
+'''
+new = '''
+                        f"Output file {filename} is missing.\n"
+                    )
+                    pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "missing-no-continue"
+file = "tests/run_tests.py"
+old = '''
+                    continue
+'''
+new = ""
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "missing-no-message"
+file = "tests/run_tests.py"
+old = '''
+                    print(
+                        f"Test {test_directory.name} has FAILED!\n"
+                        f"Output file {filename} is missing.\n"
+                    )
+'''
+new = '''
+                    pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+]
+
+[[mutation]]
+name = "missing-break"
+file = "tests/run_tests.py"
+old = '''
+                    continue
+'''
+new = '''
+                    break
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "mismatch-inverted"
+file = "tests/run_tests.py"
+old = '''
+                if sha256.lower() not in hashes:
+'''
+new = '''
+                if sha256.lower() in hashes:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "hash-any-file"
+file = "tests/run_tests.py"
+old = '''
+                if sha256.lower() not in hashes:
+'''
+new = '''
+                if sha256.lower() not in set().union(*valid_hashes.values()):
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "mismatch-not-recorded"
+file = "tests/run_tests.py"
+old = '''
+                        f"{sha256}\n"
+                    )
+                    failed_files.append(filename)
+'''
+new = '''
+                        f"{sha256}\n"
+                    )
+                    pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "mismatch-message-changed"
+file = "tests/run_tests.py"
+old = '''
+                        f"Output file {filename} doesn't match any valid hash.\n\n"
+'''
+new = '''
+                        f"An output file doesn't match any valid hash.\n\n"
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+]
+
+[[mutation]]
+name = "failed-inverted"
+file = "tests/run_tests.py"
+old = '''
+            if failed_files:
+'''
+new = '''
+            if not failed_files:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "mismatch-break"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append((test_directory.name, failed_files))
+'''
+new = '''
+                failed_tests.append((test_directory.name, failed_files))
+                break
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "pass-break"
+file = "tests/run_tests.py"
+old = '''
+                passed_tests.append(test_directory.name)
+'''
+new = '''
+                passed_tests.append(test_directory.name)
+                break
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_each_test_that_is_run_is_announced",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+]
+
+[[mutation]]
+name = "unchecked-never"
+file = "tests/run_tests.py"
+old = '''
+            if unchecked_files:
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "unchecked-inverted"
+file = "tests/run_tests.py"
+old = '''
+                if file.name not in valid_hashes
+'''
+new = '''
+                if file.name in valid_hashes
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_fully_listed_output_is_not_reported_as_unlisted",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "unchecked-filter-dropped"
+file = "tests/run_tests.py"
+old = '''
+                if file.name not in valid_hashes
+'''
+new = '''
+                if True
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_fully_listed_output_is_not_reported_as_unlisted",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+]
+
+[[mutation]]
+name = "unchecked-always"
+file = "tests/run_tests.py"
+old = '''
+            if unchecked_files:
+'''
+new = '''
+            if True:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_fully_listed_output_is_not_reported_as_unlisted",
+]
+
+[[mutation]]
+name = "no-skip-print"
+file = "tests/run_tests.py"
+old = '''
+if skipped_tests:
+'''
+new = '''
+if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_tests_are_reported_with_how_to_run_them",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+]
+
+[[mutation]]
+name = "skip-count-only"
+file = "tests/run_tests.py"
+old = '''
+    print(f"Skipped tests (no hash file): {', '.join(skipped_tests)}")
+'''
+new = '''
+    print(f"Skipped tests (no hash file): {len(skipped_tests)}")
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+]
+
+[[mutation]]
+name = "fail-exit0"
+file = "tests/run_tests.py"
+old = '''
+    sys.exit("Tests failed.")
+'''
+new = '''
+    print("Tests failed.", file=sys.stderr)
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+]
+
+[[mutation]]
+name = "fail-exit2"
+file = "tests/run_tests.py"
+old = '''
+    sys.exit("Tests failed.")
+'''
+new = '''
+    print("Tests failed.", file=sys.stderr); sys.exit(2)
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+]
+
+[[mutation]]
+name = "no-norun-check"
+file = "tests/run_tests.py"
+old = '''
+elif not passed_tests:
+'''
+new = '''
+elif False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_run_with_only_skipped_tests_fails",
+    "test_run_tests.RunTestsTests.test_run_without_any_test_fails",
+]
+
+[[mutation]]
+name = "norun-only-without-skips"
+file = "tests/run_tests.py"
+old = '''
+elif not passed_tests:
+'''
+new = '''
+elif not passed_tests and not skipped_tests:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_run_with_only_skipped_tests_fails",
+]
+
+[[mutation]]
+name = "norun-inverted"
+file = "tests/run_tests.py"
+old = '''
+elif not passed_tests:
+'''
+new = '''
+elif passed_tests:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_run_with_only_skipped_tests_fails",
+    "test_run_tests.RunTestsTests.test_run_without_any_test_fails",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+]
+
+[[mutation]]
+name = "norun-exit0"
+file = "tests/run_tests.py"
+old = '''
+    sys.exit("No tests were run.")
+'''
+new = '''
+    print("No tests were run.", file=sys.stderr)
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_run_with_only_skipped_tests_fails",
+    "test_run_tests.RunTestsTests.test_run_without_any_test_fails",
+]
+
+[[mutation]]
+name = "count-wrong"
+file = "tests/run_tests.py"
+old = '''
+    print(f"All tests passed ({len(passed_tests)} run, {len(skipped_tests)} skipped).")
+'''
+new = '''
+    print(f"All tests passed ({len(passed_tests) + len(skipped_tests)} run, {len(skipped_tests)} skipped).")
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+]
+
+[[mutation]]
+name = "count-failed"
+file = "tests/run_tests.py"
+old = '''
+    print(f"All tests passed ({len(passed_tests)} run, {len(skipped_tests)} skipped).")
+'''
+new = '''
+    print(f"All tests passed ({len(failed_tests)} run, {len(skipped_tests)} skipped).")
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+]
+
+[[mutation]]
+name = "glob-without-dot"
+file = "tests/run_tests.py"
+old = '''
+        hash_files = list(test_directory.glob("SHA256SUMS.*"))
+'''
+new = '''
+        hash_files = list(test_directory.glob("SHA256SUMS*"))
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+]
+
+[[mutation]]
+name = "banner-dropped"
+file = "tests/run_tests.py"
+old = '''
+            print(f"Running test {test_directory.name}")
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_each_test_that_is_run_is_announced",
+]
+
+[[mutation]]
+name = "blank-lines-not-skipped"
+file = "tests/run_tests.py"
+old = '''
+                            if line.strip():
+'''
+new = '''
+                            if True:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "star-not-removed"
+file = "tests/run_tests.py"
+old = '''
+                                filename = filename.removeprefix("*")
+'''
+new = '''
+                                pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_fully_listed_output_is_not_reported_as_unlisted",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+]
+
+[[mutation]]
+name = "first-char-stripped"
+file = "tests/run_tests.py"
+old = '''
+                                filename = filename.removeprefix("*")
+'''
+new = '''
+                                filename = filename[1:]
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+]
+
+[[mutation]]
+name = "hashes-not-reset"
+file = "tests/run_tests.py"
+old = '''
+for test_directory in script_directory.iterdir():
+    if test_directory.is_dir():
+        config_file = test_directory / "config.toml"
+        hash_files = list(test_directory.glob("SHA256SUMS.*"))
+
+        if config_file.is_file() and not hash_files:
+            skipped_tests.append(test_directory.name)
+
+        # Hashes that nothing is compared against must not go unnoticed.
+        if hash_files and not config_file.is_file():
+            print(
+                f"Test {test_directory.name} has FAILED!\n"
+                f"It has hash files, but no config.toml.\n"
+            )
+            failed_tests.append((test_directory.name, ["no config.toml"]))
+
+        if config_file.is_file() and hash_files:
+            print("#" * 50)
+            print(f"Running test {test_directory.name}")
+            print("#" * 50)
+            print()
+
+            # The hash files are read before the run, so that a hash file
+            # that can't be read fails the test without running it.
+            valid_hashes: dict[str, set[str]] = {}
+'''
+new = '''
+valid_hashes: dict[str, set[str]] = {}
+for test_directory in script_directory.iterdir():
+    if test_directory.is_dir():
+        config_file = test_directory / "config.toml"
+        hash_files = list(test_directory.glob("SHA256SUMS.*"))
+
+        if config_file.is_file() and not hash_files:
+            skipped_tests.append(test_directory.name)
+
+        # Hashes that nothing is compared against must not go unnoticed.
+        if hash_files and not config_file.is_file():
+            print(
+                f"Test {test_directory.name} has FAILED!\n"
+                f"It has hash files, but no config.toml.\n"
+            )
+            failed_tests.append((test_directory.name, ["no config.toml"]))
+
+        if config_file.is_file() and hash_files:
+            print("#" * 50)
+            print(f"Running test {test_directory.name}")
+            print("#" * 50)
+            print()
+
+            # The hash files are read before the run, so that a hash file
+            # that can't be read fails the test without running it.
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "digest-sha1"
+file = "tests/run_tests.py"
+old = '''
+        return hashlib.file_digest(file, "sha256").hexdigest()
+'''
+new = '''
+        return hashlib.file_digest(file, "sha1").hexdigest()
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+]
+
+[[mutation]]
+name = "note-only-when-passed"
+file = "tests/run_tests.py"
+old = '''
+            if unchecked_files:
+'''
+new = '''
+            if unchecked_files and not failed_files:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "skip-print-only-without-failures"
+file = "tests/run_tests.py"
+old = '''
+if skipped_tests:
+'''
+new = '''
+if skipped_tests and not failed_tests:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+]
+
+[[mutation]]
+name = "summary-dropped"
+file = "tests/run_tests.py"
+old = '''
+if failed_tests:
+'''
+new = '''
+if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "norun-before-failed"
+file = "tests/run_tests.py"
+old = '''
+if failed_tests:
+    print("#" * 50)
+    print("Summary of test failures:")
+    for test_name, files in failed_tests:
+        files_str = ", ".join(files)
+        print(f"- {test_name} (failed: {files_str})")
+    print("#" * 50)
+    sys.exit("Tests failed.")
+elif not passed_tests:
+    sys.exit("No tests were run.")
+'''
+new = '''
+if not passed_tests:
+    sys.exit("No tests were run.")
+elif failed_tests:
+    print("#" * 50)
+    print("Summary of test failures:")
+    for test_name, files in failed_tests:
+        files_str = ", ".join(files)
+        print(f"- {test_name} (failed: {files_str})")
+    print("#" * 50)
+    sys.exit("Tests failed.")
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
+]
+
+[[mutation]]
+name = "counts-swapped"
+file = "tests/run_tests.py"
+old = '''
+    print(f"All tests passed ({len(passed_tests)} run, {len(skipped_tests)} skipped).")
+'''
+new = '''
+    print(f"All tests passed ({len(skipped_tests)} run, {len(passed_tests)} skipped).")
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+]
+
+[[mutation]]
+name = "unreadable-not-caught"
+file = "tests/run_tests.py"
+old = '''
+            except (OSError, ValueError) as error:
+'''
+new = '''
+            except ZeroDivisionError as error:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "unreadable-only-value-error"
+file = "tests/run_tests.py"
+old = '''
+            except (OSError, ValueError) as error:
+'''
+new = '''
+            except ValueError as error:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "unreadable-only-os-error"
+file = "tests/run_tests.py"
+old = '''
+            except (OSError, ValueError) as error:
+'''
+new = '''
+            except OSError as error:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "unreadable-no-continue"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append((test_directory.name, ["unreadable hash file"]))
+                continue
+'''
+new = '''
+                failed_tests.append((test_directory.name, ["unreadable hash file"]))
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "unreadable-break"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append((test_directory.name, ["unreadable hash file"]))
+                continue
+'''
+new = '''
+                failed_tests.append((test_directory.name, ["unreadable hash file"]))
+                break
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "unreadable-not-recorded"
+file = "tests/run_tests.py"
+old = '''
+                failed_tests.append((test_directory.name, ["unreadable hash file"]))
+'''
+new = ""
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "unreadable-no-message"
+file = "tests/run_tests.py"
+old = '''
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"Hash file {hash_file.name} could not be read: {error}\n"
+                )
+'''
+new = '''
+                pass
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "hash-files-read-after-run"
+file = "tests/run_tests.py"
+old = '''
+            # The hash files are read before the run, so that a hash file
+            # that can't be read fails the test without running it.
+            valid_hashes: dict[str, set[str]] = {}
+
+            try:
+                for hash_file in hash_files:
+                    with open(hash_file, "r", encoding="utf-8") as file:
+                        for number, line in enumerate(file, start=1):
+                            if line.strip():
+                                fields = line.split()
+
+                                if len(fields) != 2:
+                                    raise ValueError(
+                                        f"line {number} is not a hash "
+                                        f"followed by a file name"
+                                    )
+
+                                sha256, filename = fields
+                                filename = filename.removeprefix("*")
+
+                                # Only files in the output folder are checked.
+                                parts = Path(filename).parts
+
+                                if (
+                                    Path(filename).anchor
+                                    or len(parts) != 1
+                                    or parts[0] == ".."
+                                ):
+                                    raise ValueError(
+                                        f"line {number} doesn't name a file "
+                                        f"in the output folder"
+                                    )
+
+                                # "./name" and "name" are the same file.
+                                filename = parts[0]
+
+                                if filename not in valid_hashes:
+                                    valid_hashes[filename] = set()
+
+                                valid_hashes[filename].add(sha256.lower())
+            except (OSError, ValueError) as error:
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"Hash file {hash_file.name} could not be read: {error}\n"
+                )
+                failed_tests.append((test_directory.name, ["unreadable hash file"]))
+                continue
+
+            # Without any hash to compare against, nothing would be checked.
+            if not valid_hashes:
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"Its hash files don't list any file.\n"
+                )
+                failed_tests.append((test_directory.name, ["no hashes listed"]))
+                continue
+
+            # Remove the output of earlier runs, so that stale files
+            # cannot be mistaken for the output of this run.
+            shutil.rmtree(test_directory / "model", ignore_errors=True)
+
+            # A dangling symbolic link doesn't exist, but can't be written to.
+            if os.path.lexists(test_directory / "model"):
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"The output of an earlier run could not be removed.\n"
+                )
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+                continue
+
+            result = subprocess.run(
+                [
+                    "uv",
+                    "run",
+                    "--project",
+                    project_directory,
+                    "--directory",
+                    test_directory,
+                    "heretic",
+                ],
+                check=False,
+            )
+
+            print()
+'''
+new = '''
+            # Remove the output of earlier runs, so that stale files
+            # cannot be mistaken for the output of this run.
+            shutil.rmtree(test_directory / "model", ignore_errors=True)
+
+            # A dangling symbolic link doesn't exist, but can't be written to.
+            if os.path.lexists(test_directory / "model"):
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"The output of an earlier run could not be removed.\n"
+                )
+                failed_tests.append((test_directory.name, ["stale output not removed"]))
+                continue
+
+            result = subprocess.run(
+                [
+                    "uv",
+                    "run",
+                    "--project",
+                    project_directory,
+                    "--directory",
+                    test_directory,
+                    "heretic",
+                ],
+                check=False,
+            )
+
+            print()
+
+            # The hash files are read before the run, so that a hash file
+            # that can't be read fails the test without running it.
+            valid_hashes: dict[str, set[str]] = {}
+
+            try:
+                for hash_file in hash_files:
+                    with open(hash_file, "r", encoding="utf-8") as file:
+                        for number, line in enumerate(file, start=1):
+                            if line.strip():
+                                fields = line.split()
+
+                                if len(fields) != 2:
+                                    raise ValueError(
+                                        f"line {number} is not a hash "
+                                        f"followed by a file name"
+                                    )
+
+                                sha256, filename = fields
+                                filename = filename.removeprefix("*")
+
+                                # Only files in the output folder are checked.
+                                parts = Path(filename).parts
+
+                                if (
+                                    Path(filename).anchor
+                                    or len(parts) != 1
+                                    or parts[0] == ".."
+                                ):
+                                    raise ValueError(
+                                        f"line {number} doesn't name a file "
+                                        f"in the output folder"
+                                    )
+
+                                # "./name" and "name" are the same file.
+                                filename = parts[0]
+
+                                if filename not in valid_hashes:
+                                    valid_hashes[filename] = set()
+
+                                valid_hashes[filename].add(sha256.lower())
+            except (OSError, ValueError) as error:
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"Hash file {hash_file.name} could not be read: {error}\n"
+                )
+                failed_tests.append((test_directory.name, ["unreadable hash file"]))
+                continue
+
+            # Without any hash to compare against, nothing would be checked.
+            if not valid_hashes:
+                print(
+                    f"Test {test_directory.name} has FAILED!\n"
+                    f"Its hash files don't list any file.\n"
+                )
+                failed_tests.append((test_directory.name, ["no hashes listed"]))
+                continue
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+]
+
+[[mutation]]
+name = "project-arg-dropped"
+file = "tests/run_tests.py"
+old = '''
+                    "--project",
+                    project_directory,
+'''
+new = ""
+tests = [
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+]
+
+[[mutation]]
+name = "failed-only-without-passed"
+file = "tests/run_tests.py"
+old = '''
+if failed_tests:
+'''
+new = '''
+if failed_tests and not passed_tests:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+]
+
+[[mutation]]
+name = "valid-hashes-not-printed"
+file = "tests/run_tests.py"
+old = '''
+                        f"{chr(10).join(hashes)}\n\n"
+'''
+new = '''
+                        f"\n\n"
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+]
+
+[[mutation]]
+name = "actual-hash-wrong"
+file = "tests/run_tests.py"
+old = '''
+                        f"{sha256}\n"
+'''
+new = '''
+                        f"{filename}\n"
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+]
+
+[[mutation]]
+name = "skip-config-exists"
+file = "tests/run_tests.py"
+old = '''
+        if config_file.is_file() and not hash_files:
+'''
+new = '''
+        if config_file.exists() and not hash_files:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_without_config_and_hash_file_is_ignored",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
+]
+
+[[mutation]]
+name = "run-config-exists"
+file = "tests/run_tests.py"
+old = '''
+        if config_file.is_file() and hash_files:
+'''
+new = '''
+        if config_file.exists() and hash_files:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+]
+
+[[mutation]]
+name = "fields-check-dropped"
+file = "tests/run_tests.py"
+old = '''
+                                if len(fields) != 2:
+'''
+new = '''
+                                if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "fields-lt2"
+file = "tests/run_tests.py"
+old = '''
+                                if len(fields) != 2:
+'''
+new = '''
+                                if len(fields) < 2:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "fields-gt2"
+file = "tests/run_tests.py"
+old = '''
+                                if len(fields) != 2:
+'''
+new = '''
+                                if len(fields) > 2:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "line-number-from-0"
+file = "tests/run_tests.py"
+old = '''
+                        for number, line in enumerate(file, start=1):
+'''
+new = '''
+                        for number, line in enumerate(file, start=0):
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "outside-check-dropped"
+file = "tests/run_tests.py"
+old = '''
+                                if (
+                                    Path(filename).anchor
+                                    or len(parts) != 1
+                                    or parts[0] == ".."
+                                ):
+'''
+new = '''
+                                if False:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "error-detail-dropped"
+file = "tests/run_tests.py"
+old = '''
+                    f"Hash file {hash_file.name} could not be read: {error}\n"
+'''
+new = '''
+                    f"Hash file {hash_file.name} could not be read\n"
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "first-hash-file-named"
+file = "tests/run_tests.py"
+old = '''
+                    f"Hash file {hash_file.name} could not be read: {error}\n"
+'''
+new = '''
+                    f"Hash file {hash_files[0].name} could not be read: {error}\n"
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "last-hash-file-named"
+file = "tests/run_tests.py"
+old = '''
+                    f"Hash file {hash_file.name} could not be read: {error}\n"
+'''
+new = '''
+                    f"Hash file {hash_files[-1].name} could not be read: {error}\n"
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "valid-hashes-on-one-line"
+file = "tests/run_tests.py"
+old = '''
+                        f"{chr(10).join(hashes)}\n\n"
+'''
+new = '''
+                        f"{', '.join(hashes)}\n\n"
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+]
+
+[[mutation]]
+name = "directory-arg-dropped"
+file = "tests/run_tests.py"
+old = '''
+                    "--directory",
+                    test_directory,
+'''
+new = ""
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+    "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "stale-check-is-file"
+file = "tests/run_tests.py"
+old = '''
+            if os.path.lexists(test_directory / "model"):
+'''
+new = '''
+            if os.path.isfile(test_directory / "model"):
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+]
+
+[[mutation]]
+name = "outside-only-dotdot"
+file = "tests/run_tests.py"
+old = '''
+                                if (
+                                    Path(filename).anchor
+                                    or len(parts) != 1
+                                    or parts[0] == ".."
+                                ):
+'''
+new = '''
+                                if ".." in parts:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "outside-parent-allowed"
+file = "tests/run_tests.py"
+old = '''
+                                    or parts[0] == ".."
+'''
+new = ""
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "outside-gt1"
+file = "tests/run_tests.py"
+old = '''
+                                    or len(parts) != 1
+'''
+new = '''
+                                    or len(parts) > 1
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "outside-lt1"
+file = "tests/run_tests.py"
+old = '''
+                                    or len(parts) != 1
+'''
+new = '''
+                                    or len(parts) < 1
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "name-not-normalised"
+file = "tests/run_tests.py"
+old = '''
+                                filename = parts[0]
+'''
+new = ""
+tests = [
+    "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
+]
+
+[[mutation]]
+name = "missing-exists"
+file = "tests/run_tests.py"
+old = '''
+                if not os.path.isfile(test_directory / "model" / filename):
+'''
+new = '''
+                if not os.path.exists(test_directory / "model" / filename):
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "missing-path-is-file"
+file = "tests/run_tests.py"
+old = '''
+                if not os.path.isfile(test_directory / "model" / filename):
+'''
+new = '''
+                if not (test_directory / "model" / filename).is_file():
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_that_list_nothing_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_files_without_config_fail_the_test",
+    "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
+    "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
+    "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
+    "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
+    "test_run_tests.RunTestsTests.test_unlisted_output_files_of_a_failed_test_are_reported",
+]
+
+[[mutation]]
+name = "unchecked-glob-dots"
+file = "tests/run_tests.py"
+old = '''
+                for file in (test_directory / "model").glob("*")
+'''
+new = '''
+                for file in (test_directory / "model").glob("*.*")
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_unlisted_output_without_a_dot_is_reported",
+]
+
+[[mutation]]
+name = "line-number-skips-blank-lines"
+file = "tests/run_tests.py"
+old = '''
+                        for number, line in enumerate(file, start=1):
+'''
+new = '''
+                        for number, line in enumerate((x for x in file if x.strip()), start=1):
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "note-separator"
+file = "tests/run_tests.py"
+old = '''
+                    f"{', '.join(unchecked_files)}\n"
+'''
+new = '''
+                    f"{' '.join(unchecked_files)}\n"
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+]
+
+[[mutation]]
+name = "outside-anchor-allowed"
+file = "tests/run_tests.py"
+old = '''
+                                    Path(filename).anchor
+                                    or len(parts) != 1
+'''
+new = '''
+                                    len(parts) != 1
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
+]
+
+[[mutation]]
+name = "stale-check-follows-links"
+file = "tests/run_tests.py"
+old = '''
+            if os.path.lexists(test_directory / "model"):
+'''
+new = '''
+            if os.path.exists(test_directory / "model"):
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
+]
+
+[[mutation]]
+name = "note-per-listed-file"
+file = "tests/run_tests.py"
+old = '''
+                # Unlike Path.is_file, this doesn't raise for a name that
+                # the file system can't hold on any supported Python version.
+                if not os.path.isfile(test_directory / "model" / filename):
+                    print(
+                        f"Test {test_directory.name} has FAILED!\n"
+                        f"Output file {filename} is missing.\n"
+                    )
+                    failed_files.append(filename)
+                    continue
+
+                sha256 = get_file_sha256(test_directory / "model" / filename)
+
+                if sha256.lower() not in hashes:
+                    print(
+                        f"Test {test_directory.name} has FAILED!\n"
+                        f"Output file {filename} doesn't match any valid hash.\n\n"
+                        f"Valid hashes:\n"
+                        f"{chr(10).join(hashes)}\n\n"
+                        f"Actual hash:\n"
+                        f"{sha256}\n"
+                    )
+                    failed_files.append(filename)
+
+            unchecked_files = [
+                file.name
+                for file in (test_directory / "model").glob("*")
+                if file.name not in valid_hashes
+            ]
+            if unchecked_files:
+                print(
+                    f"NOTE: Test {test_directory.name} has output files that are "
+                    f"not listed in any hash file and were not checked: "
+                    f"{', '.join(unchecked_files)}\n"
+                )
+'''
+new = '''
+                unchecked_files = [
+                    file.name
+                    for file in (test_directory / "model").glob("*")
+                    if file.name not in valid_hashes
+                ]
+                if unchecked_files:
+                    print(
+                        f"NOTE: Test {test_directory.name} has output files that are "
+                        f"not listed in any hash file and were not checked: "
+                        f"{', '.join(unchecked_files)}\n"
+                    )
+                # Unlike Path.is_file, this doesn't raise for a name that
+                # the file system can't hold on any supported Python version.
+                if not os.path.isfile(test_directory / "model" / filename):
+                    print(
+                        f"Test {test_directory.name} has FAILED!\n"
+                        f"Output file {filename} is missing.\n"
+                    )
+                    failed_files.append(filename)
+                    continue
+
+                sha256 = get_file_sha256(test_directory / "model" / filename)
+
+                if sha256.lower() not in hashes:
+                    print(
+                        f"Test {test_directory.name} has FAILED!\n"
+                        f"Output file {filename} doesn't match any valid hash.\n\n"
+                        f"Valid hashes:\n"
+                        f"{chr(10).join(hashes)}\n\n"
+                        f"Actual hash:\n"
+                        f"{sha256}\n"
+                    )
+                    failed_files.append(filename)
+
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
+]
+
+[[mutation]]
+name = "skip-line-always"
+file = "tests/run_tests.py"
+old = '''
+if skipped_tests:
+'''
+new = '''
+if True:
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_nothing_is_reported_as_skipped_when_no_test_was_skipped",
+]
+
+[[mutation]]
+name = "hint-dropped"
+file = "tests/run_tests.py"
+old = '''
+    print(
+        "To run them, add a SHA256SUMS.LABEL file to their folders, as described "
+        'in "How to add a new test" in tests/README.md.'
+    )
+'''
+new = ""
+tests = [
+    "test_run_tests.RunTestsTests.test_skipped_tests_are_reported_with_how_to_run_them",
+]
+
+[[mutation]]
+name = "hint-unconditional"
+file = "tests/run_tests.py"
+old = '''
+    print(
+        "To run them, add a SHA256SUMS.LABEL file to their folders, as described "
+        'in "How to add a new test" in tests/README.md.'
+    )
+'''
+new = '''
+
+print(
+    "To run them, add a SHA256SUMS.LABEL file to their folders, as described "
+    'in "How to add a new test" in tests/README.md.'
+)
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_nothing_is_reported_as_skipped_when_no_test_was_skipped",
+]
+
+[[mutation]]
+name = "hint-before-list"
+file = "tests/run_tests.py"
+old = '''
+    print(f"Skipped tests (no hash file): {', '.join(skipped_tests)}")
+    print(
+        "To run them, add a SHA256SUMS.LABEL file to their folders, as described "
+        'in "How to add a new test" in tests/README.md.'
+    )
+'''
+new = '''
+    print(
+        "To run them, add a SHA256SUMS.LABEL file to their folders, as described "
+        'in "How to add a new test" in tests/README.md.'
+    )
+    print(f"Skipped tests (no hash file): {', '.join(skipped_tests)}")
+'''
+tests = [
+    "test_run_tests.RunTestsTests.test_skipped_tests_are_reported_with_how_to_run_them",
+]

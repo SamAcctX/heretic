@@ -46,6 +46,9 @@ jobs:
       - name: Check typing
         run: uv run ty check --output-format=github --error-on-warning .
 
+      - name: Check that the declared mutations still apply
+        run: uv run tests/replay_mutations.py --verify
+
       - name: Run tests
         env:
           PYTHONUNBUFFERED: "1"
