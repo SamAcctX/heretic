@@ -47,6 +47,7 @@ from .progress import patch_tqdm
 patch_tqdm()
 """
 
+import gc
 import json
 import logging
 import math
@@ -112,6 +113,10 @@ from .utils import (
     print_memory_usage,
     upload_reproduce_folder,
 )
+
+# The objects created by the imports above live as long as the process. Freezing them
+# keeps every garbage collection (empty_cache() runs two) from walking them again.
+gc.freeze()
 
 
 def obtain_export_strategy(
