@@ -1398,3 +1398,61 @@ file = "tests/tiny_model.py"
 old = '''QUANTIZABLE_SIZES = {"hidden_size": 64, "intermediate_size": 128}'''
 new = '''QUANTIZABLE_SIZES = {"hidden_size": 64, "intermediate_size": 112}'''
 tests = ["test_model.LoadingTests.test_tiny_model_can_be_quantized_on_every_cpu"]
+
+[[mutation]]
+name = "scales-left-transposed-without-double-quantization"
+file = "src/heretic/model.py"
+old = '''
+        # It puts the scales back in order only when it quantizes them again, for
+        # double quantization. Otherwise they are still transposed, in bfloat16.
+        if not quant_state.nested:
+            quant_state.absmax = quant_state.absmax.T.reshape(-1).float()
+'''
+new = '''
+'''
+tests = [
+    "test_model.FloatWeightTests.test_repacked_4_bit_weights_are_read_as_they_were",
+]
+
+[[mutation]]
+name = "scales-reordered-for-double-quantization-too"
+file = "src/heretic/model.py"
+old = '''
+        if not quant_state.nested:
+            quant_state.absmax = quant_state.absmax.T.reshape(-1).float()
+'''
+new = '''
+        if True:
+            quant_state.absmax = quant_state.absmax.T.reshape(-1).float()
+'''
+tests = [
+    "test_model.FloatWeightTests.test_repacked_4_bit_weights_are_read_as_they_were",
+]
+
+[[mutation]]
+name = "scales-reordered-without-transposing"
+file = "src/heretic/model.py"
+old = '''
+        if not quant_state.nested:
+            quant_state.absmax = quant_state.absmax.T.reshape(-1).float()
+'''
+new = '''
+        if not quant_state.nested:
+            quant_state.absmax = quant_state.absmax.reshape(-1).float()
+'''
+tests = [
+    "test_model.FloatWeightTests.test_repacked_4_bit_weights_are_read_as_they_were",
+]
+
+[[mutation]]
+name = "repacking-undone-on-the-module"
+file = "src/heretic/model.py"
+old = '''
+            data, copy.deepcopy(quant_state)
+'''
+new = '''
+            data, quant_state
+'''
+tests = [
+    "test_model.FloatWeightTests.test_repacked_4_bit_weights_are_read_as_they_were",
+]

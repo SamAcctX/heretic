@@ -9,7 +9,6 @@ from typing import Any, TypeAlias, cast
 
 import bitsandbytes.functional as BNB_F
 import torch
-from bitsandbytes.functional import _convert_weight_packed_for_cpu_inverse
 from peft import LoraConfig, PeftModel, PeftModelForCausalLM, get_peft_model
 from torch import FloatTensor, LongTensor, Tensor
 from torch.nn import Module, ModuleList
@@ -65,13 +64,24 @@ def get_float_weight(weight: Tensor) -> Tensor:
 
     # On a CPU with AVX512-BF16, bitsandbytes repacks a 4-bit weight for its own
     # kernel the first time the module runs, into a layout that dequantize_4bit
-    # can't read. Undoing that on a copy leaves the module as it is. The scales
-    # went through bfloat16 and are quantized again, so the weight differs
-    # slightly from the one dequantized before the repacking.
+    # can't read, with the scales transposed and rounded to bfloat16. Undoing that
+    # on a copy leaves the module as it is. The weight differs from the one
+    # dequantized before the repacking by the rounding of its scales, and, with
+    # double quantization, by their quantization to 8 bits again.
     if getattr(quant_state, "packing_format_for_cpu", False):
+        # Private to bitsandbytes, which has no public way to undo the repacking.
+        # Imported here, where only a repacked weight needs it. A version without
+        # it raises an ImportError that names it and bitsandbytes.functional.
+        from bitsandbytes.functional import _convert_weight_packed_for_cpu_inverse
+
         data, quant_state = _convert_weight_packed_for_cpu_inverse(
             data, copy.deepcopy(quant_state)
         )
+
+        # It puts the scales back in order only when it quantizes them again, for
+        # double quantization. Otherwise they are still transposed, in bfloat16.
+        if not quant_state.nested:
+            quant_state.absmax = quant_state.absmax.T.reshape(-1).float()
 
     return BNB_F.dequantize_4bit(data, quant_state).to(torch.float32)
 

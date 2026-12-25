@@ -22,8 +22,8 @@ from pathlib import Path
 from typing import Any, cast
 
 import torch
-from bitsandbytes.functional import _convert_weight_packed_for_cpu
-from bitsandbytes.nn import Linear4bit
+from bitsandbytes.functional import _convert_weight_packed_for_cpu, dequantize_4bit
+from bitsandbytes.nn import Linear4bit, Params4bit
 from heretic_cli import (
     check_run,
     heretic_environment,
@@ -32,7 +32,12 @@ from heretic_cli import (
     start_runs,
 )
 from test_chat_template import GEMMA_STYLE_TEMPLATE, SYSTEM_TEMPLATE
-from tiny_model import GOOD_PROMPTS, QUANTIZABLE_SIZES, write_tiny_model
+from tiny_model import (
+    GOOD_PROMPTS,
+    QUANTIZABLE_SIZES,
+    REPACKING_ERROR,
+    write_tiny_model,
+)
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers
 from transformers import (
     AutoTokenizer,
@@ -43,7 +48,7 @@ from transformers import (
 
 from heretic.config import InitOnlySettings
 from heretic.errors import HereticError
-from heretic.model import Model
+from heretic.model import Model, get_float_weight
 from heretic.utils import Prompt
 
 SPECIAL_TOKENS = ["<s>", "</s>", "<pad>"]
@@ -775,6 +780,68 @@ with redirect_stdout(io.StringIO()):
 
 print(json.dumps(loaded | {"layers after the reload": len(model.get_layers())}))
 """
+
+
+class FloatWeightTests(unittest.TestCase):
+    def test_repacked_4_bit_weights_are_read_as_they_were(self) -> None:
+        rule = (
+            "a 4-bit weight that bitsandbytes repacked for CPUs with AVX512-BF16 must "
+            "be read as the weight it was, and stay repacked"
+        )
+
+        # Each of the 64 rows has two blocks of 64 inputs, so the order of the
+        # scales matters. Nothing runs the weights: they are repacked here, on every
+        # CPU, with the function that bitsandbytes calls on those CPUs.
+        for double_quantization in [False, True]:
+            with self.subTest(double_quantization=double_quantization):
+                layer = Linear4bit(
+                    128,
+                    64,
+                    bias=False,
+                    compress_statistics=double_quantization,
+                    quant_type="nf4",
+                )
+                cast(Params4bit, layer.weight).data = torch.randn(
+                    64, 128, generator=torch.Generator().manual_seed(0)
+                )
+                # Quantizes the weight.
+                layer.to("cpu")
+                weight = cast(Params4bit, layer.weight)
+                expected = dequantize_4bit(weight.data, weight.quant_state).float()
+                weight.data, weight.quant_state = _convert_weight_packed_for_cpu(
+                    weight.data, weight.quant_state
+                )
+                data = weight.data.clone()
+                scales = weight.quant_state.absmax.clone()
+
+                try:
+                    actual = get_float_weight(weight)
+                except Exception as error:
+                    self.fail(f"{rule}, instead of raising {error!r}")
+
+                if double_quantization:
+                    # The scales are also quantized to 8 bits again.
+                    error = ((actual - expected).norm() / expected.norm()).item()
+                    self.assertLess(error, REPACKING_ERROR, rule)
+                else:
+                    torch.testing.assert_close(
+                        actual,
+                        expected,
+                        rtol=2**-8,
+                        atol=0,
+                        msg=lambda message: (
+                            f"{rule}: without double quantization, it may differ "
+                            "only by the rounding of its scales to bfloat16, at "
+                            f"most 2^-8 of each value\n\n{message}"
+                        ),
+                    )
+
+                self.assertTrue(
+                    weight.quant_state.packing_format_for_cpu
+                    and torch.equal(weight.data, data)
+                    and torch.equal(weight.quant_state.absmax, scales),
+                    f"{rule}: the weight must stay as bitsandbytes repacked it",
+                )
 
 
 class ProcessTests(unittest.TestCase):
