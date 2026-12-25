@@ -6,9 +6,101 @@ on:
   pull_request:
     branches: [master]
 
+# The jobs run side by side, so that one failure doesn't hide another. The last one
+# writes the report of the run to its summary page.
 jobs:
-  checks:
-    name: Check and build (Python ${{ matrix.python-version }})
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Check formatting
+        run: uv run --only-dev ruff format --check .
+
+      - name: Lint and check import sorting
+        run: uv run --only-dev ruff check --output-format=github --extend-select I .
+
+  typing:
+    name: Typing
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+
+      # ty checks for the oldest version that requires-python allows, unless it is
+      # told another. Every version is checked, also after one has failed.
+      - name: Check typing on each version of Python
+        run: |
+          mkdir -p results/typing
+          failed=""
+          for version in 3.11 3.12 3.13 3.14 3.15; do
+            echo "::group::Python $version"
+            status=0
+            uv run ty check --output-format=github --error-on-warning \
+              --python-version "$version" . || status=$?
+            echo "$status" > "results/typing/$version.status"
+            uv run ty check --output-format=gitlab --error-on-warning \
+              --python-version "$version" . > "results/typing/$version.json" || true
+            echo "::endgroup::"
+            if [ "$status" != 0 ]; then
+              failed="$failed $version"
+            fi
+          done
+          if [ -n "$failed" ]; then
+            echo "Typing failed on Python$failed."
+            exit 1
+          fi
+          echo "Typing passed on every version."
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-typing
+          path: results/
+          if-no-files-found: error
+
+  mutations:
+    name: Mutation precheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Check that the declared mutations still apply
+        run: uv run tests/replay_mutations.py --verify
+
+  unit:
+    name: Unit tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     # Stops a job that hangs, long before GitHub's limit of six hours.
     timeout-minutes: 30
@@ -20,6 +112,11 @@ jobs:
     env:
       # Without this, uv uses the version pinned in .python-version for every job.
       UV_PYTHON: ${{ matrix.python-version }}
+      PYTHONUNBUFFERED: "1"
+      # Shows the deprecation warnings that Python hides by default, and records them
+      # for the report (see tests/record_deprecations.py).
+      PYTHONWARNINGS: default::DeprecationWarning,default::PendingDeprecationWarning
+      RECORD_DEPRECATIONS: ${{ github.workspace }}/results/unit-${{ matrix.python-version }}/deprecations
 
     steps:
       - name: Check out code
@@ -37,52 +134,110 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-extras --dev
 
-      - name: Check formatting
-        run: uv run ruff format --check .
+      - name: Record deprecation warnings
+        run: uv run python tests/record_deprecations.py
 
-      - name: Lint and check import sorting
-        run: uv run ruff check --output-format=github --extend-select I .
-
-      - name: Check typing
-        run: uv run ty check --output-format=github --error-on-warning .
-
-      - name: Check that the declared mutations still apply
-        run: uv run tests/replay_mutations.py --verify
-
-      - name: Run tests
+      - name: Run unit tests
         env:
-          PYTHONUNBUFFERED: "1"
           # Coverage is measured on one Python version only. On Python 3.12,
           # it makes every start of Heretic take several times as long.
           PYTHON: ${{ matrix.python-version == '3.14' && 'coverage run' || 'python' }}
-        # The manual-pass check runs in the job below.
+        # The manual-pass check runs in its own job.
         run: |
-          uv run $PYTHON tests/run_unit_tests.py --exclude test_manual_passes_recorded.py
-          uv run $PYTHON tests/run_tests.py 2>&1
+          mkdir -p results/unit-${{ matrix.python-version }}
+          uv run $PYTHON tests/run_unit_tests.py --exclude test_manual_passes_recorded.py \
+            --json results/unit-${{ matrix.python-version }}/unit-tests.json
 
-      - name: Check test coverage
-        if: matrix.python-version == '3.14'
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-unit-${{ matrix.python-version }}
+          path: results/
+          if-no-files-found: error
+
+      - name: Upload the coverage data
+        if: always() && matrix.python-version == '3.14'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-unit
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+
+  e2e:
+    name: End-to-end tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
+      PYTHONUNBUFFERED: "1"
+      PYTHONWARNINGS: default::DeprecationWarning,default::PendingDeprecationWarning
+      RECORD_DEPRECATIONS: ${{ github.workspace }}/results/e2e-${{ matrix.python-version }}/deprecations
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+
+      - name: Record deprecation warnings
+        run: uv run python tests/record_deprecations.py
+
+      - name: Run end-to-end tests
+        env:
+          PYTHON: ${{ matrix.python-version == '3.14' && 'coverage run' || 'python' }}
         run: |
-          uv run coverage combine
-          # The total that fail_under was set from counts the branches and the code
-          # in src/heretic only.
-          uv run python - <<'EOF'
-          import os, sys, coverage
-          data = coverage.CoverageData()
-          data.read()
-          files = sorted(data.measured_files())
-          if not files:
-              sys.exit("No combined coverage data was found.")
-          if not data.has_arcs():
-              sys.exit("Branch coverage was not measured.")
-          for file in files:
-              if not file.startswith(os.path.abspath("src/heretic") + os.sep):
-                  sys.exit(
-                      "Code outside src/heretic was measured, or [tool.coverage.paths]"
-                      f" does not map it onto src/heretic: {file}"
-                  )
-          EOF
-          uv run coverage report
+          mkdir -p results/e2e-${{ matrix.python-version }}
+          uv run $PYTHON tests/run_tests.py --json results/e2e-${{ matrix.python-version }}/e2e-tests.json 2>&1
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-e2e-${{ matrix.python-version }}
+          path: results/
+          if-no-files-found: error
+
+      - name: Upload the coverage data
+        if: always() && matrix.python-version == '3.14'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-e2e
+          path: .coverage.*
+          include-hidden-files: true
+          if-no-files-found: error
+
+  # uv_build makes one wheel for every version of Python.
+  build:
+    name: Package build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
 
       - name: Build package
         run: uv build
@@ -115,3 +270,102 @@ jobs:
       # them since it last changed. See tests/README.md.
       - name: Check that the manual test suites passed
         run: uv run python -m unittest discover -v -s tests -p test_manual_passes_recorded.py
+
+  report:
+    name: Report
+    needs: [lint, typing, mutations, unit, e2e, build, manual-passes]
+    # Also when a job before has failed, which the report shows.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # To list the jobs of the run and their results.
+      actions: read
+      contents: read
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+
+      - name: Download the coverage data
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+
+      # Each job's results are in a folder of its own, also when only one job
+      # uploaded any.
+      - name: Download the results
+        if: always()
+        uses: actions/download-artifact@v8
+        with:
+          pattern: results-*
+          merge-multiple: true
+          path: results
+
+      # The unit tests and the end-to-end tests of Python 3.14 measured it.
+      - name: Check test coverage
+        id: coverage
+        run: |
+          uv run coverage combine
+          # The total that fail_under was set from counts the branches and the code
+          # in src/heretic only.
+          uv run python - <<'EOF'
+          import os, sys, coverage
+          data = coverage.CoverageData()
+          data.read()
+          files = sorted(data.measured_files())
+          if not files:
+              sys.exit("No combined coverage data was found.")
+          if not data.has_arcs():
+              sys.exit("Branch coverage was not measured.")
+          for file in files:
+              if not file.startswith(os.path.abspath("src/heretic") + os.sep):
+                  sys.exit(
+                      "Code outside src/heretic was measured, or [tool.coverage.paths]"
+                      f" does not map it onto src/heretic: {file}"
+                  )
+          EOF
+          uv run coverage report
+
+      - name: Write the coverage reports
+        if: always() && steps.coverage.outcome != 'skipped'
+        run: |
+          mkdir -p reports
+          uv run coverage html --fail-under=0 -d reports/coverage-html
+          uv run coverage xml --fail-under=0 -o reports/coverage.xml
+
+      - name: List the jobs of the run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p results
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > results/jobs.json
+
+      - name: Write the report to the summary of the run
+        if: always()
+        run: |
+          mkdir -p reports
+          status=0
+          uv run tests/ci_summary.py results --coverage ${{ steps.coverage.outcome }} > reports/summary.md || status=$?
+          cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            reports/
+            results/

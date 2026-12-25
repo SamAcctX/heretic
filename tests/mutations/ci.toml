@@ -2,16 +2,64 @@
 # tests/replay_mutations.py: --verify checks that they apply, and a replay lists them
 # without replaying them. `checks` names what catches each one. These checks are not
 # automated in the repository: they were run outside it on the change that added the
-# mutation, running the steps of .github/workflows/ci.yml as GitHub does.
+# mutation, running the jobs of .github/workflows/ci.yml as GitHub does (their steps
+# in order, with their if, needs and env, each job in a fresh checkout at the same
+# path, and the artifacts that they upload and download).
 #
-#   ci-job-3.14      The job of Python 3.14 (Install dependencies, Run tests, Check test
-#                    coverage) fails on the mutated tree.
+# Most of them run the jobs on a small project: this tree with its unit test files
+# cut to test_cli_arguments.py and test_deprecated.py (a Python that it starts imports
+# a module of src/heretic that raises a DeprecationWarning), a
+# test_manual_passes_recorded.py that fails, and its end-to-end tests cut to qwen2.5.
+#
+#   coverage-jobs    On the small project, with a floor between the totals of each
+#                    suite alone and of both, the jobs Unit tests and End-to-end tests
+#                    of Python 3.14 pass, and the coverage check of the job Report on
+#                    what they uploaded passes.
+#   report-page      On the small project, the tests of Python 3.12 and 3.14 and then
+#                    the job Report pass, and the report on the summary page has the
+#                    counts of the tests of both versions, the end-to-end test, the
+#                    deprecation warning with both versions, the coverage check that
+#                    passed and the manual passes, and no section that could not be
+#                    written.
+#   report-artifacts In the same run, the artifact reports holds the HTML and the XML
+#                    of the coverage, the summary page, the list of the jobs and the
+#                    results of each job.
+#   deprecations-recorded  In the same run, the report lists the deprecation warning
+#                    of the module of src/heretic, with Python 3.12 and 3.14.
+#   report-after-failure  On the small project with a unit test that fails, an
+#                    end-to-end folder whose hash file lists nothing and fail_under =
+#                    100, the jobs of Python 3.14 fail and upload their results and
+#                    coverage data, the job Report runs, its coverage check fails, the
+#                    report shows the failed tests, the total and the failed check,
+#                    the job fails, and the artifact reports holds the summary page and
+#                    the HTML of the coverage.
+#   report-missing-results  With the results of a unit test job that passed missing,
+#                    the job Report fails at the step that writes the report, after
+#                    writing it with the job named.
+#   unit-passing     The job Unit tests of Python 3.12, on the small project with a
+#                    test file that passes in place of test_cli_arguments.py, passes,
+#                    and its results list test_deprecated.py and that file, as passed.
+#   unit-unreachable The same with a test file in a folder without __init__.py added:
+#                    the job fails, and its results list that file as failed.
+#   lint-format      The job Lint and format fails on this tree with a file that is
+#                    not formatted, and passes without it.
+#   typing-versions  The job Typing fails on this tree with a call that ty reports as
+#                    deprecated on Python 3.15 only, after checking each version from
+#                    3.11 to 3.15, whose results it uploads with 3.15 failed, and
+#                    passes on this tree.
+#
+# The checks of coverage's data run the step Check test coverage of the job Report on
+# raw coverage data that the jobs Unit tests and End-to-end tests of Python 3.14
+# recorded on GitHub (CI_DATA below):
+#
 #   check-pass       Check test coverage fails on the coverage data of the unmutated tests.
-#   check-drop       Check test coverage no longer fails on data of a run whose end-to-end
-#                    suite was not measured.
+#   check-drop       Check test coverage no longer fails on the data of the unit tests
+#                    alone, without that of the end-to-end tests.
 #   check-nobranch   Check test coverage no longer fails on data without branch coverage.
 #   check-nosource   Check test coverage no longer fails on data that measured more than
 #                    src/heretic.
+#   check-empty      Check test coverage no longer fails on data in which nothing was
+#                    measured.
 #   check-untested-4  Check test coverage fails on data of a tree with 4 statements that
 #                    no test runs added to src/heretic (86.96%, the most that the floor
 #                    of 87 lets through).
@@ -21,17 +69,6 @@
 #                    statements added, 18 of them recorded as run (86.9492%).
 #   check-run-5-of-10  Check test coverage fails on data of a tree with 10 such statements
 #                    added, 5 of them recorded as run (86.9502%).
-#   check-empty      Check test coverage no longer fails on data in which nothing was
-#                    measured.
-#   check-other-job  Check test coverage runs, and fails, in the job of Python 3.13, which
-#                    measures nothing.
-#   ci-passing       Run tests, on a project with one test file that passes, no longer
-#                    exits with 0, reports the file and runs the end-to-end suite.
-#   ci-unreachable   Run tests, on a project with a test file in a folder without
-#                    __init__.py, no longer fails, names the file and stops before the
-#                    end-to-end suite.
-#                    The projects of both also hold a test_manual_passes_recorded.py,
-#                    which the step leaves out.
 
 [[mutation]]
 name = "coverage-dependency-removed"
@@ -41,7 +78,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["ci-job-3.14"]
+checks = ["coverage-jobs"]
 
 [[mutation]]
 name = "branch-removed"
@@ -51,7 +88,7 @@ branch = true
 '''
 new = ""
 tests = []
-checks = ["ci-job-3.14"]
+checks = ["coverage-jobs"]
 
 [[mutation]]
 name = "patch-removed"
@@ -61,7 +98,7 @@ patch = ["subprocess"]
 '''
 new = ""
 tests = []
-checks = ["ci-job-3.14"]
+checks = ["coverage-jobs"]
 
 [[mutation]]
 name = "source-pkgs-removed"
@@ -71,7 +108,7 @@ source_pkgs = ["heretic"]
 '''
 new = ""
 tests = []
-checks = ["ci-job-3.14"]
+checks = ["coverage-jobs"]
 
 [[mutation]]
 name = "paths-removed"
@@ -105,10 +142,16 @@ checks = ["check-pass"]
 [[mutation]]
 name = "coverage-run-on-other-version"
 file = ".github/workflows/ci.yml"
-old = "matrix.python-version == '3.14' && 'coverage run'"
-new = "matrix.python-version == '3.13' && 'coverage run'"
+old = '''
+          # it makes every start of Heretic take several times as long.
+          PYTHON: ${{ matrix.python-version == '3.14' && 'coverage run' || 'python' }}
+'''
+new = '''
+          # it makes every start of Heretic take several times as long.
+          PYTHON: ${{ matrix.python-version == '3.13' && 'coverage run' || 'python' }}
+'''
 tests = []
-checks = ["ci-job-3.14"]
+checks = ["coverage-jobs"]
 
 [[mutation]]
 name = "unit-tests-not-measured"
@@ -116,29 +159,94 @@ file = ".github/workflows/ci.yml"
 old = "uv run $PYTHON tests/run_unit_tests.py"
 new = "uv run python tests/run_unit_tests.py"
 tests = []
-checks = ["ci-job-3.14"]
+checks = ["coverage-jobs"]
 
 [[mutation]]
-name = "check-step-on-other-version"
+name = "e2e-tests-not-measured"
+file = ".github/workflows/ci.yml"
+old = "uv run $PYTHON tests/run_tests.py"
+new = "uv run python tests/run_tests.py"
+tests = []
+checks = ["coverage-jobs"]
+
+[[mutation]]
+name = "unit-coverage-on-other-version"
 file = ".github/workflows/ci.yml"
 old = '''
-        if: matrix.python-version == '3.14'
+        if: always() && matrix.python-version == '3.14'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-unit
 '''
 new = '''
-        if: matrix.python-version == '3.13'
+        if: always() && matrix.python-version == '3.13'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-unit
 '''
 tests = []
-checks = ["check-drop", "check-other-job"]
+checks = ["coverage-jobs"]
 
 [[mutation]]
-name = "check-step-on-every-version"
+name = "unit-coverage-without-hidden-files"
 file = ".github/workflows/ci.yml"
 old = '''
-        if: matrix.python-version == '3.14'
+          name: coverage-unit
+          path: .coverage.*
+          include-hidden-files: true
 '''
-new = ""
+new = '''
+          name: coverage-unit
+          path: .coverage.*
+'''
 tests = []
-checks = ["check-other-job"]
+checks = ["coverage-jobs"]
+
+[[mutation]]
+name = "e2e-coverage-without-hidden-files"
+file = ".github/workflows/ci.yml"
+old = '''
+          name: coverage-e2e
+          path: .coverage.*
+          include-hidden-files: true
+'''
+new = '''
+          name: coverage-e2e
+          path: .coverage.*
+'''
+tests = []
+checks = ["coverage-jobs"]
+
+[[mutation]]
+name = "unit-coverage-not-after-failure"
+file = ".github/workflows/ci.yml"
+old = '''
+        if: always() && matrix.python-version == '3.14'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-unit
+'''
+new = '''
+        if: matrix.python-version == '3.14'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-unit
+'''
+tests = []
+checks = ["report-after-failure"]
+
+[[mutation]]
+name = "coverage-not-merged"
+file = ".github/workflows/ci.yml"
+old = '''
+          pattern: coverage-*
+          merge-multiple: true
+'''
+new = '''
+          pattern: coverage-*
+'''
+tests = []
+checks = ["coverage-jobs"]
 
 [[mutation]]
 name = "report-removed"
@@ -245,23 +353,286 @@ checks = ["check-pass"]
 name = "ci-unit-tests-through-discover"
 file = ".github/workflows/ci.yml"
 old = '''
-          uv run $PYTHON tests/run_unit_tests.py --exclude test_manual_passes_recorded.py
+          uv run $PYTHON tests/run_unit_tests.py --exclude test_manual_passes_recorded.py \
+            --json results/unit-${{ matrix.python-version }}/unit-tests.json
 '''
 new = '''
           uv run $PYTHON -m unittest discover -s tests -p 'test_*.py'
 '''
 tests = []
-checks = ["ci-passing", "ci-unreachable"]
+checks = ["unit-passing", "unit-unreachable"]
 
 [[mutation]]
 name = "ci-unit-tests-not-run"
 file = ".github/workflows/ci.yml"
 old = '''
-          uv run $PYTHON tests/run_unit_tests.py --exclude test_manual_passes_recorded.py
+          uv run $PYTHON tests/run_unit_tests.py --exclude test_manual_passes_recorded.py \
+            --json results/unit-${{ matrix.python-version }}/unit-tests.json
+'''
+new = '''
+          true
+'''
+tests = []
+checks = ["unit-passing", "unit-unreachable"]
+
+[[mutation]]
+name = "manual-passes-not-excluded"
+file = ".github/workflows/ci.yml"
+old = " --exclude test_manual_passes_recorded.py \\\n"
+new = " \\\n"
+tests = []
+checks = ["unit-passing"]
+
+[[mutation]]
+name = "unit-results-not-written"
+file = ".github/workflows/ci.yml"
+old = '''
+ \
+            --json results/unit-${{ matrix.python-version }}/unit-tests.json
+'''
+new = '''
+
+'''
+tests = []
+checks = ["unit-passing"]
+
+[[mutation]]
+name = "ci-e2e-results-not-written"
+file = ".github/workflows/ci.yml"
+old = '''
+ --json results/e2e-${{ matrix.python-version }}/e2e-tests.json 2>&1
+'''
+new = '''
+ 2>&1
+'''
+tests = []
+checks = ["report-page"]
+
+[[mutation]]
+name = "unit-results-not-after-failure"
+file = ".github/workflows/ci.yml"
+old = '''
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-unit-'''
+new = '''
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-unit-'''
+tests = []
+checks = ["report-after-failure"]
+
+[[mutation]]
+name = "e2e-results-not-after-failure"
+file = ".github/workflows/ci.yml"
+old = '''
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-e2e-'''
+new = '''
+        uses: actions/upload-artifact@v7
+        with:
+          name: results-e2e-'''
+tests = []
+checks = ["report-after-failure"]
+
+[[mutation]]
+name = "results-not-merged"
+file = ".github/workflows/ci.yml"
+old = '''
+          pattern: results-*
+          merge-multiple: true
+'''
+new = '''
+          pattern: results-*
+'''
+tests = []
+checks = ["report-page"]
+
+[[mutation]]
+name = "report-not-after-failure"
+file = ".github/workflows/ci.yml"
+old = '''
+    # Also when a job before has failed, which the report shows.
+    if: always()
 '''
 new = ""
 tests = []
-checks = ["ci-passing", "ci-unreachable"]
+checks = ["report-after-failure"]
+
+[[mutation]]
+name = "coverage-html-not-written"
+file = ".github/workflows/ci.yml"
+old = '''
+          uv run coverage html --fail-under=0 -d reports/coverage-html
+'''
+new = ""
+tests = []
+checks = ["report-artifacts"]
+
+[[mutation]]
+name = "coverage-xml-not-written"
+file = ".github/workflows/ci.yml"
+old = '''
+          uv run coverage xml --fail-under=0 -o reports/coverage.xml
+'''
+new = ""
+tests = []
+checks = ["report-artifacts"]
+
+[[mutation]]
+name = "coverage-reports-not-after-failure"
+file = ".github/workflows/ci.yml"
+old = "if: always() && steps.coverage.outcome != 'skipped'"
+new = "if: steps.coverage.outcome != 'skipped'"
+tests = []
+checks = ["report-after-failure"]
+
+[[mutation]]
+name = "jobs-not-listed-after-failure"
+file = ".github/workflows/ci.yml"
+old = '''
+      - name: List the jobs of the run
+        if: always()
+'''
+new = '''
+      - name: List the jobs of the run
+'''
+tests = []
+checks = ["report-after-failure"]
+
+[[mutation]]
+name = "report-not-written-after-failure"
+file = ".github/workflows/ci.yml"
+old = '''
+      - name: Write the report to the summary of the run
+        if: always()
+'''
+new = '''
+      - name: Write the report to the summary of the run
+'''
+tests = []
+checks = ["report-after-failure"]
+
+[[mutation]]
+name = "report-not-on-the-page"
+file = ".github/workflows/ci.yml"
+old = '''
+          cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+'''
+new = ""
+tests = []
+checks = ["report-page", "report-after-failure"]
+
+[[mutation]]
+name = "report-status-ignored"
+file = ".github/workflows/ci.yml"
+old = '''
+          exit $status
+'''
+new = ""
+tests = []
+checks = ["report-missing-results"]
+
+[[mutation]]
+name = "coverage-outcome-not-given"
+file = ".github/workflows/ci.yml"
+old = '''
+        id: coverage
+'''
+new = ""
+tests = []
+checks = ["report-page", "report-after-failure"]
+
+[[mutation]]
+name = "reports-not-uploaded-after-failure"
+file = ".github/workflows/ci.yml"
+old = '''
+      - name: Upload the reports
+        if: always()
+'''
+new = '''
+      - name: Upload the reports
+'''
+tests = []
+checks = ["report-after-failure"]
+
+[[mutation]]
+name = "typing-version-left-out"
+file = ".github/workflows/ci.yml"
+old = "for version in 3.11 3.12 3.13 3.14 3.15; do"
+new = "for version in 3.11 3.12 3.13 3.14; do"
+tests = []
+checks = ["typing-versions"]
+
+[[mutation]]
+name = "typing-failure-ignored"
+file = ".github/workflows/ci.yml"
+old = '--python-version "$version" . || status=$?'
+new = '--python-version "$version" . || true'
+tests = []
+checks = ["typing-versions"]
+
+[[mutation]]
+name = "typing-job-passes"
+file = ".github/workflows/ci.yml"
+old = '''
+            echo "Typing failed on Python$failed."
+            exit 1
+'''
+new = '''
+            echo "Typing failed on Python$failed."
+'''
+tests = []
+checks = ["typing-versions"]
+
+[[mutation]]
+name = "unit-deprecations-not-recorded"
+file = ".github/workflows/ci.yml"
+old = '''
+      - name: Record deprecation warnings
+        run: uv run python tests/record_deprecations.py
+
+      - name: Run unit tests
+'''
+new = '''
+      - name: Run unit tests
+'''
+tests = []
+checks = ["deprecations-recorded"]
+
+[[mutation]]
+name = "unit-deprecations-hidden"
+file = ".github/workflows/ci.yml"
+old = '''
+      # for the report (see tests/record_deprecations.py).
+      PYTHONWARNINGS: default::DeprecationWarning,default::PendingDeprecationWarning
+'''
+new = '''
+      # for the report (see tests/record_deprecations.py).
+'''
+tests = []
+checks = ["deprecations-recorded"]
+
+[[mutation]]
+name = "unit-deprecations-folder-unset"
+file = ".github/workflows/ci.yml"
+old = '''
+      RECORD_DEPRECATIONS: ${{ github.workspace }}/results/unit-${{ matrix.python-version }}/deprecations
+'''
+new = ""
+tests = []
+checks = ["deprecations-recorded"]
+
+[[mutation]]
+name = "format-not-checked"
+file = ".github/workflows/ci.yml"
+old = "ruff format --check ."
+new = "ruff format ."
+tests = []
+checks = ["lint-format"]
 
 [[mutation]]
 name = "fail-under-removed"

@@ -26,7 +26,6 @@ import random
 import re
 import time
 import warnings
-from os.path import commonprefix
 from pathlib import Path
 from typing import Any, cast
 
@@ -76,6 +75,7 @@ from .reproduce import (
 from .system import empty_cache, get_accelerator_info
 from .utils import (
     ask_if_unset,
+    common_prefix,
     format_dataset_specification,
     format_duration,
     format_exception,
@@ -626,13 +626,10 @@ def run(settings: Settings):
             print("Checking for common response prefix...")
             responses = model.get_responses_batched(response_prefix_test_prompts)
 
-            # Despite being located in os.path, commonprefix actually performs
-            # a naive string operation without any path-specific logic,
-            # which is exactly what we need here. Trailing spaces are removed
-            # to avoid issues where multiple different tokens that all start
-            # with a space character lead to the common prefix ending with
-            # a space, which would result in an uncommon tokenization.
-            settings.response_prefix = commonprefix(responses).rstrip(" ")
+            # Trailing spaces are removed to avoid issues where multiple different
+            # tokens that all start with a space character lead to the common prefix
+            # ending with a space, which would result in an uncommon tokenization.
+            settings.response_prefix = common_prefix(responses).rstrip(" ")
 
             if settings.response_prefix:
                 print(
@@ -664,7 +661,7 @@ def run(settings: Settings):
             # is actually complete (e.g. not missing a trailing newline).
             print("* Rechecking with prefix...")
             responses = model.get_responses_batched(response_prefix_test_prompts)
-            additional_prefix = commonprefix(responses).rstrip(" ")
+            additional_prefix = common_prefix(responses).rstrip(" ")
             if additional_prefix:
                 settings.response_prefix += additional_prefix
                 print(

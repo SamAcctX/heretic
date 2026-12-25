@@ -101,7 +101,9 @@ def run_file(
     directory: Path,
     environment: dict[str, str],
     time_limit: float,
+    outcomes: Path,
 ) -> Result:
+    record = outcomes / f"{file.name}.json"
     started = time.monotonic()
 '''
 new = '''
@@ -113,7 +115,9 @@ def run_file(
     directory: Path,
     environment: dict[str, str],
     time_limit: float,
+    outcomes: Path,
 ) -> Result:
+    record = outcomes / f"{file.name}.json"
     started = STARTED
 '''
 tests = [
@@ -123,8 +127,8 @@ tests = [
 [[mutation]]
 name = "python-from-path"
 file = "tests/run_unit_tests.py"
-old = '*(sys.executable, "-m", "unittest", "discover", "-v"),'
-new = '*("python", "-m", "unittest", "discover", "-v"),'
+old = '*(sys.executable, "-c", RUN_FILE, record, "discover", "-v"),'
+new = '*("python", "-c", RUN_FILE, record, "discover", "-v"),'
 tests = [
     "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
     "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
@@ -139,8 +143,8 @@ tests = [
 [[mutation]]
 name = "test-names-not-printed"
 file = "tests/run_unit_tests.py"
-old = '*(sys.executable, "-m", "unittest", "discover", "-v"),'
-new = '*(sys.executable, "-m", "unittest", "discover"),'
+old = '*(sys.executable, "-c", RUN_FILE, record, "discover", "-v"),'
+new = '*(sys.executable, "-c", RUN_FILE, record, "discover"),'
 tests = [
     "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
 ]
@@ -928,7 +932,12 @@ old = '''
         for run in as_completed(
             [
                 pool.submit(
-                    run_file, file, directory, environment, arguments.time_limit
+                    run_file,
+                    file,
+                    directory,
+                    environment,
+                    arguments.time_limit,
+                    Path(outcomes),
                 )
                 for file in files
             ]
@@ -938,7 +947,12 @@ new = '''
         for run in iter(
             [
                 pool.submit(
-                    run_file, file, directory, environment, arguments.time_limit
+                    run_file,
+                    file,
+                    directory,
+                    environment,
+                    arguments.time_limit,
+                    Path(outcomes),
                 )
                 for file in files
             ]

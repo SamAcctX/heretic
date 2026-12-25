@@ -11,12 +11,18 @@
 #
 #     python -m unittest discover -v -s tests -p test_config.py
 #
+# With --json FILE, it writes the results to that file as well, for ci_summary.py:
+# for each file, its verdict, counts, exit status and seconds, and the outcomes
+# that it recorded itself (RUN_FILE below), or null if it ended before its tests
+# had run.
+#
 # It needs a POSIX system, for the process groups and the file locks. If it is
 # stopped itself, it does not stop the test files. After Ctrl-C, it still runs
 # those that are left, and then ends without a report. When it is killed, those
 # that are running go on without a time limit.
 
 import argparse
+import json
 import os
 import re
 import secrets
@@ -28,7 +34,7 @@ import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from heretic_cli import SLOTS_VARIABLE
 
@@ -44,6 +50,68 @@ SUMMARY = re.compile(
 # a pipe if FORCE_COLOR or PYTHON_COLORS asks for them.
 COLOURS = re.compile(r"\x1b\[[\d;]*m")
 
+# Runs a test file as python -m unittest does, with the arguments that follow the
+# first, and writes the outcomes of its tests to the file that the first names: how
+# many passed, and for each that failed or ended in an error, its name and the first
+# line of its message. A subtest that fails counts as one, and a test that passes
+# although it is expected to fail as a failure.
+RUN_FILE = """
+import json
+import os
+import sys
+import unittest
+
+outcomes = {"passed": 0, "failed": [], "errors": []}
+
+
+def record(kind, test, error):
+    message = str(error[1]).strip().partition("\\n")[0]
+    name = error[0].__name__
+    outcomes[kind].append([test.id(), f"{name}: {message}" if message else name])
+
+
+class Result(unittest.TextTestResult):
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        outcomes["passed"] += 1
+
+    def addFailure(self, test, error):
+        super().addFailure(test, error)
+        record("failed", test, error)
+
+    def addError(self, test, error):
+        super().addError(test, error)
+        record("errors", test, error)
+
+    def addSubTest(self, test, subtest, error):
+        super().addSubTest(test, subtest, error)
+
+        if error is not None:
+            failed = issubclass(error[0], test.failureException)
+            record("failed" if failed else "errors", subtest, error)
+
+    def addUnexpectedSuccess(self, test):
+        super().addUnexpectedSuccess(test)
+        outcomes["failed"].append([test.id(), "passed, but is expected to fail"])
+
+    def stopTestRun(self):
+        super().stopTestRun()
+
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(outcomes, file)
+
+
+class Runner(unittest.TextTestRunner):
+    resultclass = Result
+
+
+path = sys.argv.pop(1)
+# What python -m unittest has in them.
+sys.argv[0] = "python -m unittest"
+sys.path[0] = os.getcwd()
+unittest.main(module=None, testRunner=Runner)
+"""
+
 
 class Result(NamedTuple):
     file: str
@@ -54,6 +122,7 @@ class Result(NamedTuple):
     status: int
     seconds: float
     output: str
+    outcomes: dict[str, Any] | None
 
     @property
     def passed(self) -> bool:
@@ -72,13 +141,15 @@ def run_file(
     directory: Path,
     environment: dict[str, str],
     time_limit: float,
+    outcomes: Path,
 ) -> Result:
+    record = outcomes / f"{file.name}.json"
     started = time.monotonic()
     process = subprocess.Popen(
         [
             # With the name of each test before it runs: that is how the output
             # of a file that was stopped shows which test did not end.
-            *(sys.executable, "-m", "unittest", "discover", "-v"),
+            *(sys.executable, "-c", RUN_FILE, record, "discover", "-v"),
             *("-s", directory, "-p", file.name),
         ],
         env=environment,
@@ -107,6 +178,12 @@ def run_file(
         int(number or 0) for number in (summaries or [("", "", "")])[-1]
     )
 
+    try:
+        recorded = json.loads(record.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        # It ended before its tests had run, or was stopped.
+        recorded = None
+
     if timed_out:
         verdict = "TIMEOUT"
     # A file in a folder without __init__.py is not found by unittest, which then
@@ -125,6 +202,7 @@ def run_file(
         process.returncode,
         time.monotonic() - started,
         output,
+        recorded,
     )
 
 
@@ -160,6 +238,12 @@ def main() -> int:
         default=[],
         metavar="NAME",
         help="the name of a test file not to run; can be given more than once",
+    )
+    parser.add_argument(
+        "--json",
+        type=Path,
+        metavar="FILE",
+        help="a file to write the results to as well, as JSON",
     )
     arguments = parser.parse_args()
 
@@ -208,10 +292,18 @@ def main() -> int:
     if not files:
         sys.exit(f"Every test file in {directory} is excluded.")
 
+    if arguments.json:
+        try:
+            # Also so that no results of an earlier run are left in it.
+            arguments.json.write_text("", encoding="utf-8")
+        except OSError as error:
+            parser.error(f"argument --json: {error}")
+
     results = []
 
     with (
         tempfile.TemporaryDirectory() as slots,
+        tempfile.TemporaryDirectory() as outcomes,
         ThreadPoolExecutor(max_workers=arguments.jobs) as pool,
     ):
         for number in range(arguments.jobs):
@@ -222,7 +314,12 @@ def main() -> int:
         for run in as_completed(
             [
                 pool.submit(
-                    run_file, file, directory, environment, arguments.time_limit
+                    run_file,
+                    file,
+                    directory,
+                    environment,
+                    arguments.time_limit,
+                    Path(outcomes),
                 )
                 for file in files
             ]
@@ -234,6 +331,23 @@ def main() -> int:
     # The files that did not pass come last, where a log is read first.
     results.sort(key=lambda result: (not result.passed, result.file))
     failed = [result for result in results if not result.passed]
+
+    if arguments.json:
+        arguments.json.write_text(
+            json.dumps(
+                [
+                    {
+                        key: value
+                        for key, value in result._asdict().items()
+                        if key != "output"
+                    }
+                    for result in results
+                ],
+                indent=1,
+            ),
+            encoding="utf-8",
+        )
+
     # What the files printed can contain workflow commands of its own.
     token = secrets.token_hex()
 

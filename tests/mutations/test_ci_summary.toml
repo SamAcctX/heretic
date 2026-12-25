@@ -1,0 +1,1160 @@
+# Mutations that tests/test_ci_summary.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "manual-reasons-swapped"
+file = "tests/ci_summary.py"
+old = """
+    \"hf_upload.py\": \"needs a Hugging Face account, and writes to the Hub\",
+    \"gpu.py\": \"needs NVIDIA GPUs, which the CI runners don't have\","""
+new = """
+    \"gpu.py\": \"needs a Hugging Face account, and writes to the Hub\",
+    \"hf_upload.py\": \"needs NVIDIA GPUs, which the CI runners don't have\","""
+tests = [
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+]
+
+[[mutation]]
+name = "success-said-failed"
+file = "tests/ci_summary.py"
+old = "    \"success\": \"passed\","
+new = "    \"success\": \"**failed**\","
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_at_the_floor_passes",
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+]
+
+[[mutation]]
+name = "skipped-said-cancelled"
+file = "tests/ci_summary.py"
+old = "    \"skipped\": \"did not run\","
+new = "    \"skipped\": \"was cancelled\","
+tests = [
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+]
+
+[[mutation]]
+name = "cancelled-said-skipped"
+file = "tests/ci_summary.py"
+old = "    \"cancelled\": \"was cancelled\","
+new = "    \"cancelled\": \"did not run\","
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+    "test_ci_summary.CISummaryTests.test_jobs_that_uploaded_nothing",
+]
+
+[[mutation]]
+name = "unknown-result-dropped"
+file = "tests/ci_summary.py"
+old = "return OUTCOMES.get(result, text(result))"
+new = "return OUTCOMES.get(result, \"\")"
+tests = [
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+]
+
+[[mutation]]
+name = "longest-201"
+file = "tests/ci_summary.py"
+old = "LONGEST = 200"
+new = "LONGEST = 201"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "longest-exclusive"
+file = "tests/ci_summary.py"
+old = "len(line) <= LONGEST"
+new = "len(line) < LONGEST"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "cut-a-character-late"
+file = "tests/ci_summary.py"
+old = "line[: LONGEST - 1]"
+new = "line[:LONGEST]"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "nothing-escaped"
+file = "tests/ci_summary.py"
+old = "return re.sub(r\"([!-/:-@\\[-`{-~])\", r\"\\\\\\1\", str(value))"
+new = "return str(value)"
+tests = [
+    "test_ci_summary.CISummaryTests.test_messages_are_escaped_for_markdown",
+]
+
+[[mutation]]
+name = "braces-pipe-tilde-not-escaped"
+file = "tests/ci_summary.py"
+old = "r\"([!-/:-@\\[-`{-~])\""
+new = "r\"([!-/:-@\\[-`])\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_messages_are_escaped_for_markdown",
+]
+
+[[mutation]]
+name = "colon-to-at-not-escaped"
+file = "tests/ci_summary.py"
+old = "r\"([!-/:-@\\[-`{-~])\""
+new = "r\"([!-/\\[-`{-~])\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_messages_are_escaped_for_markdown",
+]
+
+[[mutation]]
+name = "details-without-blank-line"
+file = "tests/ci_summary.py"
+old = "return [f\"<details><summary>{summary}</summary>\", \"\", *lines, \"\", \"</details>\"]"
+new = "return [f\"<details><summary>{summary}</summary>\", *lines, \"\", \"</details>\"]"
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_at_the_floor_passes",
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+    "test_ci_summary.CISummaryTests.test_unit_tests_that_passed",
+]
+
+[[mutation]]
+name = "running-jobs-listed"
+file = "tests/ci_summary.py"
+old = "job[\"name\"]: job[\"conclusion\"] for job in jobs if job[\"status\"] == \"completed\""
+new = "job[\"name\"]: job[\"conclusion\"] for job in jobs"
+tests = [
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+]
+
+[[mutation]]
+name = "version-regex-without-minor"
+file = "tests/ci_summary.py"
+old = "rf\"{kind} \\(Python (\\d+\\.\\d+)\\)\""
+new = "rf\"{kind} \\(Python (\\d+)\\.\\d+\\)\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_at_the_floor_passes",
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+    "test_ci_summary.CISummaryTests.test_coverage_check_that_did_not_run",
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_that_passed",
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+    "test_ci_summary.CISummaryTests.test_jobs_that_uploaded_nothing",
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+    "test_ci_summary.CISummaryTests.test_messages_are_escaped_for_markdown",
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+    "test_ci_summary.CISummaryTests.test_results_of_a_job_that_passed_must_be_there",
+    "test_ci_summary.CISummaryTests.test_sections_are_written_in_order",
+    "test_ci_summary.CISummaryTests.test_the_report_of_this_project",
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+    "test_ci_summary.CISummaryTests.test_unit_tests_that_passed",
+]
+
+[[mutation]]
+name = "missing-results-of-passed-job-accepted"
+file = "tests/ci_summary.py"
+old = """
+            elif result == \"success\":
+                raise"""
+new = """
+            elif False:
+                raise"""
+tests = [
+    "test_ci_summary.CISummaryTests.test_results_of_a_job_that_passed_must_be_there",
+]
+
+[[mutation]]
+name = "missing-results-of-cancelled-job-refused"
+file = "tests/ci_summary.py"
+old = """
+            elif result == \"success\":
+                raise"""
+new = """
+            elif result != \"failure\":
+                raise"""
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+    "test_ci_summary.CISummaryTests.test_jobs_that_uploaded_nothing",
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+    "test_ci_summary.CISummaryTests.test_sections_are_written_in_order",
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+]
+
+[[mutation]]
+name = "versions-not-sorted"
+file = "tests/ci_summary.py"
+old = "    return sorted(found)"
+new = "    return found"
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "missing-row-short"
+file = "tests/ci_summary.py"
+old = "f\"| {version} | no results: the job {outcome(result)} |{' |' * columns}\""
+new = "f\"| {version} | no results: the job {outcome(result)} |{' |' * (columns - 1)}\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_jobs_that_uploaded_nothing",
+]
+
+[[mutation]]
+name = "coverage-check-not-a-job"
+file = "tests/ci_summary.py"
+old = "    results = {**jobs, \"Report: the coverage check\": checked}"
+new = "    results = dict(jobs)"
+tests = [
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+]
+
+[[mutation]]
+name = "only-failures-did-not-pass"
+file = "tests/ci_summary.py"
+old = "    failed = [name for name, result in results.items() if result != \"success\"]"
+new = "    failed = [name for name, result in results.items() if result == \"failure\"]"
+tests = [
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+]
+
+[[mutation]]
+name = "all-passed-without-count"
+file = "tests/ci_summary.py"
+old = "f\"**All {len(results)} passed.**\""
+new = "\"**All passed.**\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+]
+
+[[mutation]]
+name = "unit-version-without-results-left-out"
+file = "tests/ci_summary.py"
+old = """
+            totals.append(missing(version, result, 4))
+            continue"""
+new = "            continue"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_jobs_that_uploaded_nothing",
+]
+
+[[mutation]]
+name = "failed-and-errors-swapped"
+file = "tests/ci_summary.py"
+old = """
+            f\"| {sum(len(outcome['failed']) for outcome in outcomes)} \"
+            f\"| {sum(len(outcome['errors']) for outcome in outcomes)} \""""
+new = """
+            f\"| {sum(len(outcome['errors']) for outcome in outcomes)} \"
+            f\"| {sum(len(outcome['failed']) for outcome in outcomes)} \""""
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "files-without-outcomes-counted"
+file = "tests/ci_summary.py"
+old = "        outcomes = [entry[\"outcomes\"] for entry in data if entry[\"outcomes\"]]"
+new = "        outcomes = [entry[\"outcomes\"] or {\"passed\": 1, \"failed\": [], \"errors\": []} for entry in data]"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "timeout-passes"
+file = "tests/ci_summary.py"
+old = "        bad = [entry for entry in data if entry[\"verdict\"] != \"PASS\"]"
+new = "        bad = [entry for entry in data if entry[\"verdict\"] == \"FAIL\"]"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "errors-not-listed"
+file = "tests/ci_summary.py"
+old = "[*recorded[\"failed\"], *recorded[\"errors\"]] if recorded else []"
+new = "[*recorded[\"failed\"]] if recorded else []"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "no-results-reasons-swapped"
+file = "tests/ci_summary.py"
+old = "\"no test failed\" if recorded else \"it recorded no results\""
+new = "\"it recorded no results\" if recorded else \"no test failed\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "failures-table-always"
+file = "tests/ci_summary.py"
+old = """
+    if failures:
+        totals += ["""
+new = """
+    if True:
+        totals += ["""
+tests = [
+    "test_ci_summary.CISummaryTests.test_jobs_that_uploaded_nothing",
+    "test_ci_summary.CISummaryTests.test_unit_tests_that_passed",
+]
+
+[[mutation]]
+name = "no-outcomes-as-zero"
+file = "tests/ci_summary.py"
+old = "                else \"- | - | -\""
+new = "                else \"0 | 0 | 0\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "seconds-rounded"
+file = "tests/ci_summary.py"
+old = "{entry['seconds']:.1f}"
+new = "{entry['seconds']:.0f}"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_unit_tests_that_passed",
+]
+
+[[mutation]]
+name = "e2e-version-without-results-left-out"
+file = "tests/ci_summary.py"
+old = """
+            totals.append(missing(version, result, 2))
+            continue"""
+new = "            continue"
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_jobs_that_uploaded_nothing",
+]
+
+[[mutation]]
+name = "e2e-failed-from-passed"
+file = "tests/ci_summary.py"
+old = "f\"| {version} | {len(data['passed'])} | {len(data['failed'])} \""
+new = "f\"| {version} | {len(data['passed'])} | {len(data['passed'])} \""
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_that_passed",
+]
+
+[[mutation]]
+name = "e2e-reasons-without-space"
+file = "tests/ci_summary.py"
+old = "f\"**failed:** {text(', '.join(reasons))}\""
+new = "f\"**failed:** {text(','.join(reasons))}\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+]
+
+[[mutation]]
+name = "e2e-skipped-as-passed"
+file = "tests/ci_summary.py"
+old = "            cells.setdefault(name, {})[version] = \"skipped: no hash file\""
+new = "            cells.setdefault(name, {})[version] = \"passed\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+]
+
+[[mutation]]
+name = "e2e-not-run-as-passed"
+file = "tests/ci_summary.py"
+old = "cells[name].get(version, '-')"
+new = "cells[name].get(version, 'passed')"
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+]
+
+[[mutation]]
+name = "e2e-tests-not-sorted"
+file = "tests/ci_summary.py"
+old = "            for name in sorted(cells)"
+new = "            for name in cells"
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_that_passed",
+]
+
+[[mutation]]
+name = "typing-results-of-passed-job-accepted"
+file = "tests/ci_summary.py"
+old = "        if jobs[\"Typing\"] == \"success\":"
+new = "        if False:"
+tests = [
+    "test_ci_summary.CISummaryTests.test_results_of_a_job_that_passed_must_be_there",
+]
+
+[[mutation]]
+name = "typing-status-inverted"
+file = "tests/ci_summary.py"
+old = "result = \"passed\" if status == 0 else"
+new = "result = \"passed\" if status != 0 else"
+tests = [
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+]
+
+[[mutation]]
+name = "typing-status-not-shown"
+file = "tests/ci_summary.py"
+old = "f\"**failed**, exit status {status}\""
+new = "\"**failed**\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+]
+
+[[mutation]]
+name = "typing-diagnostics-table-always"
+file = "tests/ci_summary.py"
+old = """
+    if found:
+        lines += [
+            \"\","""
+new = """
+    if True:
+        lines += [
+            \"\","""
+tests = [
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+]
+
+[[mutation]]
+name = "typing-rule-left-in-message"
+file = "tests/ci_summary.py"
+old = "{message(diagnostic['description'].removeprefix(f'{rule}: '))}"
+new = "{message(diagnostic['description'])}"
+tests = [
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+]
+
+[[mutation]]
+name = "typing-not-sorted"
+file = "tests/ci_summary.py"
+old = "    statuses = sorted(folder.glob(\"*.status\"))"
+new = "    statuses = sorted(folder.glob(\"*.status\"), reverse=True)"
+tests = [
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+]
+
+[[mutation]]
+name = "site-packages-folder-kept"
+file = "tests/ci_summary.py"
+old = """
+    if match := re.search(r\"/site-packages/(.+)\", file):
+        return False, match[1]"""
+new = """
+    if match := re.search(r\"/site-packages/(.+)\", file):
+        return False, file"""
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "standard-library-not-placed"
+file = "tests/ci_summary.py"
+old = """
+    if match := re.search(r\"/lib/python\\d+\\.\\d+/(.+)\", file):
+        return False, match[1]"""
+new = """
+    if match := re.search(r\"/lib/python\\d+\\.\\d+/(.+)\", file):
+        return False, file"""
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "tests-not-own"
+file = "tests/ci_summary.py"
+old = "r\"(?:^|/)((?:src/heretic|tests)/.+)\""
+new = "r\"(?:^|/)((?:src/heretic)/.+)\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "own-taken-for-dependency"
+file = "tests/ci_summary.py"
+old = "        return True, match[1]"
+new = "        return False, match[1]"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "message-not-first-line"
+file = "tests/ci_summary.py"
+old = "messages.add(warning[\"message\"].strip().partition(\"\\n\")[0])"
+new = "messages.add(warning[\"message\"])"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "versions-of-a-warning-not-merged"
+file = "tests/ci_summary.py"
+old = """
+                versions, messages = seen.setdefault(key, (set(), set()))
+                versions.add(version)"""
+new = """
+                versions, messages = seen.setdefault(key, (set(), set()))
+                versions.clear()
+                versions.add(version)"""
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "message-of-a-place-the-last"
+file = "tests/ci_summary.py"
+old = "f\"| {text(where)}:{line} | {kind} | {message(min(messages))} \""
+new = "f\"| {text(where)}:{line} | {kind} | {message(max(messages))} \""
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "runs-not-listed"
+file = "tests/ci_summary.py"
+old = "        runs.append(folder.name.replace(\"-\", \" \"))"
+new = "        pass"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "ty-errors-taken-for-deprecations"
+file = "tests/ci_summary.py"
+old = "            if diagnostic[\"check_name\"] == \"deprecated\":"
+new = "            if True:"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "ty-deprecations-taken-for-dependencies"
+file = "tests/ci_summary.py"
+old = "(True, location[\"path\"], line, \"ty\")"
+new = "(False, location[\"path\"], line, \"ty\")"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "ty-rule-left-in-deprecation"
+file = "tests/ci_summary.py"
+old = "messages.add(diagnostic[\"description\"].removeprefix(\"deprecated: \"))"
+new = "messages.add(diagnostic[\"description\"])"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "dependencies-not-collapsed"
+file = "tests/ci_summary.py"
+old = "*(table if own else details(\"Each warning\", table))"
+new = "*table"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+]
+
+[[mutation]]
+name = "coverage-skipped-reported"
+file = "tests/ci_summary.py"
+old = "    if checked == \"skipped\":"
+new = "    if False:"
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_check_that_did_not_run",
+    "test_ci_summary.CISummaryTests.test_the_report_of_this_project",
+]
+
+[[mutation]]
+name = "coverage-below-floor-taken-for-error"
+file = "tests/ci_summary.py"
+old = "if total.returncode not in (0, 2):"
+new = "if total.returncode not in (0,):"
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+    "test_ci_summary.CISummaryTests.test_sections_are_written_in_order",
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+]
+
+[[mutation]]
+name = "coverage-error-taken-for-result"
+file = "tests/ci_summary.py"
+old = "if total.returncode not in (0, 2):"
+new = "if total.returncode not in (0, 1, 2):"
+tests = [
+    "test_ci_summary.CISummaryTests.test_sections_that_cannot_be_written_say_why",
+]
+
+[[mutation]]
+name = "floor-as-float"
+file = "tests/ci_summary.py"
+old = "{floor:g}%"
+new = "{floor}%"
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_at_the_floor_passes",
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+]
+
+[[mutation]]
+name = "table-with-failure-line"
+file = "tests/ci_summary.py"
+old = "report(\"--format=markdown\", \"--fail-under=0\")"
+new = "report(\"--format=markdown\")"
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+]
+
+[[mutation]]
+name = "total-with-failure-line"
+file = "tests/ci_summary.py"
+old = "percent = total.stdout.partition(\"\\n\")[0]"
+new = "percent = total.stdout.strip()"
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+]
+
+[[mutation]]
+name = "check-outcome-not-shown"
+file = "tests/ci_summary.py"
+old = "f\"{floor:g}%. The coverage check {outcome(checked)}. The HTML and XML \""
+new = "f\"{floor:g}%. The coverage check passed. The HTML and XML \""
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+]
+
+[[mutation]]
+name = "declarations-in-subfolders-not-counted"
+file = "tests/ci_summary.py"
+old = "folder.rglob(\"*.toml\")"
+new = "folder.glob(\"*.toml\")"
+tests = [
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+]
+
+[[mutation]]
+name = "checked-counted-as-caught"
+file = "tests/ci_summary.py"
+old = "by_checks = sum(1 for entry in entries if entry.get(\"checks\"))"
+new = "by_checks = 0"
+tests = [
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+]
+
+[[mutation]]
+name = "declarations-by-full-path"
+file = "tests/ci_summary.py"
+old = "text(path.relative_to(folder).as_posix())"
+new = "text(path.as_posix())"
+tests = [
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+]
+
+[[mutation]]
+name = "checked-left-out-of-total"
+file = "tests/ci_summary.py"
+old = "f\"**{caught + checked} mutations are declared**"
+new = "f\"**{caught} mutations are declared**"
+tests = [
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+]
+
+[[mutation]]
+name = "precheck-result-not-shown"
+file = "tests/ci_summary.py"
+old = "`replay_mutations.py --verify`), {outcome(precheck)}.\""
+new = "`replay_mutations.py --verify`), passed.\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+]
+
+[[mutation]]
+name = "suite-without-reason-accepted"
+file = "tests/ci_summary.py"
+old = "        if suite not in REASONS:"
+new = "        if False:"
+tests = [
+    "test_ci_summary.CISummaryTests.test_sections_that_cannot_be_written_say_why",
+]
+
+[[mutation]]
+name = "state-with-space"
+file = "tests/ci_summary.py"
+old = "problem.removeprefix(f\"{code} \")"
+new = "problem.removeprefix(code)"
+tests = [
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+]
+
+[[mutation]]
+name = "passed-said-never"
+file = "tests/ci_summary.py"
+old = "\"passed since its last change\""
+new = "\"has never passed its manual tests\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+]
+
+[[mutation]]
+name = "suites-sorted-by-name"
+file = "tests/ci_summary.py"
+old = "dict.fromkeys(entry[\"suite\"] for entry in entries)"
+new = "sorted({entry[\"suite\"] for entry in entries})"
+tests = [
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+]
+
+[[mutation]]
+name = "accelerators-line-left-out"
+file = "tests/ci_summary.py"
+old = """
+    return [
+        *lines,
+        (
+            \"No suite tests"""
+new = """
+    return lines
+    [
+        (
+            \"No suite tests"""
+tests = [
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+]
+
+[[mutation]]
+name = "section-failure-passes"
+file = "tests/ci_summary.py"
+old = "    return 1 if failed else 0"
+new = "    return 0"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_results_of_a_job_that_passed_must_be_there",
+    "test_ci_summary.CISummaryTests.test_sections_that_cannot_be_written_say_why",
+]
+
+[[mutation]]
+name = "error-without-type"
+file = "tests/ci_summary.py"
+old = "text(f\"{type(error).__name__}: {error}\")"
+new = "text(f\"{error}\")"
+tests = [
+    "test_ci_summary.CISummaryTests.test_results_of_a_job_that_passed_must_be_there",
+    "test_ci_summary.CISummaryTests.test_sections_that_cannot_be_written_say_why",
+]
+
+[[mutation]]
+name = "any-coverage-outcome-accepted"
+file = "tests/ci_summary.py"
+old = """
+        choices=OUTCOMES,
+"""
+new = ""
+tests = [
+    "test_ci_summary.CISummaryTests.test_unknown_outcome_of_the_coverage_check_is_refused",
+]
+
+[[mutation]]
+name = "pending-not-recorded"
+file = "tests/record_deprecations.py"
+old = "(DeprecationWarning, PendingDeprecationWarning)"
+new = "DeprecationWarning"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "every-warning-recorded"
+file = "tests/record_deprecations.py"
+old = "    if folder and issubclass(category, (DeprecationWarning, PendingDeprecationWarning)):"
+new = "    if folder:"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "recorded-not-shown"
+file = "tests/record_deprecations.py"
+old = "    show(message, category, filename, lineno, file, line)"
+new = "    pass"
+tests = [
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "one-file-for-all-processes"
+file = "tests/record_deprecations.py"
+old = "f\"{os.getpid()}.jsonl\""
+new = "\"warnings.jsonl\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "message-as-repr"
+file = "tests/record_deprecations.py"
+old = "\"message\": str(message),"
+new = "\"message\": repr(message),"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "line-off-by-one"
+file = "tests/record_deprecations.py"
+old = "\"line\": lineno,"
+new = "\"line\": lineno + 1,"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "log-rewritten"
+file = "tests/record_deprecations.py"
+old = "\"a\", encoding=\"utf-8\") as log:"
+new = "\"w\", encoding=\"utf-8\") as log:"
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "folder-not-made"
+file = "tests/record_deprecations.py"
+old = """
+    os.makedirs(folder, exist_ok=True)
+"""
+new = ""
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "hook-not-installed"
+file = "tests/record_deprecations.py"
+old = """
+    vars(warnings)[\"showwarning\"] = record
+"""
+new = """
+    pass
+"""
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "hook-without-folder"
+file = "tests/record_deprecations.py"
+old = """
+if folder:
+    os.makedirs"""
+new = """
+if True:
+    os.makedirs"""
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "pth-not-written"
+file = "tests/record_deprecations.py"
+old = "    (packages / \"record_deprecations.pth\").write_text("
+new = "    (packages / \"record_deprecations.txt\").write_text("
+tests = [
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_recorder_records_each_deprecation_warning_once_per_place",
+]
+
+[[mutation]]
+name = "message-not-stripped"
+file = "tests/run_unit_tests.py"
+old = "str(error[1]).strip().partition"
+new = "str(error[1]).partition"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_messages_are_escaped_for_markdown",
+]
+
+[[mutation]]
+name = "message-after-its-first-line"
+file = "tests/run_unit_tests.py"
+old = ".partition(\"\\\\n\")[0]"
+new = ".partition(\"\\\\n\")[2]"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_messages_are_escaped_for_markdown",
+]
+
+[[mutation]]
+name = "empty-message-with-colon"
+file = "tests/run_unit_tests.py"
+old = "f\"{name}: {message}\" if message else name"
+new = "f\"{name}: {message}\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "passed-not-counted"
+file = "tests/run_unit_tests.py"
+old = "        outcomes[\"passed\"] += 1"
+new = "        outcomes[\"passed\"] += 0"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_unit_tests_that_passed",
+]
+
+[[mutation]]
+name = "failures-recorded-as-errors"
+file = "tests/run_unit_tests.py"
+old = "record(\"failed\", test, error)"
+new = "record(\"errors\", test, error)"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "errors-recorded-as-failures"
+file = "tests/run_unit_tests.py"
+old = "record(\"errors\", test, error)"
+new = "record(\"failed\", test, error)"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "subtests-not-recorded"
+file = "tests/run_unit_tests.py"
+old = """
+        if error is not None:
+"""
+new = """
+        if False:
+"""
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "subtest-kinds-swapped"
+file = "tests/run_unit_tests.py"
+old = "record(\"failed\" if failed else \"errors\", subtest"
+new = "record(\"errors\" if failed else \"failed\", subtest"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "unexpected-success-not-recorded"
+file = "tests/run_unit_tests.py"
+old = "outcomes[\"failed\"].append([test.id(), \"passed, but is expected to fail\"])"
+new = "pass"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "outcomes-not-written"
+file = "tests/run_unit_tests.py"
+old = "            json.dump(outcomes, file)"
+new = "            pass"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_messages_are_escaped_for_markdown",
+    "test_ci_summary.CISummaryTests.test_unit_tests_that_passed",
+]
+
+[[mutation]]
+name = "argv-of-the-command"
+file = "tests/run_unit_tests.py"
+old = "sys.argv[0] = \"python -m unittest\""
+new = "sys.argv[0] = sys.argv[0]"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_unit_tests_that_passed",
+]
+
+[[mutation]]
+name = "working-directory-as-an-empty-path"
+file = "tests/run_unit_tests.py"
+old = "sys.path[0] = os.getcwd()"
+new = "sys.path[0] = sys.path[0]"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_unit_tests_that_passed",
+]
+
+[[mutation]]
+name = "outcomes-path-left-in-the-arguments"
+file = "tests/run_unit_tests.py"
+old = "path = sys.argv.pop(1)"
+new = "path = sys.argv[1]"
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_messages_are_escaped_for_markdown",
+    "test_ci_summary.CISummaryTests.test_unit_tests_that_passed",
+]
+
+[[mutation]]
+name = "outcomes-of-all-files-in-one-file"
+file = "tests/run_unit_tests.py"
+old = "record = outcomes / f\"{file.name}.json\""
+new = "record = outcomes / \"outcomes.json\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+]
+
+[[mutation]]
+name = "unreadable-outcomes-crash"
+file = "tests/run_unit_tests.py"
+old = """
+    except (OSError, ValueError):
+        # It ended before"""
+new = """
+    except OSError:
+        # It ended before"""
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+    "test_ci_summary.CISummaryTests.test_messages_are_escaped_for_markdown",
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+    "test_ci_summary.CISummaryTests.test_sections_are_written_in_order",
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+]
+
+[[mutation]]
+name = "results-without-outcomes"
+file = "tests/run_unit_tests.py"
+old = "if key != \"output\""
+new = "if key != \"outcomes\""
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_at_the_floor_passes",
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+    "test_ci_summary.CISummaryTests.test_coverage_check_that_did_not_run",
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_that_passed",
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+    "test_ci_summary.CISummaryTests.test_messages_are_escaped_for_markdown",
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+    "test_ci_summary.CISummaryTests.test_sections_are_written_in_order",
+    "test_ci_summary.CISummaryTests.test_the_report_of_this_project",
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+    "test_ci_summary.CISummaryTests.test_unit_tests_that_passed",
+]
+
+[[mutation]]
+name = "unit-results-file-not-checked"
+file = "tests/run_unit_tests.py"
+old = """
+    if arguments.json:
+        try:
+            # Also so that no results of an earlier run are left in it.
+            arguments.json.write_text(\"\", encoding=\"utf-8\")
+        except OSError as error:
+            parser.error(f\"argument --json: {error}\")
+"""
+new = ""
+tests = [
+    "test_ci_summary.CISummaryTests.test_runners_refuse_a_results_file_that_they_cannot_write",
+]
+
+[[mutation]]
+name = "unit-results-error-without-option"
+file = "tests/run_unit_tests.py"
+old = "parser.error(f\"argument --json: {error}\")"
+new = "parser.error(str(error))"
+tests = [
+    "test_ci_summary.CISummaryTests.test_runners_refuse_a_results_file_that_they_cannot_write",
+]
+
+[[mutation]]
+name = "e2e-results-file-not-checked"
+file = "tests/run_tests.py"
+old = """
+if arguments.json:
+    try:
+        # Also so that no results of an earlier run are left in it.
+        arguments.json.write_text(\"\", encoding=\"utf-8\")
+    except OSError as error:
+        parser.error(f\"argument --json: {error}\")
+"""
+new = ""
+tests = [
+    "test_ci_summary.CISummaryTests.test_runners_refuse_a_results_file_that_they_cannot_write",
+]
+
+[[mutation]]
+name = "e2e-failed-not-written"
+file = "tests/run_tests.py"
+old = "\"failed\": failed_tests"
+new = "\"failed\": []"
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+]
+
+[[mutation]]
+name = "e2e-skipped-not-written"
+file = "tests/run_tests.py"
+old = "\"skipped\": skipped_tests"
+new = "\"skipped\": []"
+tests = [
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+]
+
+[[mutation]]
+name = "e2e-results-not-written"
+file = "tests/run_tests.py"
+old = """
+if arguments.json:
+    arguments.json.write_text(
+        json.dumps("""
+new = """
+if not arguments.json:
+    arguments.json.write_text(
+        json.dumps("""
+tests = [
+    "test_ci_summary.CISummaryTests.test_coverage_below_the_floor_fails",
+    "test_ci_summary.CISummaryTests.test_deprecation_warnings_are_listed_with_their_versions",
+    "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
+    "test_ci_summary.CISummaryTests.test_failed_unit_tests_are_listed_with_the_first_line_of_their_message",
+    "test_ci_summary.CISummaryTests.test_jobs_are_listed_with_their_results",
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+    "test_ci_summary.CISummaryTests.test_mutations_are_counted_per_declarations_file",
+    "test_ci_summary.CISummaryTests.test_sections_are_written_in_order",
+    "test_ci_summary.CISummaryTests.test_typing_of_each_version",
+]

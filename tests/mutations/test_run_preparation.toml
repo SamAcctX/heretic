@@ -397,3 +397,68 @@ new = '''
 tests = [
     "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
 ]
+
+[[mutation]]
+name = "common-prefix-of-the-last-answer"
+file = "src/heretic/utils.py"
+old = "    last = max(texts)"
+new = "    last = texts[-1]"
+tests = [
+    "test_run_preparation.CommonPrefixTests.test_common_prefix_is_compared_character_by_character",
+    "test_run_preparation.RunPreparationTests.test_generated_thinking_tag_is_closed",
+]
+
+[[mutation]]
+name = "common-prefix-of-no-answers-a-space"
+file = "src/heretic/utils.py"
+old = '''
+    if not texts:
+        return ""
+'''
+new = '''
+    if not texts:
+        return " "
+'''
+tests = [
+    "test_run_preparation.CommonPrefixTests.test_common_prefix_is_compared_character_by_character",
+]
+
+[[mutation]]
+name = "common-prefix-one-character-long"
+file = "src/heretic/utils.py"
+old = "            return first[:index]"
+new = "            return first[: index + 1]"
+tests = [
+    "test_run_preparation.CommonPrefixTests.test_common_prefix_is_compared_character_by_character",
+    "test_run_preparation.RunPreparationTests.test_generated_thinking_tag_is_closed",
+]
+
+[[mutation]]
+name = "common-prefix-of-equal-start-empty"
+file = "src/heretic/utils.py"
+old = '''
+    return first
+
+
+def get_readme_intro(
+'''
+new = '''
+    return ""
+
+
+def get_readme_intro(
+'''
+tests = [
+    "test_run_preparation.CommonPrefixTests.test_common_prefix_is_compared_character_by_character",
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+]
+
+[[mutation]]
+name = "common-prefix-by-path-segments"
+file = "src/heretic/main.py"
+old = 'settings.response_prefix = common_prefix(responses).rstrip(" ")'
+new = 'settings.response_prefix = os.path.commonpath(responses).rstrip(" ")'
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+    "test_run_preparation.RunPreparationTests.test_generated_thinking_tag_is_closed",
+]

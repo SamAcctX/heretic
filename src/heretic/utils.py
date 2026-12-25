@@ -416,6 +416,25 @@ def batchify(items: list[T], batch_size: int) -> list[list[T]]:
     return [items[i : i + batch_size] for i in range(0, len(items), batch_size)]
 
 
+def common_prefix(texts: list[str]) -> str:
+    """
+    Returns the longest string that all the texts start with, compared character
+    by character, as os.path.commonprefix does (deprecated since Python 3.15).
+    """
+
+    if not texts:
+        return ""
+
+    first = min(texts)
+    last = max(texts)
+
+    for index, character in enumerate(first):
+        if character != last[index]:
+            return first[:index]
+
+    return first
+
+
 def get_readme_intro(
     settings: Settings,
     modifier: Modifier[Any],

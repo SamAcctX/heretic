@@ -23,6 +23,8 @@ from optuna.storages.journal import JournalFileBackend
 from tiny_model import write_scripted_model, write_tiny_model
 from transformers import PreTrainedTokenizerFast
 
+from heretic.utils import common_prefix
+
 UP = "\x1b[A"
 ENTER = "\r"
 
@@ -457,6 +459,28 @@ class RunPreparationTests(unittest.TestCase):
             seeds.append(seed)
         # Chosen at random, two seeds are the same once in 2**32 pairs of runs.
         self.assertNotEqual(seeds[0], seeds[1], f"{rule}: two runs chose {seeds[0]}")
+
+
+class CommonPrefixTests(unittest.TestCase):
+    def test_common_prefix_is_compared_character_by_character(self) -> None:
+        rule = (
+            "the common prefix of the answers must be the longest string that all of "
+            "them start with, character by character, as os.path.commonprefix gives it"
+        )
+        for answers, prefix in [
+            ([], ""),
+            (["<think>\nYes"], "<think>\nYes"),
+            (["Sure, here", "Sure, here"], "Sure, here"),
+            (["<think>\nA", "<think>\nB", "<think>\nC"], "<think>\n"),
+            (["Sure, here is", "Sure"], "Sure"),
+            (["Yes", "No"], ""),
+            (["Sure", "", "Sure"], ""),
+            # The first and the last answer share more than all of them do.
+            (["<think>A", "No", "<think>B"], ""),
+            # Not path segments, as os.path.commonpath compares.
+            (["a/bc", "a/bd"], "a/b"),
+        ]:
+            self.assertEqual(common_prefix(answers), prefix, f"{rule}: {answers}")
 
 
 if __name__ == "__main__":

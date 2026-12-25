@@ -9,7 +9,7 @@ import tempfile
 import tomllib
 import unittest
 from collections.abc import Callable
-from typing import Annotated, Any, Union
+from typing import Annotated, Any, Optional
 from unittest.mock import patch
 
 from heretic_cli import isolated_settings_sources
@@ -280,7 +280,7 @@ class OptionalSettingsPlugin(Plugin):
 TypingOptionalSettingsPlugin: type[Plugin] = type(
     "TypingOptionalSettingsPlugin",
     (Plugin,),
-    {"__annotations__": {"settings": operator.getitem(Union, (DummySettings, None))}},
+    {"__annotations__": {"settings": operator.getitem(Optional, DummySettings)}},
 )
 
 

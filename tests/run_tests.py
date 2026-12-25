@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
+import argparse
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -13,6 +15,24 @@ def get_file_sha256(file_path: str | Path) -> str:
     with open(file_path, "rb") as file:
         return hashlib.file_digest(file, "sha256").hexdigest()
 
+
+parser = argparse.ArgumentParser(
+    description="Runs the reproducibility tests in the folders next to this script."
+)
+parser.add_argument(
+    "--json",
+    type=Path,
+    metavar="FILE",
+    help="a file to write the results to as well, as JSON, for ci_summary.py",
+)
+arguments = parser.parse_args()
+
+if arguments.json:
+    try:
+        # Also so that no results of an earlier run are left in it.
+        arguments.json.write_text("", encoding="utf-8")
+    except OSError as error:
+        parser.error(f"argument --json: {error}")
 
 script_directory = Path(__file__).resolve().parent
 
@@ -191,6 +211,15 @@ for test_directory in script_directory.iterdir():
                 failed_tests.append((test_directory.name, failed_files))
             else:
                 passed_tests.append(test_directory.name)
+
+if arguments.json:
+    arguments.json.write_text(
+        json.dumps(
+            {"passed": passed_tests, "failed": failed_tests, "skipped": skipped_tests},
+            indent=1,
+        ),
+        encoding="utf-8",
+    )
 
 if skipped_tests:
     print(f"Skipped tests (no hash file): {', '.join(skipped_tests)}")
