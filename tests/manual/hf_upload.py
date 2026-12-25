@@ -2,8 +2,8 @@
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
 # Tests of uploading to Hugging Face, which the automated tests can't do because
-# it needs an account. Run them whenever tests/test_manual_passes.py reports that
-# the code they guard has changed:
+# it needs an account. Run them whenever tests/test_manual_passes_recorded.py
+# reports that the code they guard has changed:
 #
 #     HF_TOKEN=<token with write access> uv run python tests/manual/hf_upload.py
 #

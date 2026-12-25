@@ -154,6 +154,13 @@ def main() -> int:
         default=1200,
         help="the seconds after which a test file is stopped (default: %(default)s)",
     )
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="the name of a test file not to run; can be given more than once",
+    )
     arguments = parser.parse_args()
 
     if arguments.jobs < 1:
@@ -190,6 +197,16 @@ def main() -> int:
             "Test files in different folders have the same name: "
             + ", ".join(same_name)
         )
+
+    for name in arguments.exclude:
+        if name not in names:
+            parser.error(f"argument --exclude: no test file is named {name}")
+
+    files = [file for file in files if file.name not in arguments.exclude]
+
+    # A run that runs nothing would pass.
+    if not files:
+        sys.exit(f"Every test file in {directory} is excluded.")
 
     results = []
 

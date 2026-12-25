@@ -6,7 +6,8 @@
 # tests/manual, which a person runs. tests/manual/passes.toml lists that code,
 # with a fingerprint of it from the last time its suite passed. The automated
 # tests fail when the code no longer has that fingerprint (see
-# tests/test_manual_passes.py), which means that its suite has to be run again.
+# tests/test_manual_passes_recorded.py), which means that its suite has to be
+# run again.
 
 import ast
 import hashlib
@@ -20,11 +21,11 @@ import tomli_w
 
 HEADER = """\
 # The code that only the manual test suites in this folder can test, and the last
-# pass of each suite. tests/test_manual_passes.py fails if the code has changed
-# since then. The suites write the fingerprint, date and commit: don't edit them.
-# The commit is the one that was checked out when the suite passed. The code
-# that passed is the code of the working tree at that time, which may not have
-# been committed yet: the fingerprint is of that code.
+# pass of each suite. tests/test_manual_passes_recorded.py fails if the code has
+# changed since then. The suites write the fingerprint, date and commit: don't
+# edit them. The commit is the one that was checked out when the suite passed. The
+# code that passed is the code of the working tree at that time, which may not
+# have been committed yet: the fingerprint is of that code.
 
 """
 

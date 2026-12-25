@@ -498,6 +498,15 @@ RUNS = {
         },
         ("package/__init__.py",),
     ),
+    # The excluded files are empty, so each would fail if it ran: it runs no test.
+    "excluding": Run(
+        (
+            *("--jobs", "2", "--time-limit", "60"),
+            *("--exclude", "test_2_excluded.py", "--exclude", "test_4_excluded.py"),
+        ),
+        {"test_1_passes.py": PASSING, "test_3_passes.py": PASSING},
+        ("test_2_excluded.py", "package/__init__.py", "package/test_4_excluded.py"),
+    ),
 }
 
 # Runs that must end before a test file is run: the arguments, the test files of
@@ -530,6 +539,18 @@ REFUSED_RUNS = {
         (),
         1,
         r"\ANo test file \(test_\*\.py\) was found in \S+/no folder/project/tests\.\n\Z",
+    ),
+    "excluded name of no file": (
+        ("--exclude", "test_passes.py", "--exclude", "test_missing.py"),
+        ("test_passes.py", "test_also_passes.py"),
+        2,
+        r"error: argument --exclude: no test file is named test_missing\.py\n\Z",
+    ),
+    "every file excluded": (
+        ("--exclude", "test_passes.py", "--exclude", "test_in_a_package.py"),
+        ("test_passes.py", "package/test_in_a_package.py"),
+        1,
+        r"\AEvery test file in \S+/every file excluded/project/tests is excluded\.\n\Z",
     ),
     "jobs 0": (
         ("--jobs", "0"),
@@ -969,6 +990,16 @@ class RunUnitTestsTests(unittest.TestCase):
             "the time limit, or a heretic that hangs keeps running",
         )
 
+    def test_excluded_files_are_not_run(self) -> None:
+        output = self.results["excluding"].result().stdout
+
+        self.assertEqual(
+            re.findall(r"\S*excluded\.py", output),
+            [],
+            "the runner must not run a test file whose name --exclude gives, also "
+            f"one in a package\n\n{output}",
+        )
+
     def test_refused_runs(self) -> None:
         for name, (_, _, status, message) in REFUSED_RUNS.items():
             result = self.results[name].result()
@@ -978,9 +1009,11 @@ class RunUnitTestsTests(unittest.TestCase):
                     (result.returncode, result.stdout),
                     (status, ""),
                     "the runner must not run a test file, and exit with status 2 "
-                    "for an invalid argument, and with status 1 if it finds no "
-                    "test file or test files of the same name, which unittest "
-                    f"cannot run without each other\n\n{result.stderr}",
+                    "for an invalid argument, the name of no test file to exclude "
+                    "among them, and with status 1 if it finds no test file, "
+                    "excludes every test file, or finds test files of the same "
+                    "name, which unittest cannot run without each other"
+                    f"\n\n{result.stderr}",
                 )
                 self.assertRegex(
                     result.stderr, message, "and it must name what is wrong"

@@ -128,4 +128,4 @@ python -m unittest
 
 The **GitHub CI** runs them with `python tests/run_unit_tests.py`: each test file in a process of its own, several at a time, and a file that runs no test or takes longer than 20 minutes fails.
 
-Uploading to Hugging Face needs an account, and some code only runs on NVIDIA GPUs, so they are tested by hand: when `test_manual_passes.py` fails, run the suite in `tests/manual` that it names, as the suite's first lines say, and commit the `tests/manual/passes.toml` that it updates.
+Uploading to Hugging Face needs an account, and some code only runs on NVIDIA GPUs, so they are tested by hand: when `test_manual_passes_recorded.py` fails, run the suite in `tests/manual` that it names, as the suite's first lines say, and commit the `tests/manual/passes.toml` that it updates.

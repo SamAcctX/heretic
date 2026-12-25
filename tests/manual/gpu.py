@@ -4,7 +4,8 @@
 # Tests of the code that only runs on NVIDIA GPUs, which the automated tests
 # can't run: they run on the CPU, with the CPU build of PyTorch that the project
 # installs. Run them on a Linux machine with at least two NVIDIA GPUs whenever
-# tests/test_manual_passes.py reports that the code they guard has changed.
+# tests/test_manual_passes_recorded.py reports that the code they guard has
+# changed.
 # They need the CUDA build of PyTorch, in an environment of its own, so that
 # the project's environment and uv.lock stay as they are:
 #

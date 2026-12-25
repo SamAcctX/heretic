@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, dev]
   pull_request:
     branches: [master]
 
@@ -55,8 +55,9 @@ jobs:
           # Coverage is measured on one Python version only. On Python 3.12,
           # it makes every start of Heretic take several times as long.
           PYTHON: ${{ matrix.python-version == '3.14' && 'coverage run' || 'python' }}
+        # The manual-pass check runs in the job below.
         run: |
-          uv run $PYTHON tests/run_unit_tests.py
+          uv run $PYTHON tests/run_unit_tests.py --exclude test_manual_passes_recorded.py
           uv run $PYTHON tests/run_tests.py 2>&1
 
       - name: Check test coverage
@@ -94,3 +95,23 @@ jobs:
           fi
           echo "Build artifacts found:"
           ls -l dist/
+
+  manual-passes:
+    name: Manual test passes recorded
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      # Fails until the code that only the manual test suites can test has passed
+      # them since it last changed. See tests/README.md.
+      - name: Check that the manual test suites passed
+        run: uv run python -m unittest discover -v -s tests -p test_manual_passes_recorded.py
