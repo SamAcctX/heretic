@@ -16,7 +16,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, NamedTuple, cast
 
-import bitsandbytes.functional as bnb_functional
 import torch
 from bitsandbytes.nn import Params4bit
 from optuna import create_study
@@ -28,6 +27,7 @@ from tiny_model import (
     QUANTIZABLE_SIZES,
     REPACKING_ERROR,
     assert_still_repacked,
+    dequantized_weight,
     repack_4_bit_weights,
     write_tiny_model,
 )
@@ -228,7 +228,7 @@ def adapters(variant: Variant) -> Iterator[Adapter]:
                 quant_state = getattr(weight, "quant_state", None)
 
                 if quant_state is not None:
-                    weight = bnb_functional.dequantize_4bit(weight.data, quant_state)
+                    weight = dequantized_weight(cast(Params4bit, weight))
 
                 yield Adapter(
                     layer,

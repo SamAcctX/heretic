@@ -30,6 +30,7 @@ from tiny_model import (
     QUANTIZABLE_SIZES,
     REPACKING_ERROR,
     assert_still_repacked,
+    dequantized_weight,
     repack_4_bit_weights,
     write_tiny_model,
 )
@@ -193,9 +194,10 @@ def weight_and_bias(module: Linear) -> tuple[Tensor, Tensor]:
     weight = base.weight
 
     if weight.dtype == torch.uint8:
-        # A 4-bit weight is packed. The weight the module computes with
-        # is its output for the identity, without the bias.
-        weight = (base(torch.eye(base.in_features)) - bias).T
+        # A 4-bit weight, dequantized. Its module's output for the identity is the
+        # same, but not on a CPU with AVX512-BF16, where bitsandbytes' kernel rounds
+        # the 4-bit values to bfloat16 first.
+        weight = dequantized_weight(cast(Params4bit, weight))
 
     return weight.detach().float(), bias.detach()
 

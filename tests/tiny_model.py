@@ -4,6 +4,7 @@
 # A tiny random model and prompt files that are built locally, so that tests
 # which run Heretic end to end don't need to download anything.
 
+import copy
 import io
 import itertools
 import re
@@ -16,7 +17,11 @@ from pathlib import Path
 from typing import Any, ClassVar, TypeVar, cast
 
 import torch
-from bitsandbytes.functional import _convert_weight_packed_for_cpu
+from bitsandbytes.functional import (
+    _convert_weight_packed_for_cpu,
+    _convert_weight_packed_for_cpu_inverse,
+    dequantize_4bit,
+)
 from bitsandbytes.nn import Linear4bit, Params4bit
 from pydantic import BaseModel
 from test_chat_template import SYSTEM_TEMPLATE
@@ -75,9 +80,10 @@ def repack_4_bit_weights(model: Model) -> list[tuple[Params4bit, torch.Tensor]]:
     """
     Repacks the weight of every 4-bit layer of the model in place, with the
     function that bitsandbytes calls when a layer first runs on a CPU with
-    AVX512-BF16, and returns each weight with a copy of its repacked data.
-    The function itself needs no AVX512-BF16, but on a CPU without it the
-    layers can't run afterwards.
+    AVX512-BF16, and returns each weight with a copy of its repacked data. On
+    such a CPU, bitsandbytes has already repacked the layers that ran. The
+    function itself needs no AVX512-BF16, but on a CPU without it the layers
+    can't run afterwards.
     """
 
     repacked = []
@@ -85,12 +91,31 @@ def repack_4_bit_weights(model: Model) -> list[tuple[Params4bit, torch.Tensor]]:
     for module in model.model.modules():
         if isinstance(module, Linear4bit):
             weight = cast(Params4bit, module.weight)
-            weight.data, weight.quant_state = _convert_weight_packed_for_cpu(
-                weight.data, weight.quant_state
-            )
+
+            if not getattr(weight.quant_state, "packing_format_for_cpu", False):
+                weight.data, weight.quant_state = _convert_weight_packed_for_cpu(
+                    weight.data, weight.quant_state
+                )
+
             repacked.append((weight, weight.data.clone()))
 
     return repacked
+
+
+def dequantized_weight(weight: Params4bit) -> torch.Tensor:
+    """
+    Returns the 4-bit weight dequantized. A weight that bitsandbytes repacked on
+    a CPU with AVX512-BF16 is first unpacked, on a copy of its quantization state.
+    """
+
+    data, quant_state = weight.data, weight.quant_state
+
+    if getattr(quant_state, "packing_format_for_cpu", False):
+        data, quant_state = _convert_weight_packed_for_cpu_inverse(
+            data, copy.deepcopy(quant_state)
+        )
+
+    return dequantize_4bit(data, quant_state)
 
 
 def assert_still_repacked(
