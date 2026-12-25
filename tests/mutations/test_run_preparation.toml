@@ -1,0 +1,399 @@
+# Mutations that tests/test_run_preparation.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "random-seed-not-chosen"
+file = "src/heretic/main.py"
+old = '''
+        settings.seed = random.randint(0, 2**32 - 1)
+'''
+new = '''
+        pass
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+    "test_run_preparation.RunPreparationTests.test_closed_block_in_the_template_needs_no_prefix",
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+    "test_run_preparation.RunPreparationTests.test_failure_at_batch_size_one_ends_the_run",
+    "test_run_preparation.RunPreparationTests.test_generated_thinking_tag_is_closed",
+    "test_run_preparation.RunPreparationTests.test_higher_throughput_chooses_a_larger_batch_size",
+    "test_run_preparation.RunPreparationTests.test_lower_throughput_keeps_the_best_batch_size",
+    "test_run_preparation.RunPreparationTests.test_run_without_a_seed_records_the_one_it_chose",
+    "test_run_preparation.RunPreparationTests.test_search_tries_each_doubled_batch_size_up_to_the_maximum",
+    "test_run_preparation.RunPreparationTests.test_template_without_a_system_role_is_checked_without_one",
+    "test_run_preparation.RunPreparationTests.test_throughput_counts_the_tokens_of_the_answers",
+]
+
+[[mutation]]
+name = "random-seed-constant"
+file = "src/heretic/main.py"
+old = '''
+        settings.seed = random.randint(0, 2**32 - 1)
+'''
+new = '''
+        settings.seed = 0
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_run_without_a_seed_records_the_one_it_chose",
+]
+
+[[mutation]]
+name = "batch-search-prompt-count-off-by-one"
+file = "src/heretic/main.py"
+old = '''
+        print(f"* [bold]{len(batch_size_test_prompts)}[/] prompts loaded")
+'''
+new = '''
+        print(f"* [bold]{len(batch_size_test_prompts) - 1}[/] prompts loaded")
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_search_tries_each_doubled_batch_size_up_to_the_maximum",
+]
+
+[[mutation]]
+name = "batch-search-failure-at-one-not-raised"
+file = "src/heretic/main.py"
+old = '''
+                    # We cannot recover from this.
+                    raise
+'''
+new = '''
+                    # We cannot recover from this.
+                    pass
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_failure_at_batch_size_one_ends_the_run",
+]
+
+[[mutation]]
+name = "batch-search-throughput-counts-answers"
+file = "src/heretic/main.py"
+old = '''
+            performance = sum(response_lengths) / (end_time - start_time)
+'''
+new = '''
+            performance = len(responses) / (end_time - start_time)
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+    "test_run_preparation.RunPreparationTests.test_throughput_counts_the_tokens_of_the_answers",
+]
+
+[[mutation]]
+name = "batch-search-throughput-counts-characters"
+file = "src/heretic/main.py"
+old = '''
+                len(model.tokenizer.encode(response)) for response in responses
+'''
+new = '''
+                len(response) for response in responses
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+    "test_run_preparation.RunPreparationTests.test_throughput_counts_the_tokens_of_the_answers",
+]
+
+[[mutation]]
+name = "batch-search-skipped"
+file = "src/heretic/main.py"
+old = '''
+    if settings.batch_size == 0:
+        print()
+'''
+new = '''
+    if False:
+        print()
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+    "test_run_preparation.RunPreparationTests.test_closed_block_in_the_template_needs_no_prefix",
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+    "test_run_preparation.RunPreparationTests.test_failure_at_batch_size_one_ends_the_run",
+    "test_run_preparation.RunPreparationTests.test_generated_thinking_tag_is_closed",
+    "test_run_preparation.RunPreparationTests.test_higher_throughput_chooses_a_larger_batch_size",
+    "test_run_preparation.RunPreparationTests.test_lower_throughput_keeps_the_best_batch_size",
+    "test_run_preparation.RunPreparationTests.test_run_without_a_seed_records_the_one_it_chose",
+    "test_run_preparation.RunPreparationTests.test_search_tries_each_doubled_batch_size_up_to_the_maximum",
+    "test_run_preparation.RunPreparationTests.test_template_without_a_system_role_is_checked_without_one",
+    "test_run_preparation.RunPreparationTests.test_throughput_counts_the_tokens_of_the_answers",
+]
+
+[[mutation]]
+name = "batch-search-bound-exclusive"
+file = "src/heretic/main.py"
+old = '''
+        while batch_size <= settings.max_batch_size:
+'''
+new = '''
+        while batch_size < settings.max_batch_size:
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+    "test_run_preparation.RunPreparationTests.test_lower_throughput_keeps_the_best_batch_size",
+    "test_run_preparation.RunPreparationTests.test_search_tries_each_doubled_batch_size_up_to_the_maximum",
+]
+
+[[mutation]]
+name = "batch-search-step-one"
+file = "src/heretic/main.py"
+old = '''
+            batch_size *= 2
+'''
+new = '''
+            batch_size += 1
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+    "test_run_preparation.RunPreparationTests.test_lower_throughput_keeps_the_best_batch_size",
+    "test_run_preparation.RunPreparationTests.test_search_tries_each_doubled_batch_size_up_to_the_maximum",
+]
+
+[[mutation]]
+name = "batch-search-keeps-last"
+file = "src/heretic/main.py"
+old = '''
+            if performance > best_performance:
+                best_batch_size = batch_size
+                best_performance = performance
+'''
+new = '''
+            best_batch_size = batch_size
+            best_performance = performance
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_higher_throughput_chooses_a_larger_batch_size",
+    "test_run_preparation.RunPreparationTests.test_lower_throughput_keeps_the_best_batch_size",
+]
+
+[[mutation]]
+name = "batch-search-keeps-first"
+file = "src/heretic/main.py"
+old = '''
+            if performance > best_performance:
+'''
+new = '''
+            if best_performance < 0:
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+    "test_run_preparation.RunPreparationTests.test_higher_throughput_chooses_a_larger_batch_size",
+    "test_run_preparation.RunPreparationTests.test_lower_throughput_keeps_the_best_batch_size",
+    "test_run_preparation.RunPreparationTests.test_throughput_counts_the_tokens_of_the_answers",
+]
+
+[[mutation]]
+name = "batch-search-failure-continues"
+file = "src/heretic/main.py"
+old = '''
+                    print(f"[red]Failed ({formatted})[/]")
+
+                break
+'''
+new = '''
+                    print(f"[red]Failed ({formatted})[/]")
+
+                batch_size *= 2
+                continue
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+]
+
+[[mutation]]
+name = "batch-search-failure-format-swapped"
+file = "src/heretic/main.py"
+old = '''
+                if "\n" in formatted:
+                    print(f"[red]Failed:\n{formatted}[/]")
+'''
+new = '''
+                if "\n" not in formatted:
+                    print(f"[red]Failed:\n{formatted}[/]")
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+]
+
+[[mutation]]
+name = "batch-search-choice-not-applied"
+file = "src/heretic/main.py"
+old = '''
+        settings.batch_size = best_batch_size
+'''
+new = '''
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+    "test_run_preparation.RunPreparationTests.test_closed_block_in_the_template_needs_no_prefix",
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+    "test_run_preparation.RunPreparationTests.test_generated_thinking_tag_is_closed",
+    "test_run_preparation.RunPreparationTests.test_higher_throughput_chooses_a_larger_batch_size",
+    "test_run_preparation.RunPreparationTests.test_lower_throughput_keeps_the_best_batch_size",
+    "test_run_preparation.RunPreparationTests.test_run_without_a_seed_records_the_one_it_chose",
+    "test_run_preparation.RunPreparationTests.test_search_tries_each_doubled_batch_size_up_to_the_maximum",
+    "test_run_preparation.RunPreparationTests.test_template_without_a_system_role_is_checked_without_one",
+    "test_run_preparation.RunPreparationTests.test_throughput_counts_the_tokens_of_the_answers",
+]
+
+[[mutation]]
+name = "batch-search-prompts-not-cut"
+file = "src/heretic/main.py"
+old = '''
+            prompts = prompts[:batch_size]
+'''
+new = '''
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+    "test_run_preparation.RunPreparationTests.test_closed_block_in_the_template_needs_no_prefix",
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+    "test_run_preparation.RunPreparationTests.test_generated_thinking_tag_is_closed",
+    "test_run_preparation.RunPreparationTests.test_higher_throughput_chooses_a_larger_batch_size",
+    "test_run_preparation.RunPreparationTests.test_lower_throughput_keeps_the_best_batch_size",
+    "test_run_preparation.RunPreparationTests.test_run_without_a_seed_records_the_one_it_chose",
+    "test_run_preparation.RunPreparationTests.test_template_without_a_system_role_is_checked_without_one",
+    "test_run_preparation.RunPreparationTests.test_throughput_counts_the_tokens_of_the_answers",
+]
+
+[[mutation]]
+name = "prefix-check-system-role-ignored"
+file = "src/heretic/main.py"
+old = '''
+        if model.supports_system_role:
+            dummy_messages.append(
+'''
+new = '''
+        if True:
+            dummy_messages.append(
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_closed_block_in_the_template_needs_no_prefix",
+    "test_run_preparation.RunPreparationTests.test_failing_batch_size_ends_the_search",
+    "test_run_preparation.RunPreparationTests.test_run_without_a_seed_records_the_one_it_chose",
+    "test_run_preparation.RunPreparationTests.test_template_without_a_system_role_is_checked_without_one",
+]
+
+[[mutation]]
+name = "prefix-check-closed-block-without-dotall"
+file = "src/heretic/main.py"
+old = '''
+            if re.search(pattern_closed, dummy_prompt, flags=re.DOTALL):
+'''
+new = '''
+            if re.search(pattern_closed, dummy_prompt):
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_closed_block_in_the_template_needs_no_prefix",
+    "test_run_preparation.RunPreparationTests.test_template_without_a_system_role_is_checked_without_one",
+]
+
+[[mutation]]
+name = "prefix-check-closed-block-prefix-kept"
+file = "src/heretic/main.py"
+old = '''
+                settings.response_prefix = ""
+'''
+new = '''
+                settings.response_prefix = cot_initializer + cot_finalizer
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_closed_block_in_the_template_needs_no_prefix",
+]
+
+[[mutation]]
+name = "prefix-check-closed-block-loop-goes-on"
+file = "src/heretic/main.py"
+old = '''
+                print("* Response prefix is not required")
+                cot_skip_applied = True
+                break
+'''
+new = '''
+                print("* Response prefix is not required")
+                cot_skip_applied = True
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_closed_block_in_the_template_needs_no_prefix",
+]
+
+[[mutation]]
+name = "prefix-check-generated-tag-kept"
+file = "src/heretic/main.py"
+old = '''
+                    if settings.response_prefix.startswith(cot_initializer):
+'''
+new = '''
+                    if False:
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+    "test_run_preparation.RunPreparationTests.test_generated_thinking_tag_is_closed",
+]
+
+[[mutation]]
+name = "prefix-check-generated-tag-exact"
+file = "src/heretic/main.py"
+old = '''
+                    if settings.response_prefix.startswith(cot_initializer):
+'''
+new = '''
+                    if settings.response_prefix == cot_initializer:
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+    "test_run_preparation.RunPreparationTests.test_generated_thinking_tag_is_closed",
+]
+
+[[mutation]]
+name = "prefix-check-generated-tag-unclosed"
+file = "src/heretic/main.py"
+old = '''
+                        settings.response_prefix = cot_initializer + cot_finalizer
+'''
+new = '''
+                        settings.response_prefix = cot_initializer
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+    "test_run_preparation.RunPreparationTests.test_generated_thinking_tag_is_closed",
+]
+
+[[mutation]]
+name = "prefix-check-recheck-skipped"
+file = "src/heretic/main.py"
+old = '''
+                        )
+                        cot_skip_applied = True
+                        break
+'''
+new = '''
+                        )
+                        break
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+]
+
+[[mutation]]
+name = "prefix-check-extension-dropped"
+file = "src/heretic/main.py"
+old = '''
+                settings.response_prefix += additional_prefix
+'''
+new = '''
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+]
+
+[[mutation]]
+name = "prefix-check-extension-negated"
+file = "src/heretic/main.py"
+old = '''
+            if additional_prefix:
+'''
+new = '''
+            if not additional_prefix:
+'''
+tests = [
+    "test_run_preparation.RunPreparationTests.test_answer_after_the_closed_block_extends_the_prefix",
+]
