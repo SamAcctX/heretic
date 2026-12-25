@@ -24,7 +24,7 @@ class GuardedCodeTests(unittest.TestCase):
             [],
             "code that only a manual test suite can test must be the code that "
             "last passed that suite: run the suite as its first lines say, and "
-            "commit the tests/manual/passes.toml that it updates",
+            "commit the signed proof of the pass that it writes to tests/manual/proofs",
         )
 
 

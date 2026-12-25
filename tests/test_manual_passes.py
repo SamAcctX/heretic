@@ -2,20 +2,32 @@
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
 import contextlib
+import hashlib
 import io
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
 import tempfile
 import textwrap
+import time
 import tomllib
 import unittest
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import tomli_w
 from manual_passes import (
-    HEADER,
+    NAMESPACE,
     check,
     fingerprint,
+    main,
     passes_file,
+    proof_file,
     require_checkout,
     run_and_record,
 )
@@ -206,6 +218,59 @@ FINGERPRINTS = [
 
 NEVER = "{} has never passed its manual tests: run tests/manual/{}"
 
+NEVER_PASSED = [
+    NEVER.format("src/pkg/alpha.py: send()", "one.py"),
+    NEVER.format('src/pkg/alpha.py: case "upload" of run()', "one.py"),
+    NEVER.format('src/pkg/alpha.py: case "save" of run()', "one_more.py"),
+    NEVER.format("src/pkg/beta.py: measure()", "one_more.py"),
+    NEVER.format('src/pkg/beta.py: case "chat" of run()', "one_more.py"),
+    NEVER.format('src/pkg/beta.py: "if device.is_cuda():" in clear()', "one.py"),
+    NEVER.format(
+        'src/pkg/beta.py: "if device.is_cpu() and used:" in clear()', "one_more.py"
+    ),
+]
+
+NOT_ALLOWED = (
+    "tests/manual/proofs/one.json is not signed by a key in "
+    "tests/manual/allowed_signers, or its signature can't be read"
+)
+
+DOES_NOT_VERIFY = (
+    "the signature of tests/manual/proofs/one.json does not verify: the file was "
+    "changed after it was signed, or the signature is not one of a proof"
+)
+
+SIGNED = (
+    "The pass is proven by tests/manual/proofs/one.json and "
+    "tests/manual/proofs/one.json.sig: commit both.\n"
+)
+
+# How a suite says to sign its proof, after why it isn't signed.
+HOW_TO_SIGN = """
+
+Sign it with your SSH key, in {}, and commit it and tests/manual/proofs/one.json.sig:
+
+    ssh-keygen -Y sign -n heretic-manual-pass -f <key> tests/manual/proofs/one.json
+"""
+
+# The guarded code of the suite one.py, as the messages name it.
+ONE = [
+    "src/pkg/alpha.py: send()",
+    'src/pkg/alpha.py: case "upload" of run()',
+    'src/pkg/beta.py: "if device.is_cuda():" in clear()',
+]
+
+# What a proof says about the machine, for the sample suites.
+MACHINE = {"python": "3.99.0", "torch_cuda": "99.1", "cuda_devices": 3}
+
+# What the proof of a pass on this machine says about it, by default. The
+# project installs the CPU build of PyTorch, with which CUDA sees no device.
+CPU_MACHINE = {
+    "python": ".".join(str(part) for part in sys.version_info[:3]),
+    "torch_cuda": None,
+    "cuda_devices": 0,
+}
+
 CHANGED_SEND = (
     "src/pkg/alpha.py: send() changed since the last manual pass "
     "on 2026-01-02: run tests/manual/one.py"
@@ -307,16 +372,57 @@ SUITES: dict[str, dict[str, Any]] = {
 }
 
 
-def run_suite(root: Path, outcome: str, suite: str, date: str, commit: str) -> bool:
-    tests = type("SampleSuite", (unittest.TestCase,), SUITES[outcome])
+def sample_suite(outcome: str) -> type[unittest.TestCase]:
+    return type("SampleSuite", (unittest.TestCase,), SUITES[outcome])
 
+
+def run_suite(root: Path, outcome: str, suite: str, date: str, commit: str) -> bool:
     # Keeps the report of the sample suite out of the report of these tests.
     with contextlib.redirect_stderr(io.StringIO()):
-        return run_and_record(root, suite, tests, date, commit)
+        return run_and_record(root, suite, sample_suite(outcome), date, commit, MACHINE)
+
+
+def refused(reason: str) -> list[str]:
+    """The messages for the guarded code of one.py if its proof is refused."""
+
+    return [f"{code} has no valid manual pass: {reason}" for code in ONE]
+
+
+def contents(folder: Path) -> dict[str, str]:
+    """The hash of each file in a folder and its subfolders, by its path there."""
+
+    return {
+        path.relative_to(folder).as_posix(): hashlib.sha256(
+            path.read_bytes()
+        ).hexdigest()
+        for path in folder.rglob("*")
+        if path.is_file()
+    }
+
+
+def restore_environment(saved: dict[str, str]) -> None:
+    os.environ.clear()
+    os.environ.update(saved)
 
 
 class ManualPassesTests(unittest.TestCase):
+    # Every message of a check, not only the first that differs.
+    maxDiff = None
+    # Throwaway SSH keys, made for these tests: "owner" is an allowed signer
+    # of the proofs, "stranger" is not.
+    keys: Path
     root: Path
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.keys = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+
+        for name in ("owner", "stranger"):
+            subprocess.run(
+                ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", ""]
+                + ["-f", str(cls.keys / name)],
+                check=True,
+            )
 
     def setUp(self) -> None:
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -327,27 +433,52 @@ class ManualPassesTests(unittest.TestCase):
             tomli_w.dumps({"guarded": [SEND, UPLOAD, SAVE, MEASURE, CHAT, CUDA, CPU]}),
             encoding="utf-8",
         )
+        (self.root / "tests" / "manual" / "allowed_signers").write_text(
+            f"owner@example.com {self.public_key('owner')}\n", encoding="utf-8"
+        )
+
+    def public_key(self, key: str) -> str:
+        """The type and the data of a throwaway public key, without its comment."""
+
+        text = (self.keys / f"{key}.pub").read_text(encoding="utf-8")
+        return " ".join(text.split()[:2])
 
     def write_code(self) -> None:
         (self.root / "src" / "pkg" / "alpha.py").write_text(ALPHA, encoding="utf-8")
         (self.root / "src" / "pkg" / "beta.py").write_text(BETA, encoding="utf-8")
+
+    def sign(self, suite: str, key: str = "owner", namespace: str = NAMESPACE) -> None:
+        path = proof_file(self.root, suite)
+        Path(f"{path}.sig").unlink(missing_ok=True)
+        subprocess.run(
+            ["ssh-keygen", "-Y", "sign", "-n", namespace]
+            + ["-f", str(self.keys / key), str(path)],
+            capture_output=True,
+            check=True,
+        )
+
+    def proof(self, suite: str) -> dict[str, Any]:
+        return json.loads(proof_file(self.root, suite).read_text(encoding="utf-8"))
+
+    def proofs(self) -> dict[str, bytes]:
+        """The files in the folder of the proofs, by name."""
+
+        folder = self.root / "tests" / "manual" / "proofs"
+        return {path.name: path.read_bytes() for path in folder.glob("*")}
 
     def record_passes(self) -> None:
         run_suite(self.root, "every test passes", "one.py", "2026-01-02", "1" * 40)
         run_suite(
             self.root, "the only test passes", "one_more.py", "2026-03-04", "2" * 40
         )
+        self.sign("one.py")
+        self.sign("one_more.py")
 
     def edit(self, file: str, old: str, new: str) -> None:
         path = self.root / "src" / "pkg" / file
         text = path.read_text(encoding="utf-8")
         self.assertEqual(text.count(old), 1, f"{old!r} must be in {file} once")
         path.write_text(text.replace(old, new), encoding="utf-8")
-
-    def entries(self) -> list[dict[str, str]]:
-        return tomllib.loads(passes_file(self.root).read_text(encoding="utf-8"))[
-            "guarded"
-        ]
 
     def test_code_that_has_not_changed_since_its_manual_pass_is_not_reported(
         self,
@@ -579,37 +710,165 @@ class ManualPassesTests(unittest.TestCase):
     def test_code_that_never_passed_its_manual_tests_is_reported(self) -> None:
         self.assertEqual(
             check(self.root),
-            [
-                NEVER.format("src/pkg/alpha.py: send()", "one.py"),
-                NEVER.format('src/pkg/alpha.py: case "upload" of run()', "one.py"),
-                NEVER.format('src/pkg/alpha.py: case "save" of run()', "one_more.py"),
-                NEVER.format("src/pkg/beta.py: measure()", "one_more.py"),
-                NEVER.format('src/pkg/beta.py: case "chat" of run()', "one_more.py"),
-                NEVER.format(
-                    'src/pkg/beta.py: "if device.is_cuda():" in clear()', "one.py"
-                ),
-                NEVER.format(
-                    'src/pkg/beta.py: "if device.is_cpu() and used:" in clear()',
-                    "one_more.py",
-                ),
-            ],
-            "guarded code without a recorded pass must be reported",
+            NEVER_PASSED,
+            "guarded code without a proof of a pass must be reported",
         )
 
-    def test_the_recorded_fingerprint_is_compared_exactly(self) -> None:
+    def test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed(
+        self,
+    ) -> None:
         self.record_passes()
-        entries = self.entries()
-        entries[0]["fingerprint"] = entries[0]["fingerprint"].upper()
-        entries[3]["fingerprint"] = entries[3]["fingerprint"][:-1]
+        added = {"suite": "one.py", "file": "src/pkg/alpha.py", "function": "unguarded"}
         passes_file(self.root).write_text(
-            tomli_w.dumps({"guarded": entries}), encoding="utf-8"
+            tomli_w.dumps(
+                {"guarded": [SEND, UPLOAD, SAVE, MEASURE, CHAT, CUDA, CPU, added]}
+            ),
+            encoding="utf-8",
         )
 
         self.assertEqual(
             check(self.root),
+            [NEVER.format("src/pkg/alpha.py: unguarded()", "one.py")],
+            "code that a suite guards since its last pass has never passed it",
+        )
+
+    def test_the_recorded_fingerprint_is_compared_exactly(self) -> None:
+        self.record_passes()
+
+        for suite, code, change in [
+            ("one.py", "src/pkg/alpha.py: send()", str.upper),
+            ("one_more.py", "src/pkg/beta.py: measure()", lambda value: value[:-1]),
+        ]:
+            proof = self.proof(suite)
+            proof["fingerprints"][code] = change(proof["fingerprints"][code])
+            proof_file(self.root, suite).write_text(json.dumps(proof), encoding="utf-8")
+            self.sign(suite)
+
+        self.assertEqual(
+            check(self.root),
             [CHANGED_SEND, CHANGED_MEASURE],
-            "a recorded fingerprint in other letter case, or only the start of it, "
+            "a fingerprint in a proof in other letter case, or only the start of it, "
             "is not the fingerprint of the code",
+        )
+
+    def test_a_proof_that_was_changed_after_it_was_signed_is_refused(self) -> None:
+        self.record_passes()
+        signed = proof_file(self.root, "one.py").read_text(encoding="utf-8")
+        proof = self.proof("one.py")
+        self.edit("alpha.py", "count=1", "count=3")
+        # The proof made to match the changed code.
+        proof["fingerprints"][ONE[0]] = fingerprint(self.root, SEND)
+
+        for text in [
+            json.dumps(proof, indent=2) + "\n",
+            signed.replace("2026-01-02", "2026-01-03"),
+            signed.replace(" ... ok", " ... FAIL", 1),
+            signed + "\n",
+        ]:
+            with self.subTest(text=text):
+                proof_file(self.root, "one.py").write_text(text, encoding="utf-8")
+
+                self.assertEqual(
+                    check(self.root),
+                    refused(DOES_NOT_VERIFY),
+                    "a proof that was changed after it was signed must be refused, "
+                    "and only the proof of its own suite",
+                )
+
+    def test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused(self) -> None:
+        self.record_passes()
+        self.sign("one.py", key="stranger")
+
+        self.assertEqual(
+            check(self.root),
+            refused(NOT_ALLOWED),
+            "only a signature by a key in tests/manual/allowed_signers counts",
+        )
+
+    def test_a_signature_that_cannot_be_read_is_refused(self) -> None:
+        self.record_passes()
+        signature = Path(f"{proof_file(self.root, 'one.py')}.sig")
+        text = signature.read_text(encoding="utf-8")
+
+        for damaged in ["garbage\n", text[: len(text) // 2]]:
+            with self.subTest(damaged=damaged):
+                signature.write_text(damaged, encoding="utf-8")
+
+                self.assertEqual(
+                    check(self.root),
+                    refused(NOT_ALLOWED),
+                    "a signature that ssh-keygen can't read must be refused, "
+                    "and the refusal must say that it may be unreadable",
+                )
+
+    def test_a_key_allowed_only_for_other_signatures_is_refused(self) -> None:
+        self.record_passes()
+        self.sign("one_more.py", key="stranger")
+        # The owner's key is allowed only for signatures of commits; the
+        # stranger's key, which signed the proof of the other suite, for all.
+        (self.root / "tests" / "manual" / "allowed_signers").write_text(
+            f'owner@example.com namespaces="git" {self.public_key("owner")}\n'
+            f"stranger@example.com {self.public_key('stranger')}\n",
+            encoding="utf-8",
+        )
+
+        self.assertEqual(
+            check(self.root),
+            refused(DOES_NOT_VERIFY),
+            "a key that tests/manual/allowed_signers allows only for other "
+            "signatures, those of commits for example, must not count for a proof",
+        )
+
+    def test_a_signature_for_another_purpose_is_refused(self) -> None:
+        self.record_passes()
+
+        # The namespace of git's signatures of commits, and one that only
+        # starts alike.
+        for namespace in ["git", f"{NAMESPACE}es"]:
+            with self.subTest(namespace=namespace):
+                self.sign("one.py", namespace=namespace)
+
+                self.assertEqual(
+                    check(self.root),
+                    refused(DOES_NOT_VERIFY),
+                    "a signature that the key made for something else, a commit "
+                    "for example, must not count as the signature of a proof",
+                )
+
+    def test_a_proof_without_its_signature_is_refused(self) -> None:
+        self.record_passes()
+        signature = Path(f"{proof_file(self.root, 'one.py')}.sig")
+        signature.unlink()
+
+        self.assertEqual(
+            check(self.root),
+            refused("tests/manual/proofs/one.json is not signed"),
+            "a proof without a signature must be refused",
+        )
+
+        shutil.copy(f"{proof_file(self.root, 'one_more.py')}.sig", signature)
+
+        self.assertEqual(
+            check(self.root),
+            refused(DOES_NOT_VERIFY),
+            "the signature of another proof is not the signature of a proof",
+        )
+
+    def test_a_proof_of_another_suite_is_refused(self) -> None:
+        self.record_passes()
+
+        for ending in ["", ".sig"]:
+            shutil.copy(
+                f"{proof_file(self.root, 'one_more.py')}{ending}",
+                f"{proof_file(self.root, 'one.py')}{ending}",
+            )
+
+        self.assertEqual(
+            check(self.root),
+            refused(
+                "tests/manual/proofs/one.json is a proof of tests/manual/one_more.py"
+            ),
+            "the signed proof of a pass of one suite must not count for another",
         )
 
     def test_guarded_code_that_is_not_found_exactly_once_is_an_error(self) -> None:
@@ -690,30 +949,70 @@ class ManualPassesTests(unittest.TestCase):
         ):
             fingerprint(self.root, CHAT | {"case": "3"})
 
-    def test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran(self) -> None:
-        passed = run_suite(
-            self.root, "every test passes", "one_more.py", "2026-03-04", "2" * 40
-        )
+    def test_a_proof_is_written_for_the_code_of_the_suite_that_ran(self) -> None:
+        guarded = passes_file(self.root).read_bytes()
+        report = io.StringIO()
+
+        with contextlib.redirect_stderr(report):
+            passed = run_and_record(
+                self.root,
+                "one_more.py",
+                sample_suite("every test passes"),
+                "2026-03-04",
+                "2" * 40,
+                MACHINE,
+            )
 
         self.assertIs(passed, True, "a suite of which every test passed has passed")
-        recorded = {"date": "2026-03-04", "commit": "2" * 40}
+        proof = self.proof("one_more.py")
+        results = proof.pop("results")
         self.assertEqual(
-            self.entries(),
-            [
-                SEND,
-                UPLOAD,
-                SAVE | {"fingerprint": FINGERPRINTS[2][1]} | recorded,
-                MEASURE | {"fingerprint": FINGERPRINTS[3][1]} | recorded,
-                CHAT | {"fingerprint": FINGERPRINTS[4][1]} | recorded,
-                CUDA,
-                CPU | {"fingerprint": FINGERPRINTS[6][1]} | recorded,
-            ],
-            "a pass must be recorded with the fingerprint of the code, the date and "
-            "the commit, and only for the code that the suite guards",
+            proof,
+            {
+                "suite": "one_more.py",
+                "commit": "2" * 40,
+                "date": "2026-03-04",
+                "fingerprints": {
+                    'src/pkg/alpha.py: case "save" of run()': FINGERPRINTS[2][1],
+                    "src/pkg/beta.py: measure()": FINGERPRINTS[3][1],
+                    'src/pkg/beta.py: case "chat" of run()': FINGERPRINTS[4][1],
+                    'src/pkg/beta.py: "if device.is_cpu() and used:" in clear()': (
+                        FINGERPRINTS[6][1]
+                    ),
+                },
+                "environment": MACHINE,
+            },
+            "a proof must name the suite, the commit and the date, and hold the "
+            "fingerprints of the code that the suite guards, and of no other code",
         )
-        self.assertTrue(
-            passes_file(self.root).read_text(encoding="utf-8").startswith(HEADER),
-            "the file must start with the explanation of what it is",
+        self.assertEqual(
+            results[:2] + results[3:],
+            [
+                f"test_first ({__name__}.SampleSuite.test_first) ... ok",
+                f"test_second ({__name__}.SampleSuite.test_second) ... ok",
+                "OK",
+            ],
+            "a proof must hold the report of the tests",
+        )
+        self.assertRegex(
+            results[2],
+            r"^Ran 2 tests in \d+\.\d{3}s$",
+            "a proof must hold the number of tests that ran",
+        )
+        self.assertEqual(
+            [line for line in report.getvalue().splitlines() if line.strip("-")],
+            results,
+            "the report of the tests must still be shown",
+        )
+        self.assertEqual(
+            list(self.proofs()),
+            ["one_more.json"],
+            "a pass must write the proof of its own suite, and no signature",
+        )
+        self.assertEqual(
+            passes_file(self.root).read_bytes(),
+            guarded,
+            "a pass must not change the list of the guarded code",
         )
 
     def test_a_new_pass_replaces_the_one_recorded_before(self) -> None:
@@ -722,6 +1021,16 @@ class ManualPassesTests(unittest.TestCase):
         self.edit("beta.py", "device * 2", "device + 2")
 
         run_suite(self.root, "every test passes", "one.py", "2026-05-06", "3" * 40)
+        unsigned = refused("tests/manual/proofs/one.json is not signed")
+
+        self.assertEqual(
+            check(self.root),
+            unsigned[:2] + [CHANGED_MEASURE] + unsigned[2:],
+            "the signature of the proof before must not be taken for one of the "
+            "new proof, and the proof of the other suite must still count",
+        )
+
+        self.sign("one.py")
 
         self.assertEqual(
             check(self.root),
@@ -730,22 +1039,19 @@ class ManualPassesTests(unittest.TestCase):
             "and the code of other suites still is",
         )
         self.assertEqual(
-            [(entry["date"], entry["commit"]) for entry in self.entries()],
-            [("2026-05-06", "3" * 40)] * 2
-            + [("2026-03-04", "2" * 40)] * 3
-            + [("2026-05-06", "3" * 40), ("2026-03-04", "2" * 40)],
-            "a new pass must replace the date and the commit of its suite only",
-        )
-        self.assertEqual(
-            passes_file(self.root).read_text(encoding="utf-8").count(HEADER),
-            1,
-            "the explanation must be at the top of the file once",
+            [
+                (self.proof(suite)["date"], self.proof(suite)["commit"])
+                for suite in ["one.py", "one_more.py"]
+            ],
+            [("2026-05-06", "3" * 40), ("2026-03-04", "2" * 40)],
+            "a new pass must replace the proof of its own suite only",
         )
 
     def test_nothing_is_recorded_unless_every_test_ran_and_passed(self) -> None:
         self.record_passes()
         self.edit("alpha.py", "count=1", "count=3")
-        before = passes_file(self.root).read_bytes()
+        before = self.proofs()
+        folder = proof_file(self.root, "one.py").parent
 
         for outcome in SUITES:
             if outcome in ("every test passes", "the only test passes"):
@@ -753,7 +1059,12 @@ class ManualPassesTests(unittest.TestCase):
 
             with self.subTest(outcome=outcome):
                 # What one sample suite recorded must not fail the others.
-                passes_file(self.root).write_bytes(before)
+                shutil.rmtree(folder)
+                folder.mkdir()
+
+                for name, data in before.items():
+                    (folder / name).write_bytes(data)
+
                 passed = run_suite(self.root, outcome, "one.py", "2026-05-06", "3" * 40)
 
                 self.assertIs(
@@ -762,10 +1073,250 @@ class ManualPassesTests(unittest.TestCase):
                     "a suite has only passed if all its tests ran and passed",
                 )
                 self.assertEqual(
-                    passes_file(self.root).read_bytes(),
+                    self.proofs(),
                     before,
-                    "a suite that has not passed must not record anything",
+                    "a suite that has not passed must not write or remove anything",
                 )
+
+    def isolate_git(self) -> None:
+        """
+        Makes git take no configuration of the user or the machine, which may
+        name another signing key, until the test ends. Nor does it take the
+        repository or the configuration that variables of the caller name: git
+        rebase -x and git hooks set GIT_DIR, for example, which git takes over
+        the folder it runs in.
+        """
+
+        self.addCleanup(restore_environment, dict(os.environ))
+
+        for name in [name for name in os.environ if name.startswith("GIT_")]:
+            del os.environ[name]
+
+        os.environ["HOME"] = str(self.keys)
+        os.environ["GIT_CONFIG_GLOBAL"] = os.devnull
+        os.environ["GIT_CONFIG_NOSYSTEM"] = "1"
+
+    def make_checkout(self, key: str | None) -> str:
+        """
+        Makes the sample project a git checkout with a commit, guarded by the
+        suite one.py alone, and returns the commit. Git takes the given signing
+        key, if any, and nothing else that could name another one.
+        """
+
+        self.isolate_git()
+        passes_file(self.root).write_text(
+            tomli_w.dumps({"guarded": [SEND, UPLOAD, CUDA]}), encoding="utf-8"
+        )
+        git = ["git", "-C", str(self.root)]
+        subprocess.run([*git, "init", "-q"], check=True)
+
+        if key is not None:
+            subprocess.run([*git, "config", "user.signingkey", key], check=True)
+
+        subprocess.run(
+            [*git, "-c", "user.name=Tester", "-c", "user.email=tester@example.com"]
+            + ["-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty"]
+            + ["-m", "Sample"],
+            check=True,
+        )
+
+        return subprocess.run(
+            [*git, "rev-parse", "HEAD"],
+            stdout=subprocess.PIPE,
+            encoding="utf-8",
+            check=True,
+        ).stdout.strip()
+
+    def run_main(self, outcome: str, arguments: list[str]) -> tuple[int, str]:
+        """Runs a sample suite as one.py from the command line."""
+
+        output = io.StringIO()
+
+        with contextlib.redirect_stdout(output):
+            with contextlib.redirect_stderr(io.StringIO()):
+                status = main(self.root, "one.py", sample_suite(outcome), arguments)
+
+        return status, output.getvalue()
+
+    def test_a_pass_is_signed_with_the_key_that_git_names(self) -> None:
+        # Runs after the environment is restored.
+        self.addCleanup(time.tzset)
+        # As git takes it, the path is in the home folder: that of the keys here.
+        commit = self.make_checkout("~/owner")
+        # A time zone in which it is another day than in UTC.
+        hour = datetime.now(UTC).hour
+        os.environ["TZ"] = "<-12>+12" if hour < 12 else "<+14>-14"
+        time.tzset()
+        before = datetime.now(UTC).date().isoformat()
+        result = self.run_main("every test passes", [])
+        after = datetime.now(UTC).date().isoformat()
+
+        self.assertEqual(
+            result,
+            (0, SIGNED),
+            "a pass must be signed with the key of git config user.signingkey",
+        )
+        self.assertEqual(check(self.root), [], "the signed proof must be valid")
+        self.assertEqual(
+            self.proof("one.py")["commit"],
+            commit,
+            "the proof must name the commit that is checked out",
+        )
+        self.assertIn(
+            self.proof("one.py")["date"],
+            {before, after},
+            "the proof must name the date of the pass in UTC",
+        )
+
+    def test_git_variables_of_the_caller_name_no_other_repository(self) -> None:
+        self.isolate_git()
+        # Another repository, which variables of the caller name, as git rebase
+        # -x and git hooks name the repository that they run in.
+        other = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        subprocess.run(["git", "init", "-q", str(other)], check=True)
+        before = contents(other)
+        os.environ["GIT_DIR"] = str(other / ".git")
+        os.environ["GIT_CONFIG_PARAMETERS"] = (
+            f"'user.signingkey'='{self.keys / 'stranger'}'"
+        )
+        self.make_checkout(str(self.keys / "owner"))
+        result = self.run_main("every test passes", [])
+
+        self.assertEqual(
+            contents(other),
+            before,
+            "the tests must not change a repository that the caller's git "
+            "variables name",
+        )
+        self.assertEqual(result, (0, SIGNED), "a pass must be signed")
+        self.assertEqual(
+            check(self.root),
+            [],
+            "a pass must be signed with the key of the sample checkout, not with "
+            "one that the caller's git variables name",
+        )
+
+    def test_a_pass_is_signed_with_the_key_it_is_given(self) -> None:
+        self.make_checkout(str(self.keys / "stranger"))
+        result = self.run_main("every test passes", ["--key", str(self.keys / "owner")])
+
+        self.assertEqual(result, (0, SIGNED), "a pass must be signed")
+        self.assertEqual(
+            check(self.root),
+            [],
+            "a pass must be signed with the key given, not with the one git names",
+        )
+
+    def test_without_a_key_the_suite_says_how_to_sign_its_proof(self) -> None:
+        self.make_checkout(None)
+        result = self.run_main("every test passes", [])
+
+        self.assertEqual(
+            result,
+            (
+                1,
+                "The tests passed, but tests/manual/proofs/one.json is not signed: "
+                "no key was given, and git config user.signingkey names none"
+                + HOW_TO_SIGN.format(self.root),
+            ),
+            "without a key, the suite must fail and say how to sign the proof",
+        )
+        self.assertEqual(
+            check(self.root),
+            refused("tests/manual/proofs/one.json is not signed"),
+            "a proof that is not signed must not count",
+        )
+
+        command = shlex.split(result[1].splitlines()[-1])
+        command[command.index("<key>")] = str(self.keys / "owner")
+        subprocess.run(command, cwd=self.root, capture_output=True, check=True)
+
+        self.assertEqual(
+            check(self.root),
+            [],
+            "the command that the suite shows must sign the proof",
+        )
+
+    def test_a_key_that_fails_to_sign_leaves_the_proof_unsigned(self) -> None:
+        self.make_checkout(str(self.keys / "owner"))
+        status, output = self.run_main(
+            "every test passes", ["--key", str(self.keys / "missing")]
+        )
+        reason, _, instructions = output.partition("\n\nSign it")
+        start = (
+            "The tests passed, but tests/manual/proofs/one.json is not signed: "
+            "ssh-keygen failed:\n\n"
+        )
+
+        self.assertEqual(status, 1, "a suite whose proof isn't signed must fail")
+        self.assertRegex(
+            reason,
+            f"^{re.escape(start)}\\S",
+            "the suite must show why ssh-keygen could not sign the proof",
+        )
+        self.assertEqual(
+            "\n\nSign it" + instructions,
+            HOW_TO_SIGN.format(self.root),
+            "the suite must say how to sign the proof",
+        )
+        self.assertEqual(
+            check(self.root),
+            refused("tests/manual/proofs/one.json is not signed"),
+            "a proof that is not signed must not count",
+        )
+
+    def test_a_suite_that_fails_writes_no_proof(self) -> None:
+        self.make_checkout(str(self.keys / "owner"))
+
+        self.assertEqual(
+            self.run_main("the first test fails", []),
+            (1, ""),
+            "a suite that fails must fail, without signing anything",
+        )
+        self.assertFalse(
+            proof_file(self.root, "one.py").parent.exists(),
+            "a suite that fails must not write a proof",
+        )
+
+    def test_gpu_details_are_in_the_proof_only_if_asked_for(self) -> None:
+        self.make_checkout(str(self.keys / "owner"))
+
+        for arguments, machine in [
+            ([], CPU_MACHINE),
+            (["--gpu-details"], CPU_MACHINE | {"gpus": [], "driver": None}),
+        ]:
+            with self.subTest(arguments=arguments):
+                status, _ = self.run_main("every test passes", arguments)
+
+                self.assertEqual(
+                    (status, self.proof("one.py")["environment"]),
+                    (0, machine),
+                    "a proof must hold only the Python version, the CUDA version of "
+                    "PyTorch and the number of GPUs, unless the names of the GPUs "
+                    "and their driver version are asked for",
+                )
+
+    def test_the_proofs_can_be_checked_from_the_command_line(self) -> None:
+        shutil.copy(ROOT / "tests" / "manual_passes.py", self.root / "tests")
+        script = [sys.executable, str(self.root / "tests" / "manual_passes.py")]
+        never = subprocess.run(
+            script, capture_output=True, encoding="utf-8", check=False
+        )
+        self.record_passes()
+        passed = subprocess.run(
+            script, capture_output=True, encoding="utf-8", check=False
+        )
+
+        self.assertEqual(
+            (never.returncode, never.stdout),
+            (1, "\n".join(NEVER_PASSED) + "\n"),
+            "the check must fail with the problems of the proofs of its checkout",
+        )
+        self.assertEqual(
+            (passed.returncode, passed.stdout),
+            (0, "Every piece of guarded code has a signed manual pass.\n"),
+            "the check must pass if every proof is valid",
+        )
 
 
 class InstalledCodeTests(unittest.TestCase):
@@ -813,23 +1364,16 @@ class InstalledCodeTests(unittest.TestCase):
 
 class GuardedCodeTests(unittest.TestCase):
     def test_passes_file_lists_the_guarded_code(self) -> None:
-        text = passes_file(ROOT).read_text(encoding="utf-8")
-        entries = tomllib.loads(text)["guarded"]
-        recorded = ("fingerprint", "date", "commit")
+        entries = tomllib.loads(passes_file(ROOT).read_text(encoding="utf-8"))[
+            "guarded"
+        ]
 
         self.assertEqual(
-            [
-                {key: value for key, value in entry.items() if key not in recorded}
-                for entry in entries
-            ],
+            entries,
             GUARDED,
             "tests/manual/passes.toml must list exactly the code that only "
-            "a manual test suite can test",
-        )
-        self.assertEqual(
-            text,
-            HEADER + tomli_w.dumps({"guarded": entries}),
-            "tests/manual/passes.toml must be as the manual test suites write it",
+            "a manual test suite can test, and nothing else: the passes are "
+            "in tests/manual/proofs",
         )
 
         for entry in entries:

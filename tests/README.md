@@ -128,4 +128,6 @@ python -m unittest
 
 The **GitHub CI** runs them with `python tests/run_unit_tests.py`: each test file in a process of its own, several at a time, and a file that runs no test or takes longer than 20 minutes fails.
 
-Uploading to Hugging Face needs an account, and some code only runs on NVIDIA GPUs, so they are tested by hand: when `test_manual_passes_recorded.py` fails, run the suite in `tests/manual` that it names, as the suite's first lines say, and commit the `tests/manual/passes.toml` that it updates.
+Uploading to Hugging Face needs an account, and some code only runs on NVIDIA GPUs, so they are tested by hand: when `test_manual_passes_recorded.py` fails, run the suite in `tests/manual` that it names, as the suite's first lines say. If it passes, it writes a proof of the pass to `tests/manual/proofs` and signs it with the SSH key that `git config user.signingkey` names (`--key` names another, `--help` says more). Commit the proof and its `.sig` file with the change.
+
+A reviewer checks the proofs against the code of a change with `uv run tests/manual_passes.py`. Only signatures by a key in `tests/manual/allowed_signers` count. That file, `tests/manual/passes.toml` and `tests/manual_passes.py` decide what the check accepts, in CI too, so a change to any of them needs a maintainer's approval.

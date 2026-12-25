@@ -20,8 +20,9 @@
 #
 # They run Heretic on a tiny model with all GPUs and with the first GPU alone,
 # check what it reports about the GPUs, and call the code whose effect its
-# output doesn't show. If all tests pass, the pass is recorded in passes.toml,
-# which is to be committed with the changed code.
+# output doesn't show. If all tests pass, a signed proof of the pass is written
+# to tests/manual/proofs, which is to be committed with the changed code (see
+# --help for the key it is signed with).
 
 import os
 import re
@@ -32,7 +33,6 @@ import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
-from datetime import UTC, datetime
 from io import StringIO
 from pathlib import Path
 
@@ -46,7 +46,7 @@ from heretic.utils import print_memory_usage
 # The modules below are in the tests folder, one level up.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from manual_passes import require_checkout, run_and_record
+from manual_passes import main, require_checkout
 from tiny_model import write_tiny_model
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -317,22 +317,4 @@ class GpuTests(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    commit = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=ROOT,
-        stdout=subprocess.PIPE,
-        encoding="utf-8",
-        check=True,
-    ).stdout.strip()
-    passed = run_and_record(
-        ROOT,
-        Path(__file__).name,
-        GpuTests,
-        datetime.now(UTC).date().isoformat(),
-        commit,
-    )
-
-    if passed:
-        print("The pass was recorded in tests/manual/passes.toml. Commit that file.")
-
-    sys.exit(0 if passed else 1)
+    sys.exit(main(ROOT, Path(__file__).name, GpuTests))

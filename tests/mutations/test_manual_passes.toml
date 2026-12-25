@@ -1,16 +1,6 @@
 # Mutations that tests/test_manual_passes.py catches. See tests/replay_mutations.py.
 
 [[mutation]]
-name = "passes-file-elsewhere"
-file = "tests/manual_passes.py"
-old = '"manual" / "passes.toml"'
-new = '"manual" / "pass.toml"'
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
-]
-
-[[mutation]]
 name = "describe-case-as-function"
 file = "tests/manual_passes.py"
 old = '''
@@ -21,9 +11,21 @@ new = '''
         return f'''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
@@ -33,55 +35,21 @@ old = "case \"{entry[\"case\"]}\" of {entry[\"function\"]}()'"
 new = "case \"{entry[\"case\"]}\"'"
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-]
-
-[[mutation]]
-name = "describe-without-file"
-file = "tests/manual_passes.py"
-old = '''return f"{entry['file']}: {entry['function']}()"'''
-new = '''return f"{entry['function']}()"'''
-tests = [
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-]
-
-[[mutation]]
-name = "any-function"
-file = "tests/manual_passes.py"
-old = 'if isinstance(node, ast.FunctionDef) and node.name == entry["function"]'
-new = "if isinstance(node, ast.FunctionDef)"
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
-]
-
-[[mutation]]
-name = "function-name-prefix"
-file = "tests/manual_passes.py"
-old = 'and node.name == entry["function"]'
-new = 'and node.name.startswith(entry["function"][:3])'
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
@@ -96,50 +64,9 @@ new = '''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
-]
-
-[[mutation]]
-name = "case-of-any-string"
-file = "tests/manual_passes.py"
-old = '''
-            return found == value
-'''
-new = '''
-            return True
-'''
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
-]
-
-[[mutation]]
-name = "case-of-another-string"
-file = "tests/manual_passes.py"
-old = "return found == value"
-new = "return found != value"
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
 
@@ -150,54 +77,6 @@ old = "return found == value"
 new = "return str(found) == value"
 tests = [
     "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-]
-
-[[mutation]]
-name = "case-pattern-not-a-constant"
-file = "tests/manual_passes.py"
-old = "ast.MatchValue(value=ast.Constant(value=found))"
-new = "ast.MatchValue(value=found)"
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
-]
-
-[[mutation]]
-name = "case-is-any-node"
-file = "tests/manual_passes.py"
-old = '''
-        case _:
-            return False
-'''
-new = '''
-        case _:
-            return True
-'''
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
 
 [[mutation]]
@@ -290,7 +169,8 @@ tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -303,7 +183,7 @@ new = "not min(rows) <= row"
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -316,7 +196,8 @@ new = "not min(rows) < row <= max(rows)"
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
@@ -331,7 +212,7 @@ tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
@@ -349,7 +230,8 @@ tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -372,7 +254,7 @@ old = 'or kind in ("COMMENT", "NL")'
 new = 'or kind in ("COMMENT",)'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -384,7 +266,7 @@ old = 'or kind in ("COMMENT", "NL")'
 new = 'or kind in ("COMMENT", "NL", "NEWLINE")'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -396,7 +278,7 @@ old = 'or kind in ("COMMENT", "NL")'
 new = 'or kind in ("COMMENT", "NL", "STRING")'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
@@ -425,7 +307,7 @@ new = ""
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -437,7 +319,7 @@ old = 'or (kind in ("INDENT", "DEDENT") and row == min(rows))'
 new = 'or (kind in ("DEDENT",) and row == min(rows))'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -450,7 +332,7 @@ new = 'or (kind in ("INDENT",) and row == min(rows))'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -462,7 +344,7 @@ old = 'or (kind in ("INDENT", "DEDENT") and row == min(rows))'
 new = 'or kind in ("INDENT", "DEDENT")'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -474,7 +356,7 @@ old = 'tokens.append(kind if kind == "INDENT" else token.string)'
 new = "tokens.append(token.string)"
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -508,7 +390,8 @@ new = "tokens.append(kind)"
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
@@ -522,7 +405,8 @@ new = "return hashlib.sha256(describe(entry).encode()).hexdigest()"
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
@@ -535,7 +419,7 @@ old = '"\0".join(tokens)'
 new = '"".join(tokens)'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -547,7 +431,7 @@ old = '"\0".join(tokens)'
 new = '"\0".join(sorted(set(tokens)))'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -560,7 +444,7 @@ new = '"\0".join(tokens[:8])'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
@@ -573,7 +457,7 @@ old = '"\0".join(tokens)'
 new = '"\0".join(tokens[:-2])'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
@@ -586,7 +470,7 @@ old = "hashlib.sha256("
 new = "hashlib.sha1("
 tests = [
     "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -784,40 +668,16 @@ tests = [
 ]
 
 [[mutation]]
-name = "never-passed-inverted"
-file = "tests/manual_passes.py"
-old = '''
-        if "fingerprint" not in entry:
-            problems'''
-new = '''
-        if "fingerprint" in entry:
-            problems'''
-tests = [
-    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
-]
-
-[[mutation]]
 name = "never-passed-not-reported"
 file = "tests/manual_passes.py"
-old = '''
-            problems.append(
-                f"{describe(entry)} has never passed its manual tests: run {suite}"
-            )
+old = '''            problems.append(f"{code} has never passed its manual tests: run {suite}")
 '''
-new = '''
-            pass
+new = '''            pass
 '''
 tests = [
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
 ]
 
 [[mutation]]
@@ -826,30 +686,45 @@ file = "tests/manual_passes.py"
 old = "has never passed its manual tests: run {suite}"
 new = "has never passed its manual tests"
 tests = [
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
 ]
 
 [[mutation]]
 name = "comparison-inverted"
 file = "tests/manual_passes.py"
-old = 'elif fingerprint(root, entry) != entry["fingerprint"]:'
-new = 'elif fingerprint(root, entry) == entry["fingerprint"]:'
+old = '''elif fingerprint(root, entry) != proof["fingerprints"].get(code):'''
+new = '''elif fingerprint(root, entry) == proof["fingerprints"].get(code):'''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
     "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
     "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
 
 [[mutation]]
 name = "comparison-case-insensitive"
 file = "tests/manual_passes.py"
-old = 'elif fingerprint(root, entry) != entry["fingerprint"]:'
-new = 'elif fingerprint(root, entry) != entry["fingerprint"].lower():'
+old = '''elif fingerprint(root, entry) != proof["fingerprints"].get(code):'''
+new = '''elif fingerprint(root, entry) != proof["fingerprints"].get(code).lower():'''
 tests = [
     "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
 ]
@@ -857,46 +732,19 @@ tests = [
 [[mutation]]
 name = "comparison-of-the-start"
 file = "tests/manual_passes.py"
-old = 'elif fingerprint(root, entry) != entry["fingerprint"]:'
-new = 'elif not fingerprint(root, entry).startswith(entry["fingerprint"]):'
+old = '''elif fingerprint(root, entry) != proof["fingerprints"].get(code):'''
+new = '''elif not fingerprint(root, entry).startswith(proof["fingerprints"].get(code)):'''
 tests = [
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-]
-
-[[mutation]]
-name = "comparison-dropped"
-file = "tests/manual_passes.py"
-old = 'elif fingerprint(root, entry) != entry["fingerprint"]:'
-new = "elif False:"
-tests = [
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
 ]
 
 [[mutation]]
 name = "change-not-reported"
 file = "tests/manual_passes.py"
-old = '''
-            problems.append(
-                f"{describe(entry)} changed since'''
-new = '''
-            str(
-                f"{describe(entry)} changed since'''
-tests = [
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-]
-
-[[mutation]]
-name = "change-with-commit-as-date"
-file = "tests/manual_passes.py"
-old = '''f"on {entry['date']}: run {suite}"'''
-new = '''f"on {entry['commit']}: run {suite}"'''
+old = '''            problems.append(
+                f"{code} changed since'''
+new = '''            str(
+                f"{code} changed since'''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
@@ -907,8 +755,8 @@ tests = [
 [[mutation]]
 name = "change-without-suite"
 file = "tests/manual_passes.py"
-old = '''f"on {entry['date']}: run {suite}"'''
-new = '''f"on {entry['date']}"'''
+old = '''f"on {proof['date']}: run {suite}"'''
+new = '''f"on {proof['date']}"'''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
@@ -924,59 +772,81 @@ new = '''suite = f"{entry['suite']}"'''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
     "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
 ]
 
 [[mutation]]
 name = "first-entry-skipped"
 file = "tests/manual_passes.py"
-old = '''
-    for entry in read_passes(root)["guarded"]:
-        suite'''
-new = '''
-    for entry in read_passes(root)["guarded"][1:]:
-        suite'''
+old = '''    for entry in entries:
+        code'''
+new = '''    for entry in entries[1:]:
+        code'''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
     "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
 name = "last-entry-skipped"
 file = "tests/manual_passes.py"
-old = '''
-    for entry in read_passes(root)["guarded"]:
-        suite'''
-new = '''
-    for entry in read_passes(root)["guarded"][:-1]:
-        suite'''
+old = '''    for entry in entries:
+        code'''
+new = '''    for entry in entries[:-1]:
+        code'''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
 name = "first-entry-only"
 file = "tests/manual_passes.py"
-old = '''
-    for entry in read_passes(root)["guarded"]:
-        suite'''
-new = '''
-    for entry in read_passes(root)["guarded"][:1]:
-        suite'''
+old = '''    for entry in entries:
+        code'''
+new = '''    for entry in entries[:1]:
+        code'''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
     "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
@@ -991,9 +861,20 @@ new = '''
     return problems[:1]
 '''
 tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
     "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
@@ -1009,10 +890,21 @@ new = '''
 '''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
     "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
@@ -1086,6 +978,7 @@ old = '''
         and result.testsRun > 0'''
 new = "        result.testsRun > 0"
 tests = [
+    "test_manual_passes.ManualPassesTests.test_a_suite_that_fails_writes_no_proof",
     "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
 ]
 
@@ -1182,13 +1075,12 @@ tests = [
 [[mutation]]
 name = "always-recorded"
 file = "tests/manual_passes.py"
-old = '''
-    if passed:
-        data'''
-new = '''
-    if True:
-        data'''
+old = '''    if passed:
+        proof'''
+new = '''    if True:
+        proof'''
 tests = [
+    "test_manual_passes.ManualPassesTests.test_a_suite_that_fails_writes_no_proof",
     "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
 ]
 
@@ -1204,6 +1096,7 @@ new = '''
     return True
 '''
 tests = [
+    "test_manual_passes.ManualPassesTests.test_a_suite_that_fails_writes_no_proof",
     "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
 ]
 
@@ -1219,88 +1112,42 @@ new = '''
     return False
 '''
 tests = [
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-]
-
-[[mutation]]
-name = "recorded-for-other-suites"
-file = "tests/manual_passes.py"
-old = 'if entry["suite"] == suite:'
-new = 'if entry["suite"] != suite:'
-tests = [
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
+    "test_manual_passes.ManualPassesTests.test_gpu_details_are_in_the_proof_only_if_asked_for",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
 name = "suite-compared-by-first-letter"
 file = "tests/manual_passes.py"
-old = 'if entry["suite"] == suite:'
-new = 'if entry["suite"][:1] == suite[:1]:'
-tests = [
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-]
-
-[[mutation]]
-name = "recorded-for-every-suite"
-file = "tests/manual_passes.py"
-old = 'if entry["suite"] == suite:'
-new = "if True:"
-tests = [
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-]
-
-[[mutation]]
-name = "fingerprint-kept"
-file = "tests/manual_passes.py"
-old = '''
-                entry["fingerprint"] = fingerprint(root, entry)
+old = '''if entry["suite"] == suite
 '''
-new = '''
-                entry.setdefault("fingerprint", fingerprint(root, entry))
+new = '''if entry["suite"][:1] == suite[:1]
 '''
 tests = [
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
 ]
 
 [[mutation]]
 name = "date-and-commit-swapped"
 file = "tests/manual_passes.py"
-old = '''
-                entry["date"] = date
-                entry["commit"] = commit
+old = '''            "commit": commit,
+            "date": date,
 '''
-new = '''
-                entry["date"] = commit
-                entry["commit"] = date
+new = '''            "commit": date,
+            "date": commit,
 '''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
     "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-]
-
-[[mutation]]
-name = "header-dropped-in-manual-passes"
-file = "tests/manual_passes.py"
-old = "write_text(HEADER + tomli_w.dumps(data)"
-new = "write_text(tomli_w.dumps(data)"
-tests = [
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
 ]
 
 [[mutation]]
@@ -1366,28 +1213,6 @@ tests = [
 ]
 
 [[mutation]]
-name = "commit-explanation-removed"
-file = "tests/manual/passes.toml"
-old = '''
-# edit them. The commit is the one that was checked out when the suite passed. The
-'''
-new = ""
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-]
-
-[[mutation]]
-name = "explanation-removed"
-file = "tests/manual/passes.toml"
-old = '''
-# The code that only the manual test suites in this folder can test, and the last
-'''
-new = ""
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-]
-
-[[mutation]]
 name = "rows-of-direct-children"
 file = "tests/manual_passes.py"
 old = '''
@@ -1398,7 +1223,8 @@ new = '''
 '''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
@@ -1415,9 +1241,21 @@ new = '''
         return f'''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
@@ -1427,9 +1265,21 @@ old = ":\" in {entry[\"function\"]}()'"
 new = ":\"'"
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
@@ -1439,9 +1289,21 @@ old = '"if {entry["if"]}:"'
 new = '"if:"'
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
     "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
     "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
 ]
 
 [[mutation]]
@@ -1456,55 +1318,9 @@ new = '''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
-]
-
-[[mutation]]
-name = "if-condition-inverted"
-file = "tests/manual_passes.py"
-old = 'ast.unparse(branch.test) == entry["if"]'
-new = 'ast.unparse(branch.test) != entry["if"]'
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
-]
-
-[[mutation]]
-name = "if-only-at-the-top-of-the-function"
-file = "tests/manual_passes.py"
-old = '''
-            for branch in ast.walk(node)
-'''
-new = '''
-            for branch in node.body
-'''
-tests = [
-    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
-    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
-    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
-    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
-    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
-    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
-    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
-    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
 
@@ -1520,7 +1336,7 @@ new = '''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -1533,7 +1349,7 @@ new = "parts = [code]"
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -1546,7 +1362,7 @@ new = "parts = []"
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
@@ -1574,7 +1390,7 @@ new = '''
 '''
 tests = [
     "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
-    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
     "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
     "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
@@ -1655,6 +1471,695 @@ new = '''
 suite = "cuda.py"
 file = "src/heretic/utils.py"
 function = "generate_reproduce_readme"'''
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+]
+
+[[mutation]]
+name = "namespace-renamed"
+file = "tests/manual_passes.py"
+old = '''
+NAMESPACE = "heretic-manual-pass"'''
+new = '''
+NAMESPACE = "heretic-manual-proof"'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
+]
+
+[[mutation]]
+name = "proof-file-named-after-the-whole-suite"
+file = "tests/manual_passes.py"
+old = '''
+/ f"{Path(suite).stem}.json"'''
+new = '''
+/ f"{suite}.json"'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
+]
+
+[[mutation]]
+name = "proofs-in-another-folder"
+file = "tests/manual_passes.py"
+old = '''
+"manual" / "proofs" /'''
+new = '''
+"manual" / "proof" /'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
+]
+
+[[mutation]]
+name = "missing-proof-not-taken-for-never-passed"
+file = "tests/manual_passes.py"
+old = '''
+    if not path.is_file():
+        return None
+
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+]
+
+[[mutation]]
+name = "unsigned-proof-not-refused"
+file = "tests/manual_passes.py"
+old = '''
+    if not signature.is_file():
+        return f"{name} is not signed"
+
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
+]
+
+[[mutation]]
+name = "signer-not-checked"
+file = "tests/manual_passes.py"
+old = '''
+    if found.returncode != 0:
+        return (
+            f"{name} is not signed by a key in tests/manual/allowed_signers, "
+            "or its signature can't be read"
+        )
+
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
+]
+
+[[mutation]]
+name = "principal-with-its-line-break"
+file = "tests/manual_passes.py"
+old = '''
+found.stdout.partition("\n")[0],'''
+new = '''
+found.stdout,'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
+]
+
+[[mutation]]
+name = "signature-not-verified"
+file = "tests/manual_passes.py"
+old = '''
+    if verified.returncode != 0:
+        return (
+            f"the signature of {name} does not verify: the file was changed "
+            "after it was signed, or the signature is not one of a proof"
+        )
+
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+]
+
+[[mutation]]
+name = "verified-for-the-namespace-of-commits"
+file = "tests/manual_passes.py"
+old = '''
+                NAMESPACE,
+                "-s",'''
+new = '''
+                "git",
+                "-s",'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
+]
+
+[[mutation]]
+name = "verified-without-allowed-signers"
+file = "tests/manual_passes.py"
+old = '''
+                "verify",
+                "-f",
+                signers,
+                "-I",
+                found.stdout.partition("\n")[0],
+'''
+new = '''
+                "check-novalidate",
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+]
+
+[[mutation]]
+name = "verified-without-the-proof"
+file = "tests/manual_passes.py"
+old = '''
+            stdin=data,'''
+new = '''
+            stdin=subprocess.DEVNULL,'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
+]
+
+[[mutation]]
+name = "proof-of-another-suite-accepted"
+file = "tests/manual_passes.py"
+old = '''
+    if proof["suite"] != suite:
+        return f"{name} is a proof of tests/manual/{proof['suite']}"
+
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+]
+
+[[mutation]]
+name = "refusal-without-its-reason"
+file = "tests/manual_passes.py"
+old = '''
+f"{code} has no valid manual pass: {proof}"'''
+new = '''
+f"{code} has no valid manual pass"'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_allowed_only_for_other_signatures_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_proof_of_another_suite_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_signed_by_a_key_that_is_not_allowed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_proof_without_its_signature_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_for_another_purpose_is_refused",
+    "test_manual_passes.ManualPassesTests.test_a_signature_that_cannot_be_read_is_refused",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
+]
+
+[[mutation]]
+name = "newly-guarded-code-taken-for-changed"
+file = "tests/manual_passes.py"
+old = '''
+        elif proof is None or code not in proof["fingerprints"]:'''
+new = '''
+        elif proof is None:'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed",
+]
+
+[[mutation]]
+name = "fingerprint-not-compared"
+file = "tests/manual_passes.py"
+old = '''
+        elif fingerprint(root, entry) != proof["fingerprints"].get(code):
+            problems.append(
+                f"{code} changed since the last manual pass "
+                f"on {proof['date']}: run {suite}"
+            )
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "change-dated-by-the-commit"
+file = "tests/manual_passes.py"
+old = '''
+f"on {proof['date']}: run {suite}"'''
+new = '''
+f"on {proof['commit']}: run {suite}"'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "report-not-shown"
+file = "tests/manual_passes.py"
+old = '''
+        sys.stderr.write(s)
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+]
+
+[[mutation]]
+name = "report-not-kept"
+file = "tests/manual_passes.py"
+old = '''
+        return super().write(s)'''
+new = '''
+        return len(s)'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_a_proof_that_was_changed_after_it_was_signed_is_refused",
+]
+
+[[mutation]]
+name = "report-with-lines-of-dashes"
+file = "tests/manual_passes.py"
+old = '''
+if line.strip("-")'''
+new = '''
+if line'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+]
+
+[[mutation]]
+name = "fingerprints-of-every-suite"
+file = "tests/manual_passes.py"
+old = '''
+                if entry["suite"] == suite
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+]
+
+[[mutation]]
+name = "signature-before-kept"
+file = "tests/manual_passes.py"
+old = '''
+        Path(f"{path}.sig").unlink(missing_ok=True)
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+]
+
+[[mutation]]
+name = "environment-not-stored"
+file = "tests/manual_passes.py"
+old = '''
+            "environment": environment,'''
+new = '''
+            "environment": {},'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_proof_is_written_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_gpu_details_are_in_the_proof_only_if_asked_for",
+]
+
+[[mutation]]
+name = "passed-without-tests"
+file = "tests/manual_passes.py"
+old = '''
+        and result.testsRun > 0
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "passed-with-skipped-tests"
+file = "tests/manual_passes.py"
+old = '''
+        and not result.skipped
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "passed-with-expected-failures"
+file = "tests/manual_passes.py"
+old = '''
+        and not result.expectedFailures
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "gpu-details-always"
+file = "tests/manual_passes.py"
+old = '''
+    if gpu_details:
+'''
+new = '''
+    if True:
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_gpu_details_are_in_the_proof_only_if_asked_for",
+]
+
+[[mutation]]
+name = "gpu-details-never"
+file = "tests/manual_passes.py"
+old = '''
+    if gpu_details:
+'''
+new = '''
+    if not gpu_details:
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_gpu_details_are_in_the_proof_only_if_asked_for",
+]
+
+[[mutation]]
+name = "python-version-without-micro"
+file = "tests/manual_passes.py"
+old = '''
+"python": platform.python_version(),'''
+new = '''
+"python": platform.python_version().rpartition(".")[0],'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_gpu_details_are_in_the_proof_only_if_asked_for",
+]
+
+[[mutation]]
+name = "key-option-ignored"
+file = "tests/manual_passes.py"
+old = '''
+        options.key
+'''
+new = '''
+        None
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+]
+
+[[mutation]]
+name = "home-folder-of-the-key-not-expanded"
+file = "tests/manual_passes.py"
+old = '''
+["git", "config", "--path", "user.signingkey"]'''
+new = '''
+["git", "config", "user.signingkey"]'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+]
+
+[[mutation]]
+name = "commit-not-recorded"
+file = "tests/manual_passes.py"
+old = '''
+        commit,
+        environment(options.gpu_details),'''
+new = '''
+        "",
+        environment(options.gpu_details),'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+]
+
+[[mutation]]
+name = "local-date"
+file = "tests/manual_passes.py"
+old = '''
+datetime.now(UTC).date()'''
+new = '''
+datetime.now().date()'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+]
+
+[[mutation]]
+name = "gpu-details-option-ignored"
+file = "tests/manual_passes.py"
+old = '''
+environment(options.gpu_details)'''
+new = '''
+environment(False)'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_gpu_details_are_in_the_proof_only_if_asked_for",
+]
+
+[[mutation]]
+name = "failed-suite-signed"
+file = "tests/manual_passes.py"
+old = '''
+    ):
+        return 1
+
+    if not key:'''
+new = '''
+    ):
+        pass
+
+    if not key:'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_suite_that_fails_writes_no_proof",
+]
+
+[[mutation]]
+name = "empty-key-signed-with"
+file = "tests/manual_passes.py"
+old = '''
+    if not key:'''
+new = '''
+    if key is None:'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
+]
+
+[[mutation]]
+name = "signed-for-the-namespace-of-commits"
+file = "tests/manual_passes.py"
+old = '''
+["ssh-keygen", "-Y", "sign", "-n", NAMESPACE, "-f", key, name]'''
+new = '''
+["ssh-keygen", "-Y", "sign", "-n", "git", "-f", key, name]'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
+]
+
+[[mutation]]
+name = "signed-pass-fails"
+file = "tests/manual_passes.py"
+old = '''
+            return 0
+'''
+new = '''
+            return 1
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
+    "test_manual_passes.ManualPassesTests.test_gpu_details_are_in_the_proof_only_if_asked_for",
+]
+
+[[mutation]]
+name = "signing-error-hidden"
+file = "tests/manual_passes.py"
+old = '''
+reason = f"ssh-keygen failed:\n\n{signed.stderr.strip()}"'''
+new = '''
+reason = "ssh-keygen failed:\n\n"'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+]
+
+[[mutation]]
+name = "unsigned-pass-succeeds"
+file = "tests/manual_passes.py"
+old = '''
+    return 1
+
+
+if __name__'''
+new = '''
+    return 0
+
+
+if __name__'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_key_that_fails_to_sign_leaves_the_proof_unsigned",
+    "test_manual_passes.ManualPassesTests.test_without_a_key_the_suite_says_how_to_sign_its_proof",
+]
+
+[[mutation]]
+name = "signed-outside-the-checkout"
+file = "tests/manual_passes.py"
+old = '''
+            ["ssh-keygen", "-Y", "sign", "-n", NAMESPACE, "-f", key, name],
+            cwd=root,
+'''
+new = '''
+            ["ssh-keygen", "-Y", "sign", "-n", NAMESPACE, "-f", key, name],
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_it_is_given",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_signed_with_the_key_that_git_names",
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
+    "test_manual_passes.ManualPassesTests.test_gpu_details_are_in_the_proof_only_if_asked_for",
+]
+
+[[mutation]]
+name = "command-line-checks-another-folder"
+file = "tests/manual_passes.py"
+old = '''
+check(Path(__file__).resolve().parent.parent)'''
+new = '''
+check(Path(__file__).resolve().parent)'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+]
+
+[[mutation]]
+name = "command-line-exit-status-inverted"
+file = "tests/manual_passes.py"
+old = '''
+sys.exit(1 if problems else 0)'''
+new = '''
+sys.exit(0 if problems else 1)'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+]
+
+[[mutation]]
+name = "command-line-silent-when-valid"
+file = "tests/manual_passes.py"
+old = '''
+or "Every piece of guarded code has a signed manual pass."'''
+new = '''
+or ""'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_the_proofs_can_be_checked_from_the_command_line",
+]
+
+[[mutation]]
+name = "git-variables-of-the-caller-kept"
+file = "tests/test_manual_passes.py"
+old = '''
+        for name in [name for name in os.environ if name.startswith("GIT_")]:
+            del os.environ[name]
+
+'''
+new = '''
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_git_variables_of_the_caller_name_no_other_repository",
+]
+
+[[mutation]]
+name = "passes-file-keeps-a-recorded-fingerprint"
+file = "tests/manual/passes.toml"
+old = '''
+function = "get_nvidia_driver_version"
+'''
+new = '''
+function = "get_nvidia_driver_version"
+fingerprint = "0"
+'''
 tests = [
     "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
 ]
