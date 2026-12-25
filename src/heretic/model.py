@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
+import copy
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from datetime import UTC, datetime
 from typing import Any, TypeAlias, cast
 
+import bitsandbytes.functional as BNB_F
 import torch
+from bitsandbytes.functional import _convert_weight_packed_for_cpu_inverse
 from peft import LoraConfig, PeftModel, PeftModelForCausalLM, get_peft_model
 from torch import FloatTensor, LongTensor, Tensor
 from torch.nn import Module, ModuleList
@@ -46,6 +49,31 @@ def get_attribute(obj: object, path: str) -> Any:
     for name in path.split("."):
         obj = getattr(obj, name)
     return obj
+
+
+def get_float_weight(weight: Tensor) -> Tensor:
+    """
+    Returns the weight in float32, dequantized if it is quantized to 4 bits.
+    """
+
+    quant_state = getattr(weight, "quant_state", None)
+
+    if quant_state is None:
+        return weight.to(torch.float32)
+
+    data = weight.data
+
+    # On a CPU with AVX512-BF16, bitsandbytes repacks a 4-bit weight for its own
+    # kernel the first time the module runs, into a layout that dequantize_4bit
+    # can't read. Undoing that on a copy leaves the module as it is. The scales
+    # went through bfloat16 and are quantized again, so the weight differs
+    # slightly from the one dequantized before the repacking.
+    if getattr(quant_state, "packing_format_for_cpu", False):
+        data, quant_state = _convert_weight_packed_for_cpu_inverse(
+            data, copy.deepcopy(quant_state)
+        )
+
+    return BNB_F.dequantize_4bit(data, quant_state).to(torch.float32)
 
 
 def get_model_class(

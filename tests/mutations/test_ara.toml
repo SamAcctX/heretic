@@ -1,0 +1,40 @@
+# Mutations that tests/test_ara.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "repacking-not-undone-for-ara"
+file = "src/heretic/model.py"
+old = '''
+    if getattr(quant_state, "packing_format_for_cpu", False):
+'''
+new = '''
+    if False:
+'''
+tests = [
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+]
+
+[[mutation]]
+name = "repacking-undone-on-the-module-for-ara"
+file = "src/heretic/model.py"
+old = '''
+            data, copy.deepcopy(quant_state)
+'''
+new = '''
+            data, quant_state
+'''
+tests = [
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+]
+
+[[mutation]]
+name = "repacked-data-dequantized-for-ara"
+file = "src/heretic/model.py"
+old = '''
+    return BNB_F.dequantize_4bit(data, quant_state).to(torch.float32)
+'''
+new = '''
+    return BNB_F.dequantize_4bit(weight.data, quant_state).to(torch.float32)
+'''
+tests = [
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+]

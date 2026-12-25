@@ -1,0 +1,117 @@
+# Mutations that tests/test_abliteration.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "repacking-not-undone-for-abliteration"
+file = "src/heretic/model.py"
+old = '''
+    if getattr(quant_state, "packing_format_for_cpu", False):
+'''
+new = '''
+    if False:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+]
+
+[[mutation]]
+name = "repacking-undone-on-the-module-for-abliteration"
+file = "src/heretic/model.py"
+old = '''
+            data, copy.deepcopy(quant_state)
+'''
+new = '''
+            data, quant_state
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+]
+
+[[mutation]]
+name = "repacked-data-dequantized-for-abliteration"
+file = "src/heretic/model.py"
+old = '''
+    return BNB_F.dequantize_4bit(data, quant_state).to(torch.float32)
+'''
+new = '''
+    return BNB_F.dequantize_4bit(weight.data, quant_state).to(torch.float32)
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+]
+
+[[mutation]]
+name = "unpacked-weights-unpacked-again"
+file = "src/heretic/model.py"
+old = '''
+    if getattr(quant_state, "packing_format_for_cpu", False):
+'''
+new = '''
+    if not getattr(quant_state, "packing_format_for_cpu", False):
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+]
+
+[[mutation]]
+name = "4-bit-weight-not-in-float32"
+file = "src/heretic/model.py"
+old = '''
+    return BNB_F.dequantize_4bit(data, quant_state).to(torch.float32)
+'''
+new = '''
+    return BNB_F.dequantize_4bit(data, quant_state)
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+]
+
+[[mutation]]
+name = "unquantized-weight-not-in-float32"
+file = "src/heretic/model.py"
+old = '''
+        return weight.to(torch.float32)
+'''
+new = '''
+        return weight
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+]
+
+[[mutation]]
+name = "packing-flag-read-without-default"
+file = "src/heretic/model.py"
+old = '''
+    if getattr(quant_state, "packing_format_for_cpu", False):
+'''
+new = '''
+    if quant_state.packing_format_for_cpu:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+]
+
+[[mutation]]
+name = "quant-state-read-without-default"
+file = "src/heretic/model.py"
+old = '''
+    quant_state = getattr(weight, "quant_state", None)
+'''
+new = '''
+    quant_state = weight.quant_state
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_full_normalization_does_not_depend_on_the_random_state",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]

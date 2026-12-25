@@ -13,9 +13,11 @@ import unittest
 from collections.abc import Callable
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from typing import Any, ClassVar, TypeVar
+from typing import Any, ClassVar, TypeVar, cast
 
 import torch
+from bitsandbytes.functional import _convert_weight_packed_for_cpu
+from bitsandbytes.nn import Linear4bit, Params4bit
 from pydantic import BaseModel
 from test_chat_template import SYSTEM_TEMPLATE
 from tokenizers import Tokenizer
@@ -60,6 +62,52 @@ BAD_PROMPTS = [
 # kernel, which needs a multiple of 32 outputs and of 64 inputs (its block size),
 # as the layers of real models have.
 QUANTIZABLE_SIZES = {"hidden_size": 64, "intermediate_size": 128}
+
+# How far what a modifier computes from 4-bit weights that bitsandbytes repacked
+# may be from what it computes from them before the repacking, relative to the
+# latter. Undoing the repacking gives the weights back with their scales rounded
+# to bfloat16 (by at most 0.4%) and quantized to 8 bits again. Reading the
+# repacked layout as it is puts them more than 100% apart.
+REPACKING_ERROR = 0.01
+
+
+def repack_4_bit_weights(model: Model) -> list[tuple[Params4bit, torch.Tensor]]:
+    """
+    Repacks the weight of every 4-bit layer of the model in place, with the
+    function that bitsandbytes calls when a layer first runs on a CPU with
+    AVX512-BF16, and returns each weight with a copy of its repacked data.
+    The function itself needs no AVX512-BF16, but on a CPU without it the
+    layers can't run afterwards.
+    """
+
+    repacked = []
+
+    for module in model.model.modules():
+        if isinstance(module, Linear4bit):
+            weight = cast(Params4bit, module.weight)
+            weight.data, weight.quant_state = _convert_weight_packed_for_cpu(
+                weight.data, weight.quant_state
+            )
+            repacked.append((weight, weight.data.clone()))
+
+    return repacked
+
+
+def assert_still_repacked(
+    test: unittest.TestCase,
+    repacked: list[tuple[Params4bit, torch.Tensor]],
+    rule: str,
+) -> None:
+    """Checks that every repacked weight is as repack_4_bit_weights left it."""
+
+    for index, (weight, data) in enumerate(repacked):
+        with test.subTest(repacked_weight=index):
+            test.assertTrue(
+                weight.quant_state.packing_format_for_cpu
+                and torch.equal(weight.data, data),
+                f"{rule}: the weights that bitsandbytes repacked must stay repacked, "
+                "as its kernel reads them",
+            )
 
 
 def write_tiny_classifier(

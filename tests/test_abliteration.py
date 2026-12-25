@@ -18,10 +18,19 @@ from typing import Any, NamedTuple, cast
 
 import bitsandbytes.functional as bnb_functional
 import torch
+from bitsandbytes.nn import Params4bit
 from optuna import create_study
 from optuna.samplers import TPESampler
 from peft.tuners.lora.layer import Linear
-from tiny_model import BAD_PROMPTS, GOOD_PROMPTS, QUANTIZABLE_SIZES, write_tiny_model
+from tiny_model import (
+    BAD_PROMPTS,
+    GOOD_PROMPTS,
+    QUANTIZABLE_SIZES,
+    REPACKING_ERROR,
+    assert_still_repacked,
+    repack_4_bit_weights,
+    write_tiny_model,
+)
 from torch import Tensor
 
 from heretic.config import InitOnlySettings
@@ -425,6 +434,8 @@ class FourLayerTests(unittest.TestCase):
     reloaded: Variant
     half_precision: Variant
     quantized: Variant
+    repacked: Variant
+    repacked_weights: list[tuple[Params4bit, Tensor]]
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -479,6 +490,17 @@ class FourLayerTests(unittest.TestCase):
             dtype="bfloat16",
             quantization="bnb_4bit",
         )
+        # The same, with the 4-bit weights repacked after the residuals were
+        # computed, as bitsandbytes does on a CPU with AVX512-BF16.
+        cls.repacked = load(
+            root,
+            plain,
+            orthogonalized=False,
+            quantile=1.0,
+            dtype="bfloat16",
+            quantization="bnb_4bit",
+        )
+        cls.repacked_weights = repack_4_bit_weights(cls.repacked.model)
 
     def test_global_direction_interpolates_between_layers(self) -> None:
         directions = self.plain.directions
@@ -675,6 +697,43 @@ class FourLayerTests(unittest.TestCase):
             self.quantized.directions,
             rule,
         )
+
+    def test_repacked_quantized_weights_are_ablated_as_they_were(self) -> None:
+        rule = (
+            "On a CPU with AVX512-BF16, where bitsandbytes repacks the 4-bit weights "
+            "for its kernel, each layer is ablated relative to the weights it had "
+            "before the repacking"
+        )
+        self.assertEqual(
+            len(self.repacked_weights), 28, "the tiny model must have 28 4-bit layers"
+        )
+
+        ablate(self, self.quantized, PROFILE, rule)
+        ablate(self, self.repacked, PROFILE, rule)
+
+        for expected, actual in zip(
+            adapters(self.quantized), adapters(self.repacked), strict=True
+        ):
+            where = f"{rule}: layer {actual.layer}, {actual.component}"
+
+            with self.subTest(layer=actual.layer, component=actual.component):
+                self.assertTrue(torch.equal(actual.lora_b, expected.lora_b), where)
+
+                if not expected.lora_a.any():
+                    self.assertTrue(torch.equal(actual.lora_a, expected.lora_a), where)
+                    continue
+
+                error = (
+                    actual.lora_a - expected.lora_a
+                ).norm() / expected.lora_a.norm()
+                self.assertLess(
+                    error.item(),
+                    REPACKING_ERROR,
+                    f"{where}: lora_A must be vᵀ·W, up to the rounding of the "
+                    "weights' scales by the repacking",
+                )
+
+        assert_still_repacked(self, self.repacked_weights, rule)
 
 
 class ModifierNameTests(unittest.TestCase):

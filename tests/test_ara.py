@@ -12,18 +12,27 @@ import re
 import tempfile
 import unittest
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, ClassVar, cast
 
 import torch
 import torch.linalg as LA
 import torch.nn.functional as F
+from bitsandbytes.nn import Params4bit
 from optuna import create_study
 from optuna.distributions import FloatDistribution, IntDistribution
 from peft.tuners.lora.layer import Linear
 from safetensors.torch import load_file, save_file
-from tiny_model import BAD_PROMPTS, GOOD_PROMPTS, QUANTIZABLE_SIZES, write_tiny_model
+from tiny_model import (
+    BAD_PROMPTS,
+    GOOD_PROMPTS,
+    QUANTIZABLE_SIZES,
+    REPACKING_ERROR,
+    assert_still_repacked,
+    repack_4_bit_weights,
+    write_tiny_model,
+)
 from torch import Tensor
 
 from heretic.config import InitOnlySettings
@@ -103,6 +112,17 @@ VARIANTS = {
     ),
 }
 
+# The 4-bit variant, printing its losses, for the repacked weights.
+REPACKED = Variant(
+    "plain",
+    6,
+    6,
+    "bnb_4bit",
+    "bfloat16",
+    {"preserve_row_magnitudes": True, "print_loss": True, **ONE_ITERATION},
+    Parameters(0, 4, 0.5, 0.5, 0.0, 2),
+)
+
 LOSS_LINE = re.compile(r"\[(\d+)/(\S+)/(\d+)\] Step: (\d+), Loss: (-?\d+\.\d{6})")
 PROMPT_COUNT_LINE = re.compile(r"^\* (\d+) prompts loaded$", re.MULTILINE)
 # The styles Rich renders when the tests run in a terminal.
@@ -121,6 +141,8 @@ class Run:
     init_printed: str
     # What modify_model printed.
     printed: str
+    # The 4-bit weights repacked after init, with a copy of their repacked data.
+    repacked_weights: list[tuple[Params4bit, Tensor]] = field(default_factory=list)
 
 
 def prompts(texts: list[str], count: int) -> str:
@@ -256,10 +278,13 @@ class ARATests(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.runs.clear()
 
-    def build_run(self, name: str) -> Run:
-        """Initializes ARA on the variant's own model and modifies the model once."""
+    def build_run(self, variant: Variant, repacked: bool = False) -> Run:
+        """
+        Initializes ARA on the variant's own model and modifies the model once. If
+        `repacked`, the 4-bit weights are repacked in between, as bitsandbytes does
+        on a CPU with AVX512-BF16 when a layer runs.
+        """
 
-        variant = VARIANTS[name]
         settings = InitOnlySettings.model_validate(
             {
                 "model": str(self.directory / variant.model / "tiny-model"),
@@ -301,11 +326,19 @@ class ARATests(unittest.TestCase):
         ):
             ara.init(context)
 
+        repacked_weights = repack_4_bit_weights(model) if repacked else []
+
         with contextlib.redirect_stdout(printed):
             ara.modify_model(context, variant.parameters)
 
         return Run(
-            variant, model, ara, context, init_printed.getvalue(), printed.getvalue()
+            variant,
+            model,
+            ara,
+            context,
+            init_printed.getvalue(),
+            printed.getvalue(),
+            repacked_weights,
         )
 
     def run_variant(self, name: str) -> Run:
@@ -316,7 +349,7 @@ class ARATests(unittest.TestCase):
         """
 
         if name not in self.runs:
-            self.runs[name] = self.build_run(name)
+            self.runs[name] = self.build_run(VARIANTS[name])
 
         return self.runs[name]
 
@@ -638,6 +671,40 @@ class ARATests(unittest.TestCase):
                             "gradient",
                         )
 
+    def test_repacked_4_bit_weights_are_read_as_they_were(self) -> None:
+        """On a CPU with AVX512-BF16, where bitsandbytes repacks the 4-bit weights for its kernel, ARA must start from the loss of the weights the modules had before the repacking."""
+
+        rule = (
+            "ARA must start from the loss of the weights that a 4-bit module had "
+            "before bitsandbytes repacked them"
+        )
+        run = self.build_run(REPACKED)
+        repacked = self.build_run(REPACKED, repacked=True)
+        self.assertEqual(
+            len(repacked.repacked_weights),
+            28,
+            "the tiny model must have 28 4-bit layers",
+        )
+
+        for layer, component, index, module, _ in modules(run):
+            A, B = adapter(module)
+            expected = reference_loss(
+                run, layer, component, index, A, torch.zeros_like(B), True
+            ).item()
+            losses = printed_losses(repacked, layer, component, index)
+
+            with self.subTest(layer=layer, component=component):
+                self.assertEqual(len(losses), 1, f"{rule}: one step, one loss")
+                error = abs(losses[0] - expected) / abs(expected)
+                self.assertLess(
+                    error,
+                    REPACKING_ERROR,
+                    f"{rule}, up to the rounding of their scales by the repacking: "
+                    f"{losses[0]} instead of {expected}",
+                )
+
+        assert_still_repacked(self, repacked.repacked_weights, rule)
+
     def test_no_gradients_are_left_on_the_model(self) -> None:
         """ARA must free the gradients it computed, which would otherwise stay on the model."""
 
@@ -660,7 +727,7 @@ class ARATests(unittest.TestCase):
         """reset_model must leave every module a zero adapter of the rank lora_rank sets, also after the adapters were merged."""
 
         # A run of its own: the reset changes the model.
-        run = self.build_run("row-normalized")
+        run = self.build_run(VARIANTS["row-normalized"])
         rank = run.ara.settings.lora_rank
 
         for case in ["after a modification", "after a merge"]:
