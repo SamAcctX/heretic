@@ -30,7 +30,7 @@ from datasets import (
     enable_progress_bars,
 )
 from datasets.exceptions import DataFilesNotFoundError
-from heretic_cli import check_run, run_heretic, start_runs
+from heretic_cli import check_run, run_heretic, run_result, start_runs
 from tiny_model import write_tiny_model
 
 from heretic.config import InitOnlySettings, SingleDatasetSpecification
@@ -38,6 +38,9 @@ from heretic.errors import ConfigurationError
 from heretic.utils import Prompt, load_prompts
 
 GLOBAL_SYSTEM_PROMPT = "Global system prompt."
+
+# A repo ID of the right form, which can't be found offline.
+HUB_DATASET = "nonexistent-user/nonexistent-prompts"
 
 
 def expected(*users: str, system: str = GLOBAL_SYSTEM_PROMPT) -> list[Prompt]:
@@ -817,7 +820,7 @@ class DatasetSpecificationCliTests(unittest.TestCase):
     The errors of a dataset specification end the real CLI with exit status 2 and
     one line that says what is wrong, without a traceback. The specifications are
     loaded by different callers: the response prefix test, the modifier, and two
-    scorers.
+    scorers. One more run reads a Hub dataset offline.
     """
 
     runs: dict[str, Future[subprocess.CompletedProcess[str]]]
@@ -889,6 +892,14 @@ class DatasetSpecificationCliTests(unittest.TestCase):
                     f'dataset = "{cls.saved_none}"\nsplit = "train"\ncolumn = "text"',
                 ),
             },
+            # Heretic runs offline, and the dataset is not in the cache.
+            "unpinned Hub dataset offline": {
+                "config.toml": replace(
+                    f'[modifier.Abliteration.good_prompts]\ndataset = "{good}"',
+                    "[modifier.Abliteration.good_prompts]\n"
+                    f'dataset = "{HUB_DATASET}"\nsplit = "train"\ncolumn = "text"',
+                ),
+            },
         }
         cls.runs = start_runs(
             cls,
@@ -943,6 +954,36 @@ class DatasetSpecificationCliTests(unittest.TestCase):
             "empty file",
             "a prompt file without prompts must exit with status 2 and say so",
             "The dataset empty.txt contains no prompts",
+        )
+
+    def test_unpinned_hub_dataset_offline(self) -> None:
+        rule = (
+            "a Hub dataset without a commit, whose latest commit can't be fetched, "
+            "must get a warning that names the dataset and the cause and says that "
+            "its version is not pinned, and then still be read"
+        )
+        result = run_result(self, self.runs["unpinned Hub dataset offline"], rule)
+        # Rich wraps the long lines.
+        output = " ".join(result.stdout.split())
+        self.assertRegex(
+            output,
+            re.escape(
+                f"Loading good prompts from {HUB_DATASET}... Warning: Could not fetch "
+                f"the latest commit hash for dataset {HUB_DATASET} (Cannot reach "
+                f"https://huggingface.co/api/datasets/{HUB_DATASET}: offline mode is "
+                "enabled."
+            )
+            + ".*?"
+            + re.escape("). The dataset version will not be pinned."),
+            rule,
+        )
+        # Reading it fails too, offline. How heretic reports that is not what
+        # this test is about.
+        self.assertNotEqual(result.returncode, 0, f"{rule}\n\n{result.stdout}")
+        self.assertIn(
+            f"Couldn't reach '{HUB_DATASET}' on the Hub (OfflineModeIsEnabled)",
+            output,
+            f"{rule}, and then tried",
         )
 
     def test_missing_value_of_a_saved_dataset(self) -> None:

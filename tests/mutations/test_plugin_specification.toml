@@ -956,6 +956,8 @@ tests = [
     "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
     "test_plugin_specification.LoadPluginTests.test_plugins_are_loaded",
     "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_from_a_file_is_named_by_its_class",
+    "test_plugin_specification.PluginSpecificationCliTests.test_scorer_from_a_file_reads_the_residuals",
 ]
 
 [[mutation]]
@@ -1011,4 +1013,82 @@ tests = [
     "test_plugin_specification.PluginSpecificationCliTests.test_interrupted_import",
     "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
     "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "modifier-named-by-module"
+file = "src/heretic/modifier.py"
+old = '''
+        return self.__class__.__name__
+'''
+new = '''
+        return self.__class__.__module__
+'''
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_from_a_file_is_named_by_its_class",
+]
+
+[[mutation]]
+name = "modifier-named-by-base-class"
+file = "src/heretic/modifier.py"
+old = '''
+        return self.__class__.__name__
+'''
+new = '''
+        return Modifier.__name__
+'''
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_from_a_file_is_named_by_its_class",
+]
+
+[[mutation]]
+name = "context-residuals-are-logits"
+file = "src/heretic/plugin.py"
+old = '''
+        return self._model.get_residuals_batched(prompts)
+'''
+new = '''
+        return self._model.get_logits_batched(prompts)
+'''
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_scorer_from_a_file_reads_the_residuals",
+]
+
+[[mutation]]
+name = "context-residuals-of-the-first-prompt"
+file = "src/heretic/plugin.py"
+old = '''
+        return self._model.get_residuals_batched(prompts)
+'''
+new = '''
+        return self._model.get_residuals_batched(prompts[:1])
+'''
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_scorer_from_a_file_reads_the_residuals",
+]
+
+[[mutation]]
+name = "context-residuals-winsorized"
+file = "src/heretic/plugin.py"
+old = '''
+        return self._model.get_residuals_batched(prompts)
+'''
+new = '''
+        return self._model.get_residuals_batched(prompts, winsorization_quantile=0.5)
+'''
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_scorer_from_a_file_reads_the_residuals",
+]
+
+[[mutation]]
+name = "context-residuals-mean"
+file = "src/heretic/plugin.py"
+old = '''
+        return self._model.get_residuals_batched(prompts)
+'''
+new = '''
+        return self._model.get_residuals_mean(prompts)
+'''
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_scorer_from_a_file_reads_the_residuals",
 ]

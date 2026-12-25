@@ -87,6 +87,7 @@ tests = [
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_absolute_path_with_split",
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_unpinned_hub_dataset_offline",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
@@ -155,6 +156,7 @@ tests = [
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_unpinned_hub_dataset_offline",
     "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
@@ -766,6 +768,7 @@ tests = [
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_unpinned_hub_dataset_offline",
     "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
@@ -1157,6 +1160,7 @@ new = '''
 tests = [
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_unpinned_hub_dataset_offline",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
@@ -1587,6 +1591,7 @@ tests = [
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_absolute_path_with_split",
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
     "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_unpinned_hub_dataset_offline",
     "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
     "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
@@ -1980,4 +1985,46 @@ tests = [
     "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
     "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
     "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "dataset-pin-check-inverted"
+file = "src/heretic/utils.py"
+old = '''
+            if specification.commit is None:
+'''
+new = '''
+            if specification.commit is not None:
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_unpinned_hub_dataset_offline",
+]
+
+[[mutation]]
+name = "dataset-pin-failure-raised"
+file = "src/heretic/utils.py"
+old = '''
+                    # offer during upload.
+                    print(
+'''
+new = '''
+                    # offer during upload.
+                    raise error
+                    print(
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_unpinned_hub_dataset_offline",
+]
+
+[[mutation]]
+name = "dataset-pin-warning-without-cause"
+file = "src/heretic/utils.py"
+old = '''
+for dataset [bold]{path}[/] ({error}). "
+'''
+new = '''
+for dataset [bold]{path}[/]. "
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_unpinned_hub_dataset_offline",
 ]

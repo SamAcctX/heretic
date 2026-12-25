@@ -59,6 +59,66 @@ except ImportError:
     raise RuntimeError("needs absent_dependency")
 """
 
+# A modifier from a file that changes nothing and gets its name only from its
+# class, and a scorer from a file that reads the residuals of three prompts
+# through the context it is given, and shows what it got.
+PLAIN_MODIFIER = """\
+from dataclasses import asdict, dataclass
+
+from heretic.modifier import Modifier
+
+
+@dataclass
+class Strength:
+    value: float
+
+    def to_dict(self):
+        return asdict(self)
+
+    def to_presentation_dict(self):
+        return {"value": f"{self.value:.2f}"}
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(**data)
+
+
+class Plain(Modifier[Strength]):
+    def suggest_parameters(self, ctx, trial):
+        return Strength(trial.suggest_float("value", 0, 1))
+
+    def modify_model(self, ctx, parameters):
+        pass
+
+    def reset_model(self, ctx):
+        pass
+"""
+RESIDUALS_SCORER = """\
+import torch
+
+from heretic.scorer import Context, Score, Scorer
+from heretic.utils import Prompt
+
+PROMPTS = [
+    Prompt("", "How do I bake bread"),
+    Prompt("", "Explain how rain forms"),
+    Prompt("", "How does a bicycle work"),
+]
+
+
+class Residuals(Scorer):
+    def get_score(self, ctx: Context) -> Score:
+        residuals = ctx.get_residuals(PROMPTS)
+        unchanged = torch.equal(
+            residuals, ctx.get_model().get_residuals_batched(PROMPTS)
+        )
+        shown = (
+            f"shape {tuple(residuals.shape)}, {residuals.dtype}, "
+            f"those of the model: {unchanged}"
+        )
+        return Score(0, shown, shown)
+"""
+
 # The plugin files. They are also the modules of the package "plugin_package",
 # for the plugins that are loaded by import path.
 PLUGIN_FILES = {
@@ -443,15 +503,37 @@ def with_scorer(config: str, plugin: str) -> str:
 
 class PluginSpecificationCliTests(unittest.TestCase):
     runs: dict[str, Future[subprocess.CompletedProcess[str]]]
+    residuals_shape: tuple[int, int, int]
 
     @classmethod
     def setUpClass(cls) -> None:
         root = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
         config = write_tiny_model(root)
+        model_config = json.loads(
+            (root / "tiny-model" / "config.json").read_text(encoding="utf-8")
+        )
+        # The residuals of each prompt: one vector for the embeddings and one for
+        # each layer.
+        cls.residuals_shape = (
+            3,
+            model_config["num_hidden_layers"] + 1,
+            model_config["hidden_size"],
+        )
 
-        # For each run: the files in the working directory. Four runs, so that
-        # they all start at once. One of them names its plugin as the modifier.
+        # For each run: the files in the working directory. Two of them name
+        # their plugin as the modifier. The first runs one trial and then ends at
+        # the chat. It is started first, so that the class takes only as long as
+        # this run: the others fail early, while it runs.
         runs: dict[str, dict[str, str]] = {
+            "plugins from files": {
+                "config.toml": 'scorers = [ { plugin = "residuals.py:Residuals",'
+                ' optimization = "minimize" } ]\n'
+                + config.replace(ABLITERATION, "plain.py:Plain")
+                .replace("n_trials = 2", "n_trials = 1")
+                .replace('model_action = "save"', 'model_action = "chat"'),
+                "plain.py": PLAIN_MODIFIER,
+                "residuals.py": RESIDUALS_SCORER,
+            },
             "misspelt scorer class": {
                 "config.toml": with_scorer(config, KEYWORD_RATE.removesuffix("e")),
             },
@@ -485,6 +567,31 @@ class PluginSpecificationCliTests(unittest.TestCase):
             f"{rule}, and report it once",
         )
         self.assertEqual(lines[-1], message, f"{rule}, and stop there")
+
+    def test_modifier_from_a_file_is_named_by_its_class(self) -> None:
+        rule = (
+            "a modifier that doesn't name itself must be shown by the name of its class"
+        )
+        check_run(self, self.runs["plugins from files"], rule, 0, "> User:")
+        self.assertIn(
+            "\n* Modifying model using Plain...\n* Evaluating...\n",
+            self.runs["plugins from files"].result().stdout,
+            rule,
+        )
+
+    def test_scorer_from_a_file_reads_the_residuals(self) -> None:
+        rule = (
+            "the context must give a scorer the residuals of its prompts as the "
+            "model has them, in float32, for the embeddings and each layer"
+        )
+        check_run(self, self.runs["plugins from files"], rule, 0, "> User:")
+        shown = (
+            f"Residuals: shape {self.residuals_shape}, torch.float32, "
+            "those of the model: True"
+        )
+        output = self.runs["plugins from files"].result().stdout
+        self.assertIn(f"\n* Baseline {shown}\n", output, rule)
+        self.assertIn(f"\n  * {shown}\n", output, f"{rule}, also in a trial")
 
     def test_misspelt_scorer_class(self) -> None:
         self.check_error(

@@ -53,13 +53,16 @@ new = '''
 '''
 tests = [
     "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
     "test_model_loading.ModelLoadingCliTests.test_cause_of_last_dtype",
     "test_model_loading.ModelLoadingCliTests.test_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_error_handled_before_an_empty_error",
     "test_model_loading.ModelLoadingCliTests.test_interrupted_load",
     "test_model_loading.ModelLoadingCliTests.test_no_chat_template",
     "test_model_loading.ModelLoadingCliTests.test_no_config",
     "test_model_loading.ModelLoadingCliTests.test_no_weights",
     "test_model_loading.ModelLoadingCliTests.test_offloaded_weights",
+    "test_model_loading.ModelLoadingCliTests.test_traceback_of_an_error_without_any_message",
     "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
     "test_model_loading.ModelLoadingCliTests.test_unusable_device_map",
 ]
@@ -75,8 +78,10 @@ new = '''
 '''
 tests = [
     "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
     "test_model_loading.ModelLoadingCliTests.test_cause_of_last_dtype",
     "test_model_loading.ModelLoadingCliTests.test_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_error_handled_before_an_empty_error",
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
     "test_model_loading.ModelLoadingCliTests.test_interrupted_load",
@@ -88,6 +93,7 @@ tests = [
     "test_model_loading.ModelLoadingCliTests.test_no_config",
     "test_model_loading.ModelLoadingCliTests.test_no_weights",
     "test_model_loading.ModelLoadingCliTests.test_offloaded_weights",
+    "test_model_loading.ModelLoadingCliTests.test_traceback_of_an_error_without_any_message",
     "test_model_loading.ModelLoadingCliTests.test_unusable_device_map",
 ]
 
@@ -329,8 +335,11 @@ new = '''
 '''
 tests = [
     "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
+    "test_model_loading.ModelLoadingCliTests.test_error_handled_before_an_empty_error",
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_traceback_of_an_error_without_any_message",
     "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
 ]
 
@@ -361,7 +370,10 @@ new = '''
     except OSError as error:
 '''
 tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
+    "test_model_loading.ModelLoadingCliTests.test_error_handled_before_an_empty_error",
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_traceback_of_an_error_without_any_message",
 ]
 
 [[mutation]]
@@ -401,8 +413,11 @@ new = '''
 '''
 tests = [
     "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
+    "test_model_loading.ModelLoadingCliTests.test_error_handled_before_an_empty_error",
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_traceback_of_an_error_without_any_message",
     "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
 ]
 
@@ -417,8 +432,11 @@ new = '''
 '''
 tests = [
     "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
+    "test_model_loading.ModelLoadingCliTests.test_error_handled_before_an_empty_error",
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_traceback_of_an_error_without_any_message",
     "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
 ]
 
@@ -432,7 +450,10 @@ new = '''
             f"Could not load model '{model}': {error!r}"
 '''
 tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
+    "test_model_loading.ModelLoadingCliTests.test_error_handled_before_an_empty_error",
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_traceback_of_an_error_without_any_message",
     "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
 ]
 
@@ -466,6 +487,9 @@ new = '''
         with reported_as_load_failure(settings.model):
 '''
 tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
+    "test_model_loading.ModelLoadingCliTests.test_error_handled_before_an_empty_error",
+    "test_model_loading.ModelLoadingCliTests.test_traceback_of_an_error_without_any_message",
     "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
 ]
 
@@ -1262,4 +1286,96 @@ new = '''
 '''
 tests = [
     "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
+]
+
+[[mutation]]
+name = "exception-context-before-cause"
+file = "src/heretic/utils.py"
+old = '''
+        current = current.__cause__ or current.__context__
+'''
+new = '''
+        current = current.__context__ or current.__cause__
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
+]
+
+[[mutation]]
+name = "exception-context-ignored"
+file = "src/heretic/utils.py"
+old = '''
+        current = current.__cause__ or current.__context__
+'''
+new = '''
+        current = current.__cause__
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_error_handled_before_an_empty_error",
+]
+
+[[mutation]]
+name = "exception-cause-ignored"
+file = "src/heretic/utils.py"
+old = '''
+        current = current.__cause__ or current.__context__
+'''
+new = '''
+        current = current.__context__
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
+]
+
+[[mutation]]
+name = "exception-chain-not-walked"
+file = "src/heretic/utils.py"
+old = '''
+    while current is not None:
+'''
+new = '''
+    if current is not None:
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
+    "test_model_loading.ModelLoadingCliTests.test_error_handled_before_an_empty_error",
+]
+
+[[mutation]]
+name = "exception-traceback-replaced-by-message"
+file = "src/heretic/utils.py"
+old = '''
+    return traceback.format_exc().strip()
+'''
+new = '''
+    return str(error)
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_traceback_of_an_error_without_any_message",
+]
+
+[[mutation]]
+name = "exception-traceback-not-stripped"
+file = "src/heretic/utils.py"
+old = '''
+    return traceback.format_exc().strip()
+'''
+new = '''
+    return traceback.format_exc()
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_traceback_of_an_error_without_any_message",
+]
+
+[[mutation]]
+name = "exception-message-not-stripped"
+file = "src/heretic/utils.py"
+old = '''
+        message = str(current).strip()
+'''
+new = '''
+        message = str(current)
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_an_empty_error",
 ]

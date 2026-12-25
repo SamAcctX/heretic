@@ -11,7 +11,7 @@ from concurrent.futures import Future
 from functools import partial
 from pathlib import Path
 
-from heretic_cli import check_run, run_heretic, start_runs
+from heretic_cli import check_run, run_heretic, run_result, start_runs
 from tiny_model import write_tiny_model
 
 # A repo ID of the right form, which can't be found offline.
@@ -29,6 +29,25 @@ try:
 except KeyboardInterrupt:
     raise RuntimeError("cleanup failed")
 """
+
+# Code of a model that fails with an error without a message, as bare raise
+# statements and asserts do. In the first, the error's message is only whitespace,
+# which counts as none, it has a cause with a message, and it is raised while
+# another error is handled; in the second, it is raised while an error with a
+# message is handled; the third has no message anywhere.
+EMPTY_ERROR_WITH_A_CAUSE_CODE = """\
+try:
+    raise KeyError("an error handled before")
+except KeyError:
+    raise RuntimeError(" \\n") from ValueError("hidden_size must be a multiple of num_heads")
+"""
+EMPTY_ERROR_IN_A_HANDLER_CODE = """\
+try:
+    int("twelve")
+except ValueError:
+    raise RuntimeError
+"""
+BARE_ASSERTION_CODE = 'assert "rope_scaling" in {}\n'
 
 # The answer to transformers' question whether to run the code of a model.
 AGREE = "y\n"
@@ -113,6 +132,13 @@ class ModelLoadingCliTests(unittest.TestCase):
             "broken config": variant("broken-config", {"config.json": "not JSON"}),
             "interrupting": code_variant("interrupting", INTERRUPTED_CODE),
             "masked interrupt": code_variant("masked-interrupt", MASKED_INTERRUPT_CODE),
+            "empty error with a cause": code_variant(
+                "empty-error-with-a-cause", EMPTY_ERROR_WITH_A_CAUSE_CODE
+            ),
+            "empty error in a handler": code_variant(
+                "empty-error-in-a-handler", EMPTY_ERROR_IN_A_HANDLER_CODE
+            ),
+            "bare assertion": code_variant("bare-assertion", BARE_ASSERTION_CODE),
         }
 
         # For each run: the model, further arguments, which override config.toml,
@@ -159,6 +185,17 @@ class ModelLoadingCliTests(unittest.TestCase):
                 ("--evaluate-model", cls.paths["masked interrupt"]),
                 AGREE,
             ),
+            "empty error with a cause": (
+                cls.paths["empty error with a cause"],
+                (),
+                AGREE,
+            ),
+            "empty error in a handler": (
+                cls.paths["empty error in a handler"],
+                (),
+                AGREE,
+            ),
+            "bare assertion": (cls.paths["bare assertion"], (), AGREE),
         }
         cls.runs = start_runs(
             cls,
@@ -406,6 +443,61 @@ class ModelLoadingCliTests(unittest.TestCase):
             output.count("* Trying dtype"),
             1,
             f"{rule}, without trying another dtype\n\n{output}",
+        )
+
+    def check_model_code_failure(self, run: str, rule: str, cause: str) -> None:
+        """
+        Checks that the run ended with status 1 after a single error, which names
+        the model and the cause given by the regular expression `cause`, and is
+        the end of the output. Transformers' question whether to run the model's
+        code ends without a newline, and the answer comes from a pipe, so the error
+        follows the question on its line.
+        """
+
+        result = run_result(self, self.runs[run], rule)
+        output = result.stdout
+        self.assertEqual(result.returncode, 1, f"{rule} (exit status 1)\n\n{output}")
+        model = self.paths[run]
+        self.assertRegex(
+            output,
+            re.escape(
+                "Do you wish to run the custom code? [y/N] "
+                f"Error: Could not load model '{model}': "
+            )
+            + cause
+            + "\n\\Z",
+            f"{rule}, as a load failure that ends the output",
+        )
+        self.assertEqual(output.count("Error: "), 1, f"{rule}, and report it once")
+
+    def test_cause_of_an_empty_error(self) -> None:
+        self.check_model_code_failure(
+            "empty error with a cause",
+            "an error without a message, or with only whitespace, must be reported "
+            "with the message of its cause, not with that of the error handled when "
+            "it was raised",
+            re.escape("hidden_size must be a multiple of num_heads"),
+        )
+
+    def test_error_handled_before_an_empty_error(self) -> None:
+        self.check_model_code_failure(
+            "empty error in a handler",
+            "an error without a message or a cause must be reported with the "
+            "message of the error handled when it was raised",
+            re.escape("invalid literal for int() with base 10: 'twelve'"),
+        )
+
+    def test_traceback_of_an_error_without_any_message(self) -> None:
+        self.check_model_code_failure(
+            "bare assertion",
+            "an error without a message in itself or the errors before it must be "
+            "reported with its traceback, which shows the line that failed",
+            re.escape("Traceback (most recent call last):\n")
+            + "(?s:.*)"
+            + re.escape('configuration.py", line 1, in <module>\n')
+            + re.escape('    assert "rope_scaling" in {}\n')
+            + "(?s:.*)\n"
+            + re.escape("AssertionError"),
         )
 
     def check_interrupt(self, run: str, rule: str) -> str:
