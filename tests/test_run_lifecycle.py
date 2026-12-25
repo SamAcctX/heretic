@@ -539,11 +539,14 @@ class RunLifecycleTests(unittest.TestCase):
 
         # Shown with four decimals, and computed there in batches and, for the
         # decensored model, with the adapter not merged: the last digits can differ.
+        # A perplexity is e to the power of a mean log-likelihood, so a difference
+        # in rounding changes it in proportion to its size: 0.0014 of 2789.42 in a
+        # CI job.
         for (name, value), text in zip(expected.items(), shown, strict=True):
             self.assertAlmostEqual(
                 float(text),
                 value,
-                delta=0.001,
+                delta=max(0.001, value * 1e-5),
                 msg=f"{rule}: {name} must be {value:.4f}\n\n{output}",
             )
 
