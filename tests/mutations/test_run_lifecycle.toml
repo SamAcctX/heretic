@@ -2176,3 +2176,36 @@ new = 'benchmark_original_model = scope != "Benchmark both models"'
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
 ]
+
+[[mutation]]
+name = "empty-number-taken-as-one"
+file = "src/heretic/main.py"
+old = '''
+n_additional_trials = 0
+                                break
+'''
+new = '''
+n_additional_trials = 1
+                                break
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+]
+
+[[mutation]]
+name = "empty-number-break-dropped"
+file = "src/heretic/main.py"
+old = '''
+n_additional_trials = 0
+                                break
+'''
+new = '''
+n_additional_trials = 0
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+]

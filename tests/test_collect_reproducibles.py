@@ -8,6 +8,8 @@
 # One run collects into an archive in which the test stored the manifests of some
 # of them beforehand, and is stopped once it has reported the last of them.
 # Another collects into a new archive, and is stopped after its first download.
+# Heretic's temporary files go to another filesystem than the archives, where a copy
+# could not be renamed into them.
 
 import hashlib
 import re
@@ -153,12 +155,13 @@ def git_blob_id(content: bytes) -> str:
 
 
 def collect(
-    directory: Path, archive: str, last: Repository, lines: int
+    directory: Path, archive: str, last: Repository, lines: int, temporary: Path
 ) -> subprocess.CompletedProcess[str]:
     """
-    Runs heretic --collect-reproducibles in a new directory, on the real Hub, and
-    stops it once it has printed its line about the given repository, or the given
-    number of lines, whichever comes first.
+    Runs heretic --collect-reproducibles in a new directory, on the real Hub, with
+    its temporary files in the given folder, and stops it once it has printed its
+    line about the given repository, or the given number of lines, whichever comes
+    first.
     """
 
     line = re.compile(rf"(?m)^{re.escape(last.id)}\.\.\.")
@@ -170,6 +173,7 @@ def collect(
         "",
         lambda output: line.search(output) is not None or output.count("\n") >= lines,
         300,
+        environment={"TMPDIR": str(temporary)},
         hub=True,
     )
 
@@ -187,6 +191,18 @@ class CollectReproduciblesTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.root = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
         cls.archive = cls.root / "archive"
+        # Linux keeps /dev/shm in memory, apart from every disk: a manifest that
+        # heretic copied there could not be renamed into an archive.
+        temporary = Path(
+            cls.enterClassContext(tempfile.TemporaryDirectory(dir="/dev/shm"))
+        )
+
+        if temporary.stat().st_dev == cls.root.stat().st_dev:
+            raise AssertionError(
+                "the test needs heretic's temporary files on another filesystem than "
+                f"the archives, and {temporary} is on the same one as {cls.root}"
+            )
+
         cls.window = newest_repositories()
         found = [repository for repository in cls.window if repository.kind == "found"]
         cls.first_found = found[0]
@@ -225,7 +241,7 @@ class CollectReproduciblesTests(unittest.TestCase):
         cls.runs = start_runs(
             cls,
             {
-                name: partial(collect, cls.root / name, archive, last, lines)
+                name: partial(collect, cls.root / name, archive, last, lines, temporary)
                 for name, archive, last in (
                     ("collect", ARCHIVES["collect"], cls.window[-1]),
                     ("fresh", ARCHIVES["fresh"], cls.first_found),
@@ -447,6 +463,8 @@ class CollectReproduciblesTests(unittest.TestCase):
         self.assertTrue((self.archive / repository.path).is_file(), rule)
 
     def test_manifest_is_renamed_into_place_once_copied(self) -> None:
+        # A copy made in heretic's temporary folder would end in a traceback: it
+        # can't be renamed across filesystems.
         rule = (
             "a new manifest must be copied beside its name in the archive, then "
             "renamed to that name, replacing what is there, never written there in "
