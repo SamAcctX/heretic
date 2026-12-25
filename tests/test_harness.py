@@ -5,6 +5,7 @@
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -16,7 +17,13 @@ from itertools import accumulate
 from pathlib import Path
 from unittest.mock import patch
 
-from heretic_cli import check_run, heretic_environment, run_heretic, start_runs
+from heretic_cli import (
+    check_run,
+    heretic_environment,
+    run_heretic,
+    run_result,
+    start_runs,
+)
 from safetensors.torch import load_file
 from tiny_model import write_tiny_model
 
@@ -106,6 +113,19 @@ class HereticCliTests(unittest.TestCase):
             cls.stop_calls.append(output)
             return output.count("\n") == 2
 
+        # Runs that are stopped at their first line, while heretic imports what it
+        # needs: with 1000 trials, it would not end by itself for minutes. In the
+        # second, heretic ignores SIGTERM, as if it were where Python can't run
+        # signal handlers.
+        busy = ("--n-trials", "1000")
+        config = {"config.toml": write_tiny_model(root)}
+        ignoring = root / "ignoring"
+        ignoring.mkdir()
+        (ignoring / "sitecustomize.py").write_text(
+            "import signal\n\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\n",
+            encoding="utf-8",
+        )
+
         cls.runs = start_runs(
             cls,
             {
@@ -120,6 +140,19 @@ class HereticCliTests(unittest.TestCase):
                 ),
                 "timeout": partial(
                     run_heretic, root / "timeout", (), {}, "", timeout=0
+                ),
+                "terminated": partial(
+                    run_heretic, root / "terminated", busy, config, "", lambda _: True
+                ),
+                "killed": partial(
+                    run_heretic,
+                    root / "killed",
+                    busy,
+                    config,
+                    "",
+                    lambda _: True,
+                    timeout=60,
+                    environment={"PYTHONPATH": str(ignoring)},
                 ),
                 # Variables given to a run: one that the environment of the runs
                 # sets as well, and one that it leaves out.
@@ -289,6 +322,25 @@ class HereticCliTests(unittest.TestCase):
             list(accumulate(output.splitlines(keepends=True))),
             "the stop condition must be asked after every line, about the output "
             "so far with that line, and not again once it holds",
+        )
+
+    def test_stopped_run_is_terminated(self) -> None:
+        rule = (
+            "a run that is stopped must get SIGTERM first, on which coverage saves "
+            "what the run executed"
+        )
+        result = run_result(self, self.runs["terminated"], rule)
+
+        self.assertEqual(
+            result.returncode, -signal.SIGTERM, f"{rule}\n\n{result.stdout}"
+        )
+
+    def test_stopped_run_that_ignores_sigterm_is_killed(self) -> None:
+        rule = "a stopped run that does not end on SIGTERM must be killed"
+        result = run_result(self, self.runs["killed"], rule)
+
+        self.assertEqual(
+            result.returncode, -signal.SIGKILL, f"{rule}\n\n{result.stdout}"
         )
 
     def test_timeout(self) -> None:

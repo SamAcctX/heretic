@@ -29,6 +29,10 @@ HERETIC = Path(sysconfig.get_path("scripts")) / "heretic"
 # them together: each takes hundreds of megabytes of memory.
 SLOTS_VARIABLE = "UNIT_TEST_HERETIC_SLOTS"
 
+# How many seconds a run that is stopped gets to end after SIGTERM, before it is
+# killed.
+STOP_GRACE = 5
+
 
 def heretic_environment(
     variables: Mapping[str, str] = os.environ, hub_home: Path | None = None
@@ -114,7 +118,8 @@ def run_heretic(
     """
     Runs heretic in a new directory containing the given files, typing the given
     keys, and returns its output. Heretic is stopped as soon as `stop` is true
-    for its output so far. If it runs longer than `timeout` seconds, it is stopped
+    for its output so far: with SIGTERM, then SIGKILL if it has not ended after
+    STOP_GRACE seconds. If it runs longer than `timeout` seconds, it is killed
     then, and TimeoutExpired is raised with its output so far. The variables in
     `environment` are added to those of heretic_environment(). With `hub`, it
     reads from the real Hub, with its Hugging Face home in the directory.
@@ -161,7 +166,16 @@ def run_heretic(
                 output += line
 
                 if stop(output):
-                    process.kill()
+                    # Heretic doesn't catch SIGTERM, so it ends as it would with
+                    # SIGKILL, but coverage, which does, saves what the run
+                    # executed first.
+                    process.terminate()
+
+                    try:
+                        process.wait(STOP_GRACE)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+
                     break
     finally:
         # Only once heretic has ended, because it might not end after `stop`

@@ -42,6 +42,8 @@ tests = [
     "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
     "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
     "test_harness.HereticCliTests.test_standard_error_is_part_of_the_output",
+    "test_harness.HereticCliTests.test_stopped_run_is_terminated",
+    "test_harness.HereticCliTests.test_stopped_run_that_ignores_sigterm_is_killed",
 ]
 
 [[mutation]]

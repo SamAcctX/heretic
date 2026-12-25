@@ -348,7 +348,7 @@ class RunLifecycleTests(unittest.TestCase):
             name: files[cls.checkpoint] for name, (_, files, _) in runs.items()
         }
 
-        # Runs that are killed, as by a crash, as soon as they print the given
+        # Runs that are stopped, as by a crash, as soon as they print the given
         # line, in a trial: the arguments, the files, the keys and the line.
         killed: dict[str, tuple[tuple[str, ...], dict[str, str], str, str]] = {
             # The second entry of the checkpoint menu.
@@ -411,7 +411,7 @@ class RunLifecycleTests(unittest.TestCase):
 
     def killed_output(self, run: str, rule: str, message: str) -> str:
         """
-        Checks that a run that is killed in a trial got there, printing what
+        Checks that a run that is stopped in a trial got there, printing what
         matches the regular expression `message` without a traceback, and
         returns its output.
         """
@@ -419,7 +419,7 @@ class RunLifecycleTests(unittest.TestCase):
         output = run_result(self, self.runs[run], rule).stdout
         self.assertTrue(
             output.endswith(self.killed_at[run]),
-            f"{rule} (the test needs the run killed at {self.killed_at[run]!r})"
+            f"{rule} (the test needs the run stopped at {self.killed_at[run]!r})"
             f"\n\n{output}",
         )
         self.assertRegex(output, message, f"{rule}, and report what happened")

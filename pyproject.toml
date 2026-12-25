@@ -79,6 +79,8 @@ ignore = [
 branch = true
 # The tests run Heretic in subprocesses. This also sets parallel = true.
 patch = ["subprocess"]
+# The tests stop some of those runs with SIGTERM: their data is saved then.
+sigterm = true
 source_pkgs = ["heretic"]
 
 [tool.coverage.paths]
