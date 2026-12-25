@@ -56,6 +56,7 @@ old = "is_standard_pypi=True,"
 new = "is_standard_pypi=False,"
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_an_unreadable_direct_url_is_treated_as_missing",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
     "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_pypi_installation_is_read",
@@ -353,6 +354,7 @@ new = "return version_str"
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
     "test_system_info.InstalledPackagesTests.test_a_local_version_suffix_is_removed",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -365,6 +367,7 @@ new = 'return version_str.split("+")[-1] if "+" in version_str else version_str'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
     "test_system_info.InstalledPackagesTests.test_a_local_version_suffix_is_removed",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -376,6 +379,7 @@ old = 'packages_to_check = ["heretic-llm", "torch", "torchaudio", "torchvision"]
 new = 'packages_to_check = ["heretic-llm", "torch", "torchvision"]'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -387,6 +391,7 @@ old = "if normalized_package in visited:"
 new = "if normalized_package not in visited:"
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -407,6 +412,7 @@ old = "required_packages.add(normalized_package)"
 new = "pass"
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -423,6 +429,7 @@ if ";" in requirement and "extra ==" in requirement:
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
     "test_system_info.InstalledPackagesTests.test_a_dependency_needed_only_for_an_extra_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -434,6 +441,7 @@ old = 'if ";" in requirement and "extra ==" in requirement:'
 new = 'if ";" in requirement or "extra ==" in requirement:'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -445,6 +453,7 @@ old = 'if ";" in requirement and "extra ==" in requirement:'
 new = 'if ";" in requirement:'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -456,6 +465,7 @@ old = 'r"^([a-zA-Z0-9_\-]+)"'
 new = 'r"^([a-zA-Z0-9\-]+)"'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -467,6 +477,7 @@ old = 'r"^([a-zA-Z0-9_\-]+)"'
 new = 'r"^([a-z0-9_\-]+)"'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -482,6 +493,7 @@ new = '''
 '''
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -533,6 +545,7 @@ new = '''
                         dep_name = match.group(0)'''
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -544,6 +557,7 @@ old = "if dep_name not in visited:"
 new = "if dep_name in visited:"
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -604,6 +618,7 @@ old = "required_packages_sorted = sorted(required_packages)"
 new = "required_packages_sorted = sorted(required_packages, reverse=True)"
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -615,6 +630,7 @@ old = 'if package == "heretic-llm" and not version_info.is_standard_pypi:'
 new = 'if package == "heretic-llm" and version_info.is_standard_pypi:'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -626,6 +642,7 @@ old = 'if package == "heretic-llm" and not version_info.is_standard_pypi:'
 new = 'if package == "heretic-llm":'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
 
@@ -660,6 +677,7 @@ old = "dependencies[package] = get_package_version(package)"
 new = "dependencies[package] = importlib.metadata.version(package)"
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -745,6 +763,7 @@ old = "while packages_to_check:"
 new = "while packages_to_check[1:]:"
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -771,6 +790,7 @@ old = "for package in required_packages_sorted:"
 new = "for package in required_packages_sorted[1:]:"
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -782,6 +802,7 @@ old = "for requirement in distribution.requires:"
 new = "for requirement in distribution.requires[:1]:"
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -794,6 +815,7 @@ new = 'version_str = importlib.metadata.version("torch")'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
     "test_system_info.InstalledPackagesTests.test_a_local_version_suffix_is_removed",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -879,6 +901,7 @@ old = 'r"^([a-zA-Z0-9_\-]+)"'
 new = 'r"^([a-zA-Z_\-]+)"'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -890,6 +913,7 @@ old = 'if ";" in requirement and "extra ==" in requirement:'
 new = 'if ";" in requirement and "extra" in requirement:'
 tests = [
     "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
     "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
     "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
 ]
@@ -991,4 +1015,45 @@ new = '''
 tests = [
     "test_system_info.VendorBackendTests.test_a_backend_that_is_not_installed_raises_attribute_error",
     "test_system_info.VendorBackendTests.test_the_module_of_torch_by_that_name_is_returned",
+]
+
+[[mutation]]
+name = "requirement-without-a-name-not-skipped"
+file = "src/heretic/system.py"
+old = '''
+                    if match:
+'''
+new = '''
+                    if True:
+'''
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
+]
+
+[[mutation]]
+name = "requirement-without-a-name-ends-the-walk"
+file = "src/heretic/system.py"
+old = '''
+                    if match:
+'''
+new = '''
+                    if not match:
+                        break
+                    if match:
+'''
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
+]
+
+[[mutation]]
+name = "requirement-name-searched-anywhere"
+file = "src/heretic/system.py"
+old = '''
+                    match = re.match(r"^([a-zA-Z0-9_\-]+)", requirement)
+'''
+new = '''
+                    match = re.search(r"([a-zA-Z0-9_\-]+)", requirement)
+'''
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_requirement_without_a_name_is_skipped",
 ]

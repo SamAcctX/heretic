@@ -32,6 +32,7 @@ old = '''
 '''
 new = ""
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
 ]
 
@@ -45,6 +46,7 @@ new = '''
             batch_size="auto"
             if self.settings.batch_size != 0'''
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
 ]
 
@@ -65,11 +67,13 @@ old = '''
 '''
 new = ""
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
     "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
 ]
 
 [[mutation]]
@@ -78,11 +82,13 @@ file = "src/heretic/scorers/benchmark_score.py"
 old = "            tasks=[self.settings.task],"
 new = '            tasks=["piqa"],'
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
     "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
 ]
 
 [[mutation]]
@@ -95,6 +101,7 @@ tests = [
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
     "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
 ]
 
 [[mutation]]
@@ -103,9 +110,11 @@ file = "src/heretic/scorers/benchmark_score.py"
 old = "float(metrics[self.settings.metric])"
 new = 'float(metrics["acc_norm,none"])'
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
 ]
 
 [[mutation]]
@@ -114,6 +123,7 @@ file = "src/heretic/scorers/benchmark_score.py"
 old = "float(metrics[self.settings.metric])"
 new = 'float(metrics[self.settings.metric.replace(",", "_stderr,")])'
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
 ]
@@ -124,6 +134,7 @@ file = "src/heretic/scorers/benchmark_score.py"
 old = "            value=benchmark_score,"
 new = "            value=1 - benchmark_score,"
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
 ]
 
@@ -151,11 +162,13 @@ file = "src/heretic/scorers/benchmark_score.py"
 old = "        model = ctx.get_model()"
 new = "        model = ctx"
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
     "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
 ]
 
 [[mutation]]
@@ -209,6 +222,7 @@ file = "src/heretic/scorers/benchmark_score.py"
 old = "            pretrained=model.model,"
 new = "            pretrained=type(model.model).from_pretrained(self.heretic_settings.model),"
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
 ]
@@ -221,6 +235,7 @@ new = '''
             pretrained=self.heretic_settings.model,
             device="cpu",'''
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
 ]
@@ -231,11 +246,13 @@ file = "src/heretic/scorers/benchmark_score.py"
 old = "            pretrained=model.model,"
 new = "            pretrained=self.heretic_settings.model,"
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
     "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
 ]
 
 [[mutation]]
@@ -253,7 +270,9 @@ new = '''
         task_results = reported[self.settings.task]
 '''
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
 ]
 
 [[mutation]]
@@ -298,10 +317,12 @@ file = "src/heretic/scorers/benchmark_score.py"
 old = 'if "," in name}'
 new = 'if "," not in name}'
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
     "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
 ]
 
 [[mutation]]
@@ -350,11 +371,13 @@ new = '''
         assert not isinstance(tokenizer, (PreTrainedTokenizer, PreTrainedTokenizerFast))
 '''
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
     "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
 ]
 
 [[mutation]]
@@ -367,9 +390,79 @@ new = '''
             tokenizer=None,
 '''
 tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
     "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
     "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
     "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
+]
+
+[[mutation]]
+name = "benchmark-automatic-batch-size-not-kept"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+            self.settings.batch_size = min(hflm.batch_sizes.values())
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
+]
+
+[[mutation]]
+name = "benchmark-automatic-batch-size-counted"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+            self.settings.batch_size = min(hflm.batch_sizes.values())
+'''
+new = '''
+            self.settings.batch_size = len(hflm.batch_sizes)
+'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
+]
+
+[[mutation]]
+name = "benchmark-automatic-batch-size-check-inverted"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+        if self.settings.batch_size == 0 and hflm.batch_sizes:
+'''
+new = '''
+        if self.settings.batch_size != 0 and hflm.batch_sizes:
+'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
+]
+
+[[mutation]]
+name = "benchmark-automatic-batch-size-unguarded"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+        if self.settings.batch_size == 0 and hflm.batch_sizes:
+'''
+new = '''
+        if self.settings.batch_size == 0:
+'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_unreported_automatic_batch_size_stays_automatic",
+]
+
+[[mutation]]
+name = "benchmark-model-loaded-again"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+            pretrained=model.model,
+'''
+new = '''
+            pretrained=self.heretic_settings.model,
+            device="cpu",
+'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_automatic_batch_size_is_kept",
+    "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
 ]

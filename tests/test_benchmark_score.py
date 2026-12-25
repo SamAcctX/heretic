@@ -64,6 +64,8 @@ class BenchmarkScoreTests(unittest.TestCase):
     task: Path
     scorer: BenchmarkScore
     batch_sizes: list[int]
+    automatic: tuple[Score | Exception, list[int], int]
+    automatic_generation: tuple[Score | Exception, int]
     result: Score | Exception
     unknown_metric: Score | Exception
 
@@ -105,6 +107,24 @@ class BenchmarkScoreTests(unittest.TestCase):
                 "  - metric: acc\n",
                 encoding="utf-8",
             )
+
+        # A task that the model answers by generating text.
+        generation_task = root / "generation.yaml"
+        generation_task.write_text(
+            "task: tiny_generation\n"
+            f"dataset_path: {json.dumps(documents.parent.as_posix())}\n"
+            "dataset_kwargs:\n"
+            f"  cache_dir: {json.dumps((root / 'datasets').as_posix())}\n"
+            "test_split: test\n"
+            "output_type: generate_until\n"
+            'doc_to_text: "{{question}}"\n'
+            'doc_to_target: "bread"\n'
+            "generation_kwargs:\n"
+            "  max_gen_toks: 2\n"
+            "metric_list:\n"
+            "  - metric: exact_match\n",
+            encoding="utf-8",
+        )
 
         settings = InitOnlySettings.model_validate(
             {"model": str(root / "tiny-model"), "batch_size": 2}
@@ -156,6 +176,33 @@ class BenchmarkScoreTests(unittest.TestCase):
         )
         cls.result = score(cls.scorer)
 
+        # With batch_size = 0, lm-eval determines the batch size, with forward
+        # passes of the largest size it tries: the score, the batch sizes of its
+        # forward passes, and the batch size setting after it. That a setting
+        # other than 0 is passed on is the explicit scorer's test.
+        explicit_batch_sizes = cls.batch_sizes
+        cls.batch_sizes = []
+        automatic = BenchmarkScore(
+            heretic_settings=settings,
+            settings=Settings(task=str(task), metric="acc,none", batch_size=0),
+        )
+        cls.automatic = (
+            score(automatic),
+            cls.batch_sizes,
+            automatic.settings.batch_size,
+        )
+
+        # For generation, lm-eval determines the batch size without reporting it.
+        cls.batch_sizes = []
+        automatic = BenchmarkScore(
+            heretic_settings=settings,
+            settings=Settings(
+                task=str(generation_task), metric="exact_match,none", batch_size=0
+            ),
+        )
+        cls.automatic_generation = (score(automatic), automatic.settings.batch_size)
+        cls.batch_sizes = explicit_batch_sizes
+
     def score(self) -> Score:
         if isinstance(self.result, Exception):
             self.fail(f"get_score() failed on the local task: {self.result!r}")
@@ -192,6 +239,42 @@ class BenchmarkScoreTests(unittest.TestCase):
             "With batch_size = 3, lm-eval runs the 4 questions in batches of up to 3, "
             "and the setting stays 3.",
         )
+
+    def test_automatic_batch_size_is_kept(self) -> None:
+        rule = (
+            "With batch_size = 0, the batch size that lm-eval determines is kept in "
+            "the settings, so that the next score doesn't determine it again."
+        )
+        result, batch_sizes, setting = self.automatic
+
+        if isinstance(result, Exception):
+            self.fail(f"{rule} get_score() failed: {result!r}")
+
+        self.assertEqual(result.value, 0.75, f"{rule} The score is unchanged.")
+        # Without a forward pass of the model that heretic holds, the setting
+        # couldn't be compared with anything.
+        self.assertTrue(
+            batch_sizes,
+            f"{rule} lm-eval must run the model that heretic holds, but no forward "
+            f"pass of it was recorded (the setting is {setting}).",
+        )
+        self.assertEqual(
+            setting,
+            max(batch_sizes),
+            f"{rule} The forward passes had batch sizes {batch_sizes}.",
+        )
+
+    def test_unreported_automatic_batch_size_stays_automatic(self) -> None:
+        rule = (
+            "With batch_size = 0 and a task that lm-eval doesn't report the batch "
+            "size of, as for generation, scoring works, and the setting stays 0."
+        )
+        result, setting = self.automatic_generation
+
+        if isinstance(result, Exception):
+            self.fail(f"{rule} get_score() failed: {result!r}")
+
+        self.assertEqual(setting, 0, rule)
 
     def test_unknown_metric_is_a_configuration_error_naming_the_metrics(self) -> None:
         self.assertIsInstance(

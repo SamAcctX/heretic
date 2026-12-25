@@ -93,3 +93,81 @@ tests = [
     "test_progress.TqdmShimTests.test_the_rich_task_follows_the_bar",
     "test_progress.TqdmShimTests.test_tqdm_is_replaced_in_both_modules",
 ]
+
+[[mutation]]
+name = "duration-hours-from-two"
+file = "src/heretic/utils.py"
+old = '''
+    if hours > 0:
+'''
+new = '''
+    if hours > 1:
+'''
+tests = [
+    "test_progress.DurationTests.test_durations_are_shown_in_their_two_largest_units",
+]
+
+[[mutation]]
+name = "duration-hours-always"
+file = "src/heretic/utils.py"
+old = '''
+    if hours > 0:
+'''
+new = '''
+    if hours >= 0:
+'''
+tests = [
+    "test_progress.DurationTests.test_durations_are_shown_in_their_two_largest_units",
+]
+
+[[mutation]]
+name = "duration-hours-with-seconds"
+file = "src/heretic/utils.py"
+old = '''
+        return f"{hours}h {minutes}m"
+'''
+new = '''
+        return f"{hours}h {minutes}m {seconds}s"
+'''
+tests = [
+    "test_progress.DurationTests.test_durations_are_shown_in_their_two_largest_units",
+]
+
+[[mutation]]
+name = "duration-minutes-from-two"
+file = "src/heretic/utils.py"
+old = '''
+    elif minutes > 0:
+'''
+new = '''
+    elif minutes > 1:
+'''
+tests = [
+    "test_progress.DurationTests.test_durations_are_shown_in_their_two_largest_units",
+]
+
+[[mutation]]
+name = "duration-minutes-without-seconds"
+file = "src/heretic/utils.py"
+old = '''
+        return f"{minutes}m {seconds}s"
+'''
+new = '''
+        return f"{minutes}m"
+'''
+tests = [
+    "test_progress.DurationTests.test_durations_are_shown_in_their_two_largest_units",
+]
+
+[[mutation]]
+name = "duration-seconds-truncated"
+file = "src/heretic/utils.py"
+old = '''
+    seconds = round(seconds)
+'''
+new = '''
+    seconds = int(seconds)
+'''
+tests = [
+    "test_progress.DurationTests.test_durations_are_shown_in_their_two_largest_units",
+]

@@ -11,6 +11,8 @@ from typing import Any
 
 from heretic_cli import heretic_environment
 
+from heretic.utils import format_duration
+
 # patch_tqdm() replaces tqdm's class for the whole process, so it runs in a child
 # Python, which writes what it saw to report.json. The bar is a TqdmShim made
 # directly, so that what it shows doesn't depend on patch_tqdm(). It counts three
@@ -106,6 +108,30 @@ class TqdmShimTests(unittest.TestCase):
     def test_closing_the_bar_stops_the_rich_progress(self) -> None:
         rule = "closing the bar (at the end of the items) must stop the Rich display"
         self.assertTrue(self.seen(rule)["stopped"], rule)
+
+
+class DurationTests(unittest.TestCase):
+    """
+    How the elapsed and the estimated remaining time of a run are shown after
+    each trial. A run can't be timed to the second, so the durations at the
+    exact boundaries are given to format_duration directly, as the run loop
+    gives them.
+    """
+
+    def test_durations_are_shown_in_their_two_largest_units(self) -> None:
+        cases = [
+            (0.4, "0s", "less than half a second is shown as 0s"),
+            (59.4, "59s", "less than a minute is shown in seconds"),
+            (59.6, "1m 0s", "seconds are rounded before the units are split"),
+            (61, "1m 1s", "a minute or more is shown in minutes and seconds"),
+            (3599.4, "59m 59s", "less than an hour is shown in minutes and seconds"),
+            (3599.6, "1h 0m", "an hour is reached by rounding"),
+            (3661, "1h 1m", "an hour or more is shown in hours and minutes"),
+            (90061, "25h 1m", "hours are not split into days"),
+        ]
+
+        for seconds, shown, rule in cases:
+            self.assertEqual(format_duration(seconds), shown, f"{rule} ({seconds})")
 
 
 if __name__ == "__main__":

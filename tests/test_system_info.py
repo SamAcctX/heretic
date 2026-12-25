@@ -159,6 +159,16 @@ PACKAGES = {
 }
 # The same installation with a dependency cycle.
 WITH_CYCLE = {**PACKAGES, "heretic-fixture-dep2": ("3.0", ["Heretic-Fixture-Dep"])}
+# The same installation with a requirement that has no package name, as a broken
+# METADATA file can have, before one that has. What follows its operator is the
+# name of an installed package, which is needed only for an extra.
+WITH_NAMELESS = {
+    **PACKAGES,
+    "heretic-fixture-dep": (
+        "1.0",
+        ["==heretic-fixture-extra", "heretic-fixture-dep2"],
+    ),
+}
 REQUIREMENTS = [
     ("heretic-fixture-dep", "1.0"),
     ("heretic-fixture-dep2", "3.0"),
@@ -196,6 +206,7 @@ class InstalledPackagesTests(unittest.TestCase):
     from_source: Path
     unreadable: Path
     with_cycle: Path
+    with_nameless: Path
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -204,10 +215,12 @@ class InstalledPackagesTests(unittest.TestCase):
         cls.from_source = root / "source"
         cls.unreadable = root / "unreadable"
         cls.with_cycle = root / "cycle"
+        cls.with_nameless = root / "nameless"
         install(cls.from_pypi, PACKAGES, None)
         install(cls.from_source, PACKAGES, EDITABLE.encode())
         install(cls.unreadable, PACKAGES, b"\xff\xfe not UTF-8")
         install(cls.with_cycle, WITH_CYCLE, None)
+        install(cls.with_nameless, WITH_NAMELESS, None)
 
     def use(self, installation: Path) -> None:
         """Puts the installation first on the search path for installed packages, until the test ends."""
@@ -272,6 +285,18 @@ class InstalledPackagesTests(unittest.TestCase):
 
         self.assertFalse(walk.is_alive(), "the walk did not end within 10 s")
         self.assertEqual(list(result[0].items()), REQUIREMENTS)
+
+    def test_a_requirement_without_a_name_is_skipped(self) -> None:
+        """A requirement without a package name must be skipped, not looked up by a later part of it, and the walk must go on."""
+
+        self.use(self.with_nameless)
+
+        try:
+            requirements = get_requirements_dict()
+        except Exception as error:
+            self.fail(f"A requirement without a name made the walk fail: {error!r}")
+
+        self.assertEqual(list(requirements.items()), REQUIREMENTS)
 
     def test_a_dependency_needed_only_for_an_extra_is_left_out(self) -> None:
         """A dependency that is needed only for an extra must be left out, even if it is installed."""
