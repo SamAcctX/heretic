@@ -4,6 +4,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -20,6 +21,8 @@ from heretic_cli import run_heretic, run_result, start_runs
 from pydantic import ValidationError
 from safetensors.torch import load_file
 from tiny_model import QUANTIZABLE_SIZES, write_tiny_model
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+from transformers.utils import logging
 
 from heretic.config import ExportStrategy, Settings
 from heretic.utils import generate_config_toml
@@ -143,6 +146,11 @@ WARNING = (
     "WARNING: CPU merging requires dequantizing the entire model to system RAM.\n"
     "This can lead to system freezes if you run out of memory.\n"
 )
+# What the warning says instead of the estimate when there is none.
+RULE_OF_THUMB = (
+    "Rule of thumb: You need approximately 3x the parameter count in GB RAM.\n"
+    "Example: A 27B model requires ~80GB RAM. A 70B model requires ~200GB RAM.\n"
+)
 
 ADAPTER_FILES = {"README.md", "adapter_config.json", "adapter_model.safetensors"}
 MODEL_FILES = {
@@ -265,10 +273,23 @@ class ExportStrategyTests(unittest.TestCase):
         # shows as 0.00, a model with a large vocabulary as more.
         (root / "wide").mkdir()
         wide = write_tiny_model(root / "wide", vocab_size=150_000, **QUANTIZABLE_SIZES)
+        # The tiny model saved quantized to 4 bits. Transformers loads it on the
+        # CPU, but not on the "meta" device, on which heretic estimates the RAM.
+        prequantized = root / "prequantized"
+        logging.disable_progress_bar()
+        AutoModelForCausalLM.from_pretrained(
+            root / "tiny-model",
+            quantization_config=BitsAndBytesConfig(load_in_4bit=True),
+            device_map="cpu",
+        ).save_pretrained(prequantized)
+        logging.enable_progress_bar()
+        for name in ["tokenizer.json", "tokenizer_config.json", "chat_template.jinja"]:
+            shutil.copy(root / "tiny-model" / name, prequantized)
         cls.models = {
             "none": root / "tiny-model",
             "bnb_4bit": root / "wide" / "tiny-model",
             "bnb_4bit predefined": root / "tiny-model",
+            "bnb_4bit prequantized": prequantized,
         }
 
         # For each session: the files in the working directory and the keys typed.
@@ -300,6 +321,15 @@ class ExportStrategyTests(unittest.TestCase):
                 + save("merge", "merge")
                 + save("both", "both")
                 + RETURN,
+            ),
+            "bnb_4bit prequantized": (
+                {
+                    "config.toml": 'quantization = "bnb_4bit"\n'
+                    + asked(config).replace(
+                        cls.models["none"].as_posix(), prequantized.as_posix()
+                    )
+                },
+                save("adapter", "adapter") + RETURN,
             ),
             # The predefined strategy, action and folder: no question is asked.
             "bnb_4bit predefined": (
@@ -503,6 +533,30 @@ class ExportStrategyTests(unittest.TestCase):
                 self.assertNotIn("The model was loaded with quantization", output, rule)
                 self.assertNotIn("WARNING: CPU merging", output, rule)
                 self.assertNotIn("Estimated RAM required", output, rule)
+
+    def test_quantization_warning_without_an_estimate(self) -> None:
+        rule = (
+            "when the RAM needed to merge a quantized model can't be estimated, "
+            "the warning must give the rule of thumb instead of the estimate, "
+            "before the export strategy menu, which must still save the model"
+        )
+
+        session = "bnb_4bit prequantized"
+        output = saves(self.output(session, rule))
+        self.assertIn("adapter", output, f"{rule}: no save to adapter")
+        self.assertEqual(output["adapter"].count(WARNING), 1, rule)
+        self.assertEqual(
+            output["adapter"].count(f"\n{RULE_OF_THUMB}\n? {QUESTION}"), 1, rule
+        )
+        self.assertNotIn(
+            "Estimated RAM required",
+            output["adapter"],
+            f"{rule} (the test's own data: the model saved quantized must not load "
+            'on the "meta" device)',
+        )
+        self.assertEqual(
+            self.saved_files(session, "adapter", rule), ADAPTER_FILES, rule
+        )
 
     def test_predefined_strategy_is_not_asked_for(self) -> None:
         rule = "a predefined export strategy must be used without asking"

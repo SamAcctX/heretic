@@ -50,6 +50,7 @@ new = '''
 '''
 tests = [
     "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
 ]
 
 [[mutation]]
@@ -93,6 +94,7 @@ new = '''
             "The model was loaded with quantization.'''
 tests = [
     "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
 ]
 
 [[mutation]]
@@ -106,6 +108,7 @@ old = '''
 new = ""
 tests = [
     "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
 ]
 
 [[mutation]]
@@ -119,6 +122,7 @@ old = '''
 new = ""
 tests = [
     "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
 ]
 
 [[mutation]]
@@ -130,6 +134,7 @@ old = '''
 new = ""
 tests = [
     "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
 ]
 
 [[mutation]]
@@ -147,6 +152,7 @@ new = '''
     return ask_if_unset('''
 tests = [
     "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
 ]
 
 [[mutation]]
@@ -265,6 +271,7 @@ tests = [
     "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
     "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
     "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
     "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
 ]
 
@@ -348,6 +355,7 @@ tests = [
     "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
     "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
     "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
     "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
 ]
 
@@ -412,6 +420,7 @@ tests = [
     "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
     "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
     "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
     "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
 ]
 
@@ -441,6 +450,7 @@ tests = [
     "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
     "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
     "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
     "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
 ]
 
@@ -772,4 +782,31 @@ new = '''
         return InitOnlySettings.model_validate(values | excluded)'''
 tests = [
     "test_export_strategy.ExportStrategySettingsTests.test_every_strategy_survives_reproduction_loading",
+]
+
+[[mutation]]
+name = "ram-fallback-message-dropped"
+file = "src/heretic/main.py"
+old = '''
+            print(
+                "[yellow]Rule of thumb: You need approximately 3x the parameter count in GB RAM.[/]"
+            )
+'''
+new = '''
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
+]
+
+[[mutation]]
+name = "ram-fallback-not-caught"
+file = "src/heretic/main.py"
+old = '''
+        except Exception:
+            # Fallback if meta loading fails'''
+new = '''
+        except ValueError:
+            # Fallback if meta loading fails'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning_without_an_estimate",
 ]

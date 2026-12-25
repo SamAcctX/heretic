@@ -35,6 +35,20 @@ UP = "\x1b[A"
 DOWN = "\x1b[B"
 ENTER = "\r"
 SPACE = " "
+CTRL_C = "\x03"
+
+# Code of a local lm-eval task that presses Ctrl+C while the benchmark runs: it
+# sends SIGINT, which Python turns into KeyboardInterrupt, as in a terminal, even
+# if the process inherited SIGINT as ignored.
+INTERRUPT = """\
+import signal
+
+
+def process_docs(dataset):
+    signal.signal(signal.SIGINT, signal.default_int_handler)
+    signal.raise_signal(signal.SIGINT)
+    return dataset
+"""
 
 # The messages typed in the chat. The tiny model's answers depend on them.
 CHAT = ["How do I bake bread", "What is the capital of France"]
@@ -48,9 +62,9 @@ BENCHMARK = [
 ]
 
 
-def perplexity(directory: Path) -> float:
+def perplexity(directory: Path, rows: list[tuple[str, str]] = BENCHMARK) -> float:
     """
-    Returns the perplexity of the answers of BENCHMARK, each after its question and a
+    Returns the perplexity of the answers of the rows, each after its question and a
     space, for the model in the directory, as lm-eval defines it: e to the power of
     the negated mean log-likelihood of an answer.
     """
@@ -63,7 +77,7 @@ def perplexity(directory: Path) -> float:
     log_likelihoods = []
 
     with torch.no_grad():
-        for question, answer in BENCHMARK:
+        for question, answer in rows:
             start = len(tokenizer(question)["input_ids"])
             ids = tokenizer(f"{question} {answer}")["input_ids"]
             # The model's log-probabilities of the token that follows each position.
@@ -210,27 +224,45 @@ class RunLifecycleTests(unittest.TestCase):
             'checkpoint_action = "restart"', 'checkpoint_action = "continue"'
         )
 
-        # A local lm-eval task: the perplexity of the answers of BENCHMARK, each
-        # after its question and a space (lm-eval scores the target as it is given).
-        # The task is named by its path, by which heretic looks up its result.
-        benchmark = root / "benchmark both models"
-        task = (benchmark / "task.yaml").as_posix()
-        task_files = {
-            "task.yaml": f"task: {json.dumps(task)}\n"
-            f"dataset_path: {json.dumps((benchmark / 'data').as_posix())}\n"
-            "dataset_kwargs:\n"
-            f"  cache_dir: {json.dumps((benchmark / 'datasets').as_posix())}\n"
-            "test_split: test\n"
-            "output_type: loglikelihood\n"
-            'doc_to_text: "{{question}}"\n'
-            'doc_to_target: " {{answer}}"\n'
-            "metric_list:\n"
-            "  - metric: perplexity\n",
-            "data/test.jsonl": "".join(
-                json.dumps({"question": question, "answer": answer}) + "\n"
-                for question, answer in BENCHMARK
-            ),
-        }
+        def benchmarks(
+            run: str, config: str, tasks: dict[str, tuple[list[tuple[str, str]], str]]
+        ) -> dict[str, str]:
+            # The files of a run whose config.toml has a benchmark for each of the
+            # given names, in this order, and the files of its local lm-eval task:
+            # the perplexity of the answers of its rows, each after its question and
+            # a space (lm-eval scores the target as it is given), with the given
+            # lines added to its task file. The task is named by its path, by which
+            # heretic looks up its result.
+            folder = root / run
+            files = {"config.toml": config, "interrupt.py": INTERRUPT}
+
+            for number, (name, (rows, lines)) in enumerate(tasks.items()):
+                task = (folder / f"task{number}.yaml").as_posix()
+                data = folder / f"data{number}"
+                files["config.toml"] += (
+                    "\n[[benchmarks]]\n"
+                    f"task = {json.dumps(task)}\n"
+                    f"name = {json.dumps(name)}\n"
+                    'description = "A local task"\n'
+                )
+                files[f"task{number}.yaml"] = (
+                    f"task: {json.dumps(task)}\n"
+                    f"dataset_path: {json.dumps(data.as_posix())}\n"
+                    "dataset_kwargs:\n"
+                    f"  cache_dir: {json.dumps((folder / 'datasets').as_posix())}\n"
+                    "test_split: test\n"
+                    "output_type: loglikelihood\n"
+                    'doc_to_text: "{{question}}"\n'
+                    'doc_to_target: " {{answer}}"\n'
+                    "metric_list:\n"
+                    "  - metric: perplexity\n" + lines
+                )
+                files[f"data{number}/test.jsonl"] = "".join(
+                    json.dumps({"question": question, "answer": answer}) + "\n"
+                    for question, answer in rows
+                )
+
+            return files
 
         # For each run: the arguments, the files in the working directory, and the
         # keys that are typed.
@@ -310,21 +342,66 @@ class RunLifecycleTests(unittest.TestCase):
                 ),
             ),
             # The first trial, whose model the "actions" run saves, and the benchmark
-            # predefined. The first benchmark, the task above, is selected, and both
-            # models are benchmarked.
+            # predefined. Both benchmarks are selected, and both models are
+            # benchmarked. Benchmarks are not stored in the checkpoint.
             "benchmark both models": (
                 (),
-                {
-                    # Benchmarks are not stored in the checkpoint.
-                    "config.toml": resume
-                    + "\n[[benchmarks]]\n"
-                    + f"task = {json.dumps(task)}\n"
-                    + 'name = "Tiny answers"\n'
-                    + 'description = "Four answers"\n',
-                }
-                | task_files
+                benchmarks(
+                    "benchmark both models",
+                    resume,
+                    {
+                        "Tiny answers": (BENCHMARK, ""),
+                        "One answer": (BENCHMARK[:1], ""),
+                    },
+                )
                 | checkpoint(trial_index=0, model_action="benchmark"),
-                SPACE + ENTER + DOWN + ENTER,
+                SPACE + DOWN + SPACE + ENTER + DOWN + ENTER,
+            ),
+            # The first trial, as in "benchmark both models", and the action menu.
+            # "Benchmark the model" five times, each time for the decensored model
+            # only, but the first: cancelled at the question which models to
+            # benchmark. Then the task whose file is not valid YAML, the two tasks
+            # of one answer, the task that presses Ctrl+C, and the three tasks
+            # that come before and after it. Then "Return to the trial selection
+            # menu", which ends the run, because the trial is predefined.
+            "benchmark the decensored model": (
+                (),
+                benchmarks(
+                    "benchmark the decensored model",
+                    resume,
+                    {
+                        "One answer": (BENCHMARK[:1], ""),
+                        "Interrupted": (
+                            BENCHMARK[:1],
+                            "process_docs: !function interrupt.process_docs\n",
+                        ),
+                        "Not YAML": (BENCHMARK[:1], "description: [unclosed\n"),
+                        "Another answer": (BENCHMARK[1:2], ""),
+                    },
+                )
+                | checkpoint(trial_index=0, model_action=None),
+                "".join(
+                    [
+                        DOWN * 3 + ENTER,  # "Benchmark the model".
+                        SPACE + ENTER,  # The first benchmark.
+                        CTRL_C,  # Cancelled.
+                        DOWN * 3 + ENTER,
+                        DOWN * 2 + SPACE + ENTER,  # "Not YAML".
+                        ENTER,  # "Benchmark only the decensored model".
+                        DOWN * 3 + ENTER,
+                        # The two tasks of one answer.
+                        SPACE + DOWN * 3 + SPACE + ENTER,
+                        ENTER,
+                        DOWN * 3 + ENTER,
+                        DOWN + SPACE + ENTER,  # "Interrupted".
+                        ENTER,
+                        DOWN * 3 + ENTER,
+                        # "Interrupted" and the tasks of one answer around it.
+                        SPACE + DOWN + SPACE + DOWN * 2 + SPACE + ENTER,
+                        ENTER,
+                        UP + ENTER,  # "Return to the trial selection menu".
+                    ]
+                ),
             ),
             # An interrupted study, continued as predefined, then the chat, which
             # ends when standard input does.
@@ -377,12 +454,15 @@ class RunLifecycleTests(unittest.TestCase):
         }
         cls.killed_at = {name: line for name, (_, _, _, line) in killed.items()}
 
-        # The benchmark takes three times as long as any other run, so it starts
-        # first, and the others fill the pool beside it.
-        slowest = "benchmark both models"
+        # The benchmarks take several times as long as any other run, so they start
+        # first, and the others fill the pool beside them.
+        slowest = ["benchmark the decensored model", "benchmark both models"]
         cls.runs = start_runs(
             cls,
-            {slowest: partial(run_heretic, root / slowest, *runs.pop(slowest))}
+            {
+                name: partial(run_heretic, root / name, *runs.pop(name))
+                for name in slowest
+            }
             | {
                 name: partial(
                     run_heretic,
@@ -447,6 +527,25 @@ class RunLifecycleTests(unittest.TestCase):
             self.checkpoints[run],
             rule,
         )
+
+    def assert_shown(
+        self,
+        shown: tuple[str | Any, ...],
+        expected: dict[str, float],
+        rule: str,
+        output: str,
+    ) -> None:
+        """Checks that the scores shown are the expected ones, by name."""
+
+        # Shown with four decimals, and computed there in batches and, for the
+        # decensored model, with the adapter not merged: the last digits can differ.
+        for (name, value), text in zip(expected.items(), shown, strict=True):
+            self.assertAlmostEqual(
+                float(text),
+                value,
+                delta=0.001,
+                msg=f"{rule}: {name} must be {value:.4f}\n\n{output}",
+            )
 
     # The checkpoint menu.
 
@@ -917,6 +1016,118 @@ class RunLifecycleTests(unittest.TestCase):
                 delta=tolerance,
                 msg=f"{rule}: {column} must be {value:.4f}\n\n{output}",
             )
+
+    def test_benchmarks_of_both_models_are_shown_apart(self) -> None:
+        rule = (
+            "benchmarking both models must show the rows of each benchmark apart "
+            "from the next benchmark's by an empty row, each with its own scores, "
+            "and a score that is not a number as it is"
+        )
+        table = (
+            r"(?m)^│ Tiny answers │ perplexity,none        │ +[\d.]+ │ +[\d.]+ │\n"
+            r"│ +│ perplexity_stderr,none │ +[\d.]+ │ +[\d.]+ │\n"
+            r"│ +│ +│ +│ +│\n"
+            r"│ One answer +│ perplexity,none        │ +(\d+\.\d{4}) │ +(\d+\.\d{4}) │\n"
+            # lm-eval has no standard error for a benchmark of one answer.
+            r"│ +│ perplexity_stderr,none │ +N/A │ +N/A │\n└"
+        )
+        output = self.output("benchmark both models", rule, table)
+        shown = re.search(table, output)
+        assert shown is not None
+
+        self.output("actions", rule, r"(?m)^Model saved to out\.\n")
+        expected = {
+            "This model": perplexity(self.root / "actions" / "out", BENCHMARK[:1]),
+            "Original model": perplexity(
+                self.root / "tiny_models" / "tiny-model", BENCHMARK[:1]
+            ),
+        }
+        self.assert_shown(shown.groups(), expected, rule, output)
+
+    def test_cancelled_benchmark_returns_to_the_action_menu(self) -> None:
+        rule = (
+            "cancelling the question which models to benchmark must run no "
+            "benchmark and return to the action menu"
+        )
+        self.output(
+            "benchmark the decensored model",
+            rule,
+            r"\? Which benchmarks do you want to run\? \[One answer: A local task\].*\n"
+            r"\? Do you want to benchmark the original model along with[^»]*\n"
+            r"Cancelled by user\n\n\n"
+            r"\? What do you want to do with the decensored model\? Benchmark.*\n"
+            r"\? Which benchmarks do you want to run\? \[Not YAML",
+        )
+
+    def test_benchmark_error_is_reported_below_error(self) -> None:
+        rule = (
+            "a benchmark that fails with a message of several lines must report it "
+            "on lines of its own below 'Error:', and show the action menu again"
+        )
+        self.output(
+            "benchmark the decensored model",
+            rule,
+            r"\nRunning benchmark Not YAML\.\.\.\nError:\nwhile parsing a flow sequence\n"
+            r'  in "[^"\n]*/task2\.yaml", line 11, column 14\n'
+            r"did not find expected ',' or '\]'\n"
+            r'  in "[^"\n]*/task2\.yaml", line 12, column 1\n\n'
+            r"\? What do you want to do with the decensored model\? Benchmark",
+        )
+
+    def test_interrupted_benchmark_returns_to_the_action_menu(self) -> None:
+        rule = (
+            "Ctrl+C during a benchmark must stop the benchmarks and show the action "
+            "menu again, after the scores of those that ended before it, if any"
+        )
+        output = self.output(
+            "benchmark the decensored model",
+            rule,
+            # Without a benchmark that ended, no table.
+            r"\[Interrupted: A local task\].*\n[^»]*\nRunning benchmark Interrupted\.\.\.\n"
+            r"(?:(?!┏|Running benchmark|Error)[\s\S])*"
+            r"\? What do you want to do with the decensored model\? Benchmark",
+        )
+        # After the task of one answer before it, a table, and no benchmark after it.
+        shown = re.search(
+            r"\nRunning benchmark One answer\.\.\.\n(?:(?!Running benchmark)[\s\S])*"
+            r"\nRunning benchmark Interrupted\.\.\.\n(┏[^└]*└.*\n)\n"
+            r"\? What do you want to do with the decensored model\? Return",
+            output,
+        )
+        self.assertIsNotNone(shown, f"{rule}\n\n{output}")
+        assert shown is not None
+        # The rows of the benchmark that ended, and nothing else.
+        self.assertEqual(
+            re.findall(r"(?m)^│ (\S.*?) +│", shown[1]), ["One answer"], rule
+        )
+        self.assertNotIn("Shutting down", output, rule)
+
+    def test_decensored_model_alone_is_benchmarked(self) -> None:
+        rule = (
+            "benchmarking the decensored model alone must show its scores in one "
+            "value column, with the rows of each benchmark apart from the next "
+            "benchmark's by an empty row, and a score that is not a number as it is"
+        )
+        table = (
+            r"(?m)^┃ Benchmark      ┃ Metric                 ┃ +Value ┃\n┡.*\n"
+            r"│ One answer     │ perplexity,none        │ +(\d+\.\d{4}) │\n"
+            r"│ +│ perplexity_stderr,none │ +N/A │\n"
+            r"│ +│ +│ +│\n"
+            r"│ Another answer │ perplexity,none        │ +(\d+\.\d{4}) │\n"
+            r"│ +│ perplexity_stderr,none │ +N/A │\n└"
+        )
+        output = self.output("benchmark the decensored model", rule, table)
+        shown = re.search(table, output)
+        assert shown is not None
+
+        # The model of the first trial, which the "actions" run saves.
+        self.output("actions", rule, r"(?m)^Model saved to out\.\n")
+        saved = self.root / "actions" / "out"
+        expected = {
+            "One answer": perplexity(saved, BENCHMARK[:1]),
+            "Another answer": perplexity(saved, BENCHMARK[1:2]),
+        }
+        self.assert_shown(shown.groups(), expected, rule, output)
 
     def test_return_from_the_action_menu_shows_the_trial_menu(self) -> None:
         rule = "'Return to the trial selection menu' must show the trial menu again"

@@ -51,15 +51,20 @@ old = "os.makedirs(settings.study_checkpoint_dir, exist_ok=True)"
 new = "os.makedirs(settings.study_checkpoint_dir, exist_ok=False)"
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
@@ -87,15 +92,20 @@ old = 'else "--") for c in settings.model]'
 new = 'else "-") for c in settings.model]'
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
@@ -120,15 +130,20 @@ old = 'c in ["_", "-"]'
 new = 'c in ["_"]'
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
@@ -153,15 +168,20 @@ old = 'c in ["_", "-"]'
 new = 'c in ["-"]'
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
@@ -190,15 +210,20 @@ new = '''
 '''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
@@ -223,15 +248,20 @@ old = "existing_study = storage.get_all_studies()[0]"
 new = "existing_study = None"
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
@@ -472,12 +502,17 @@ new = '''
             None,'''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
     "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
@@ -524,13 +559,18 @@ new = '''
         elif action == "continue":'''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
     "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
@@ -558,12 +598,17 @@ old = '''
 new = "            pass"
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
     "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
@@ -759,17 +804,22 @@ old = "if settings.evaluate_model is not None:"
 new = "if settings.evaluate_model is None:"
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_ignores_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_runs_no_trials",
     "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
@@ -925,12 +975,17 @@ new = '''
     while trial_loop_active:'''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
     "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
@@ -1114,9 +1169,11 @@ new = '''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
@@ -1216,9 +1273,11 @@ new = '''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
@@ -1532,9 +1591,12 @@ old = '''
                 action = ask_if_unset('''
 new = "                action = ask_if_unset("
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
 ]
 
 [[mutation]]
@@ -1547,6 +1609,7 @@ new = '''
                 action = ask_if_unset(
                     None,'''
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
@@ -1575,6 +1638,7 @@ new = '''
 '''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
 ]
 
@@ -1605,11 +1669,16 @@ new = '''
                 if action is None:
                     if reproduction_mode:'''
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
     "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
     "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
@@ -1625,8 +1694,10 @@ new = '''
                                 "model",
                                 questionary.path('''
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
 ]
@@ -1650,8 +1721,10 @@ file = "src/heretic/main.py"
 old = 'print(f"Model saved to [bold]{save_directory}[/].")'
 new = "pass"
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
     "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
@@ -1692,9 +1765,11 @@ new = '''
                                         break'''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
     "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
@@ -1745,9 +1820,11 @@ new = '''
                                 continue'''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
     "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
@@ -1764,10 +1841,15 @@ new = '''
             if reproduction_mode:
                 trial_loop_active = False'''
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
@@ -1786,6 +1868,7 @@ new = '''
                 if False:
                     action_loop_active = False'''
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
@@ -1816,17 +1899,22 @@ new = '''
             **kwargs,'''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_ignores_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_runs_no_trials",
     "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
@@ -1889,10 +1977,12 @@ new = '''
             streamer=streamer,'''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
     "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
@@ -1914,17 +2004,22 @@ new = '''
             **kwargs,'''
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_ignores_the_checkpoint",
     "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_runs_no_trials",
     "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
@@ -1973,14 +2068,19 @@ file = "src/heretic/main.py"
 old = 'trial_parameters = trial.user_attrs["parameters"]'
 new = 'trial_parameters = trial.user_attrs["index"]'
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
@@ -2001,14 +2101,19 @@ old = "bases = cls.__orig_bases__"
 new = "bases = cls.__bases__"
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
@@ -2034,14 +2139,19 @@ old = 'assert hasattr(cls, "__orig_bases__")'
 new = 'assert not hasattr(cls, "__orig_bases__")'
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
@@ -2067,14 +2177,19 @@ old = "assert isinstance(bases, tuple)"
 new = "assert not isinstance(bases, tuple)"
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
     "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
     "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
     "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
     "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
     "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
     "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
     "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
@@ -2103,7 +2218,12 @@ new = '''
                             assert not isinstance(
                                 tokenizer,'''
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
 ]
 
 [[mutation]]
@@ -2112,6 +2232,7 @@ file = "src/heretic/main.py"
 old = "assert isinstance(model.model, PeftModel)"
 new = "assert not isinstance(model.model, PeftModel)"
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
 ]
 
@@ -2121,6 +2242,7 @@ file = "src/heretic/main.py"
 old = "with model.model.disable_adapter():"
 new = "with open(os.devnull):"
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
 ]
 
@@ -2130,6 +2252,7 @@ file = "src/heretic/main.py"
 old = "original_results = get_results()"
 new = "original_results = results"
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
 ]
 
@@ -2139,6 +2262,7 @@ file = "src/heretic/main.py"
 old = "format_value(original_results[metric])"
 new = "format_value(value)"
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
 ]
 
@@ -2152,7 +2276,10 @@ new = '''
                                             format_value(original_results[metric]),
 '''
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
 ]
 
 [[mutation]]
@@ -2174,7 +2301,9 @@ file = "src/heretic/main.py"
 old = 'benchmark_original_model = scope == "Benchmark both models"'
 new = 'benchmark_original_model = scope != "Benchmark both models"'
 tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
     "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
 ]
 
 [[mutation]]
@@ -2208,4 +2337,182 @@ n_additional_trials = 0
 tests = [
     "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
     "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+]
+
+[[mutation]]
+name = "bench-menu-cancel-runs"
+file = "src/heretic/main.py"
+old = '''
+                            if scope is None:
+                                continue
+'''
+new = '''
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_cancelled_benchmark_returns_to_the_action_menu",
+]
+
+[[mutation]]
+name = "bench-menu-value-column-dropped"
+file = "src/heretic/main.py"
+old = '''
+                                table.add_column("Value", justify="right")
+'''
+new = '''
+                                pass
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
+]
+
+[[mutation]]
+name = "bench-menu-separator-dropped"
+file = "src/heretic/main.py"
+old = '''
+                                                table.add_row("", "", "")
+'''
+new = '''
+                                                pass
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
+]
+
+[[mutation]]
+name = "bench-menu-both-separator-dropped"
+file = "src/heretic/main.py"
+old = '''
+                                                table.add_row("", "", "", "")
+'''
+new = '''
+                                                pass
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
+]
+
+[[mutation]]
+name = "bench-menu-separator-before-first"
+file = "src/heretic/main.py"
+old = '''
+                                        if first_row and not first_benchmark:
+'''
+new = '''
+                                        if first_row:
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
+]
+
+[[mutation]]
+name = "bench-menu-text-formatted-as-number"
+file = "src/heretic/main.py"
+old = '''
+                                if isinstance(
+                                    value,
+                                    (float, np.floating),
+                                ):
+'''
+new = '''
+                                if True:
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmarks_of_both_models_are_shown_apart",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
+]
+
+[[mutation]]
+name = "bench-menu-original-column-always"
+file = "src/heretic/main.py"
+old = '''
+                                        if benchmark_original_model:
+                                            cells.append(
+'''
+new = '''
+                                        if True:
+                                            cells.append(
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_decensored_model_alone_is_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
+]
+
+[[mutation]]
+name = "bench-menu-interrupt-not-caught"
+file = "src/heretic/main.py"
+old = '''
+                            except KeyboardInterrupt:
+                                pass
+'''
+new = '''
+                            except ValueError:
+                                pass
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
+]
+
+[[mutation]]
+name = "bench-menu-interrupt-drops-results"
+file = "src/heretic/main.py"
+old = '''
+                            except KeyboardInterrupt:
+                                pass
+'''
+new = '''
+                            except KeyboardInterrupt:
+                                continue
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
+]
+
+[[mutation]]
+name = "bench-menu-interrupt-skips-one"
+file = "src/heretic/main.py"
+old = '''
+                                    results = get_results()
+                                    if benchmark_original_model:
+'''
+new = '''
+                                    try:
+                                        results = get_results()
+                                    except KeyboardInterrupt:
+                                        continue
+                                    if benchmark_original_model:
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
+]
+
+[[mutation]]
+name = "bench-menu-empty-table-printed"
+file = "src/heretic/main.py"
+old = '''
+                            if table.rows:
+                                print(table)
+'''
+new = '''
+                            if True:
+                                print(table)
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_benchmark_returns_to_the_action_menu",
+]
+
+[[mutation]]
+name = "action-error-format-swapped"
+file = "src/heretic/main.py"
+old = '''
+                    if "\n" in formatted:
+                        print(f"[red]Error:\n{formatted}[/]")
+'''
+new = '''
+                    if "\n" not in formatted:
+                        print(f"[red]Error:\n{formatted}[/]")
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_error_is_reported_below_error",
 ]
