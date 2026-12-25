@@ -491,6 +491,7 @@ old = '''
 '''
 new = ""
 tests = [
+    "test_export_strategy.ExportStrategyTests.test_save_to_a_file_fails",
     "test_main.ExitStatusTests.test_predefined_save_to_a_file",
 ]
 
@@ -673,4 +674,20 @@ tests = [
     "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
     "test_main.ExitStatusTests.test_failed_predefined_upload",
     "test_main.ExitStatusTests.test_predefined_save_to_a_file",
+]
+
+[[mutation]]
+name = "empty-model-refused-when-reproducing"
+file = "src/heretic/config.py"
+old = '''
+            and self.reproduce is None
+'''
+new = ""
+tests = [
+    "test_main.ExitStatusTests.test_failed_interactive_action_when_reproducing",
+    "test_main.ExitStatusTests.test_failed_predefined_save_when_reproducing",
+    "test_main.ExitStatusTests.test_unsupported_reproduce_file",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
 ]

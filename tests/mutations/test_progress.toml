@@ -1,0 +1,95 @@
+# Mutations that tests/test_progress.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "patch-tqdm-leaves-tqdm"
+file = "src/heretic/progress.py"
+old = '''
+    vars(tqdm)["tqdm"] = TqdmShim
+'''
+new = ""
+tests = [
+    "test_progress.TqdmShimTests.test_tqdm_is_replaced_in_both_modules",
+]
+
+[[mutation]]
+name = "patch-tqdm-leaves-tqdm-auto"
+file = "src/heretic/progress.py"
+old = '''
+    vars(tqdm.auto)["tqdm"] = TqdmShim
+'''
+new = ""
+tests = [
+    "test_progress.TqdmShimTests.test_tqdm_is_replaced_in_both_modules",
+]
+
+[[mutation]]
+name = "shim-display-without-completed"
+file = "src/heretic/progress.py"
+old = '''
+            completed=self.n,
+'''
+new = ""
+tests = [
+    "test_progress.TqdmShimTests.test_the_rich_task_follows_the_bar",
+]
+
+[[mutation]]
+name = "shim-display-without-total"
+file = "src/heretic/progress.py"
+old = '''
+            total=self.total,
+'''
+new = ""
+tests = [
+    "test_progress.TqdmShimTests.test_the_rich_task_follows_the_bar",
+]
+
+[[mutation]]
+name = "shim-display-without-description"
+file = "src/heretic/progress.py"
+old = '''
+            description=self.desc,
+'''
+new = ""
+tests = [
+    "test_progress.TqdmShimTests.test_the_rich_task_follows_the_bar",
+]
+
+[[mutation]]
+name = "shim-close-does-not-stop"
+file = "src/heretic/progress.py"
+old = '''
+        self.rich_progress.stop()
+'''
+new = '''
+        pass
+'''
+tests = [
+    "test_progress.TqdmShimTests.test_closing_the_bar_stops_the_rich_progress",
+]
+
+[[mutation]]
+name = "shim-progress-not-started"
+file = "src/heretic/progress.py"
+old = '''
+        self.rich_progress.start()
+'''
+new = ""
+tests = [
+    "test_progress.TqdmShimTests.test_a_bar_starts_a_rich_progress",
+]
+
+[[mutation]]
+name = "shim-super-init-dropped"
+file = "src/heretic/progress.py"
+old = '''
+        super().__init__(*args, **kwargs)
+'''
+new = ""
+tests = [
+    "test_progress.TqdmShimTests.test_a_bar_starts_a_rich_progress",
+    "test_progress.TqdmShimTests.test_closing_the_bar_stops_the_rich_progress",
+    "test_progress.TqdmShimTests.test_the_bar_still_counts_the_items",
+    "test_progress.TqdmShimTests.test_the_rich_task_follows_the_bar",
+    "test_progress.TqdmShimTests.test_tqdm_is_replaced_in_both_modules",
+]

@@ -1,0 +1,775 @@
+# Mutations that tests/test_export_strategy.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "choice-both-renamed"
+file = "src/heretic/config.py"
+old = '''
+    BOTH = "both"
+'''
+new = '''
+    BOTH = "all"
+'''
+tests = [
+    "test_export_strategy.ExportStrategySettingsTests.test_accepts_every_strategy",
+    "test_export_strategy.ExportStrategySettingsTests.test_every_strategy_is_written_to_config_toml",
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_predefined_strategy_is_not_asked_for",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "choice-merge-renamed"
+file = "src/heretic/config.py"
+old = '''
+    MERGE = "merge"
+'''
+new = '''
+    MERGE = "merged"
+'''
+tests = [
+    "test_export_strategy.ExportStrategySettingsTests.test_accepts_every_strategy",
+    "test_export_strategy.ExportStrategySettingsTests.test_every_strategy_is_written_to_config_toml",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "warning-quantization-inverted"
+file = "src/heretic/main.py"
+old = '''
+        settings.quantization == QuantizationMethod.BNB_4BIT
+        and settings.export_strategy is None
+'''
+new = '''
+        settings.quantization != QuantizationMethod.BNB_4BIT
+        and settings.export_strategy is None
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "warning-also-for-predefined-strategy"
+file = "src/heretic/main.py"
+old = '''
+        settings.quantization == QuantizationMethod.BNB_4BIT
+        and settings.export_strategy is None
+'''
+new = '''
+        settings.quantization == QuantizationMethod.BNB_4BIT
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "warning-or"
+file = "src/heretic/main.py"
+old = '''
+        settings.quantization == QuantizationMethod.BNB_4BIT
+        and settings.export_strategy is None
+'''
+new = '''
+        settings.quantization == QuantizationMethod.BNB_4BIT
+        or settings.export_strategy is None
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "warning-blank-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+        print()
+        print(
+            "The model was loaded with quantization.'''
+new = '''
+        print(
+            "The model was loaded with quantization.'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "warning-first-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+        print(
+            "The model was loaded with quantization. Merging requires reloading the base model."
+        )
+'''
+new = ""
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "warning-cpu-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+        print(
+            "[yellow]WARNING: CPU merging requires dequantizing the entire model to system RAM.[/]"
+        )
+'''
+new = ""
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "warning-freeze-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+        print("[yellow]This can lead to system freezes if you run out of memory.[/]")
+'''
+new = ""
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "warning-trailing-blank-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+            )
+
+        print()
+
+    return ask_if_unset('''
+new = '''
+            )
+
+    return ask_if_unset('''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "estimate-not-printed"
+file = "src/heretic/main.py"
+old = '''
+print(
+                    f"[yellow]Estimated RAM required'''
+new = '''
+str(
+                    f"[yellow]Estimated RAM required'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "estimate-in-mib"
+file = "src/heretic/main.py"
+old = "footprint_bytes / (1024**3)"
+new = "footprint_bytes / (1024**2)"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "estimate-in-tib"
+file = "src/heretic/main.py"
+old = "footprint_bytes / (1024**3)"
+new = "footprint_bytes / (1024**4)"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "estimate-always-zero"
+file = "src/heretic/main.py"
+old = "footprint_bytes = meta_model.get_memory_footprint()"
+new = "footprint_bytes = 0"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "estimate-fallback-taken"
+file = "src/heretic/main.py"
+old = '''
+                meta_model = get_model_class(settings.model).from_pretrained(
+                    settings.model,
+'''
+new = '''
+                meta_model = get_model_class(settings.model).from_pretrained(
+                    settings.model + "-missing",
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "estimate-in-float32"
+file = "src/heretic/main.py"
+old = '''
+device_map="meta",
+                    torch_dtype=torch.bfloat16,'''
+new = '''
+device_map="meta",
+                    torch_dtype=torch.float32,'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "predefined-strategy-ignored"
+file = "src/heretic/main.py"
+old = '''
+    return ask_if_unset(
+        settings.export_strategy,'''
+new = '''
+    return ask_if_unset(
+        None,'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_predefined_strategy_is_not_asked_for",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "menu-both-gives-merge"
+file = "src/heretic/main.py"
+old = "value=ExportStrategy.BOTH,"
+new = "value=ExportStrategy.MERGE,"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
+]
+
+[[mutation]]
+name = "menu-merge-gives-both"
+file = "src/heretic/main.py"
+old = "value=ExportStrategy.MERGE,"
+new = "value=ExportStrategy.BOTH,"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+]
+
+[[mutation]]
+name = "menu-adapter-gives-merge"
+file = "src/heretic/main.py"
+old = "value=ExportStrategy.ADAPTER,"
+new = "value=ExportStrategy.MERGE,"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
+]
+
+[[mutation]]
+name = "menu-titles-swapped"
+file = "src/heretic/main.py"
+old = '''
+title="Export both the LoRA adapter and the merged model"
+                    + (
+                        ""
+                        if settings.quantization == QuantizationMethod.NONE
+                        else " (requires sufficient RAM)"
+                    ),
+                    value=ExportStrategy.BOTH,
+                ),
+                Choice(
+                    title="Merge the LoRA adapter and export the full model only"'''
+new = '''
+title="Merge the LoRA adapter and export the full model only"
+                    + (
+                        ""
+                        if settings.quantization == QuantizationMethod.NONE
+                        else " (requires sufficient RAM)"
+                    ),
+                    value=ExportStrategy.BOTH,
+                ),
+                Choice(
+                    title="Export both the LoRA adapter and the merged model"'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_menu_offers_the_strategies",
+]
+
+[[mutation]]
+name = "ram-note-both-inverted"
+file = "src/heretic/main.py"
+old = '''
+merged model"
+                    + (
+                        ""
+                        if settings.quantization == QuantizationMethod.NONE
+'''
+new = '''
+merged model"
+                    + (
+                        ""
+                        if settings.quantization != QuantizationMethod.NONE
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_menu_offers_the_strategies",
+]
+
+[[mutation]]
+name = "ram-note-merge-inverted"
+file = "src/heretic/main.py"
+old = '''
+full model only"
+                    + (
+                        ""
+                        if settings.quantization == QuantizationMethod.NONE
+'''
+new = '''
+full model only"
+                    + (
+                        ""
+                        if settings.quantization != QuantizationMethod.NONE
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_menu_offers_the_strategies",
+]
+
+[[mutation]]
+name = "adapter-strategy-saves-no-adapter"
+file = "src/heretic/main.py"
+old = '''
+        strategy in (ExportStrategy.ADAPTER, ExportStrategy.BOTH),
+'''
+new = '''
+        strategy in (ExportStrategy.BOTH,),
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
+]
+
+[[mutation]]
+name = "both-saves-no-adapter"
+file = "src/heretic/main.py"
+old = '''
+        strategy in (ExportStrategy.ADAPTER, ExportStrategy.BOTH),
+'''
+new = '''
+        strategy in (ExportStrategy.ADAPTER,),
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
+]
+
+[[mutation]]
+name = "merge-strategy-saves-no-merged-model"
+file = "src/heretic/main.py"
+old = '''
+        strategy in (ExportStrategy.MERGE, ExportStrategy.BOTH),
+'''
+new = '''
+        strategy in (ExportStrategy.BOTH,),
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+]
+
+[[mutation]]
+name = "both-saves-no-merged-model"
+file = "src/heretic/main.py"
+old = '''
+        strategy in (ExportStrategy.MERGE, ExportStrategy.BOTH),
+'''
+new = '''
+        strategy in (ExportStrategy.MERGE,),
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+]
+
+[[mutation]]
+name = "decisions-swapped"
+file = "src/heretic/main.py"
+old = '''
+        strategy in (ExportStrategy.ADAPTER, ExportStrategy.BOTH),
+        strategy in (ExportStrategy.MERGE, ExportStrategy.BOTH),
+'''
+new = '''
+        strategy in (ExportStrategy.MERGE, ExportStrategy.BOTH),
+        strategy in (ExportStrategy.ADAPTER, ExportStrategy.BOTH),
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
+]
+
+[[mutation]]
+name = "cancel-not-handled"
+file = "src/heretic/main.py"
+old = '''
+                            if strategy is None:
+                                continue
+                            export_adapter, export_merged'''
+new = "                            export_adapter, export_merged"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_cancelled_strategy_menu_saves_nothing",
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+]
+
+[[mutation]]
+name = "adapter-not-saved"
+file = "src/heretic/main.py"
+old = '''
+                            if export_adapter:
+                                print("Saving LoRA adapter...")'''
+new = '''
+                            if False:
+                                print("Saving LoRA adapter...")'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
+]
+
+[[mutation]]
+name = "adapter-message-dropped"
+file = "src/heretic/main.py"
+old = 'print("Saving LoRA adapter...")'
+new = "pass"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+]
+
+[[mutation]]
+name = "merged-model-not-saved"
+file = "src/heretic/main.py"
+old = '''
+                            if export_merged:
+                                try:
+                                    print("Saving merged model...")'''
+new = '''
+                            if False:
+                                try:
+                                    print("Saving merged model...")'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+]
+
+[[mutation]]
+name = "merged-message-dropped"
+file = "src/heretic/main.py"
+old = 'print("Saving merged model...")'
+new = "pass"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+]
+
+[[mutation]]
+name = "merged-shard-size-dropped"
+file = "src/heretic/main.py"
+old = '''
+                                    merged_model.save_pretrained(
+                                        save_directory,
+                                        max_shard_size=settings.max_shard_size,
+'''
+new = '''
+                                    merged_model.save_pretrained(
+                                        save_directory,
+'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+]
+
+[[mutation]]
+name = "tokenizer-not-saved"
+file = "src/heretic/main.py"
+old = "model.tokenizer.save_pretrained(save_directory)"
+new = "pass"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+]
+
+[[mutation]]
+name = "processor-check-inverted"
+file = "src/heretic/main.py"
+old = '''
+if model.processor is not None:
+                                        model.processor.save_pretrained(save_directory)'''
+new = '''
+if model.processor is None:
+                                        model.processor.save_pretrained(save_directory)'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_predefined_strategy_is_not_asked_for",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "trial-model-not-rebuilt"
+file = "src/heretic/main.py"
+old = '''
+                                        model.processor.save_pretrained(save_directory)
+                                finally:
+                                    # Merging deletes the LoRA weights from
+                                    # the memory, so we rebuild the trial model
+                                    # even when exporting the merged model failed.
+                                    # Without this rebuild, there would be no adapter
+                                    # left, so the user could not simply retry
+                                    # exporting from this menu. Otherwise, it would
+                                    # require reselecting a trial again.
+                                    reset_trial_model()
+
+                            print(f"Model saved to'''
+new = '''
+                                        model.processor.save_pretrained(save_directory)
+                                finally:
+                                    # Merging deletes the LoRA weights from
+                                    # the memory, so we rebuild the trial model
+                                    # even when exporting the merged model failed.
+                                    # Without this rebuild, there would be no adapter
+                                    # left, so the user could not simply retry
+                                    # exporting from this menu. Otherwise, it would
+                                    # require reselecting a trial again.
+                                    pass
+
+                            print(f"Model saved to'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
+]
+
+[[mutation]]
+name = "trial-model-rebuilt-only-on-success"
+file = "src/heretic/main.py"
+old = '''
+                                        model.processor.save_pretrained(save_directory)
+                                finally:
+                                    # Merging deletes the LoRA weights from
+                                    # the memory, so we rebuild the trial model
+                                    # even when exporting the merged model failed.
+                                    # Without this rebuild, there would be no adapter
+                                    # left, so the user could not simply retry
+                                    # exporting from this menu. Otherwise, it would
+                                    # require reselecting a trial again.
+                                    reset_trial_model()
+
+                            print(f"Model saved to'''
+new = '''
+                                        model.processor.save_pretrained(save_directory)
+                                    reset_trial_model()
+                                except BaseException:
+                                    raise
+
+                            print(f"Model saved to'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
+]
+
+[[mutation]]
+name = "saved-message-dropped-in-main"
+file = "src/heretic/main.py"
+old = '''
+                            print(f"Model saved to [bold]{save_directory}[/].")
+'''
+new = ""
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_predefined_strategy_is_not_asked_for",
+]
+
+[[mutation]]
+name = "merge-branch-inverted"
+file = "src/heretic/model.py"
+old = '''
+        if self.settings.quantization == QuantizationMethod.BNB_4BIT:
+            # Quantized models need'''
+new = '''
+        if self.settings.quantization != QuantizationMethod.BNB_4BIT:
+            # Quantized models need'''
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+]
+
+[[mutation]]
+name = "four-bit-adapter-state-only-a"
+file = "src/heretic/model.py"
+old = 'if "lora_" in name:'
+new = 'if "lora_A" in name:'
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+]
+
+[[mutation]]
+name = "four-bit-adapter-not-copied"
+file = "src/heretic/model.py"
+old = "param.data = adapter_state[name].to(param.device)"
+new = "pass"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+]
+
+[[mutation]]
+name = "four-bit-adapter-copy-inverted"
+file = "src/heretic/model.py"
+old = "if name in adapter_state:"
+new = "if name not in adapter_state:"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_each_strategy_saves_its_files",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_predefined_strategy_is_not_asked_for",
+    "test_export_strategy.ExportStrategyTests.test_quantization_warning",
+]
+
+[[mutation]]
+name = "four-bit-merge-in-bfloat16"
+file = "src/heretic/model.py"
+old = "torch_dtype=self.model.dtype,"
+new = "torch_dtype=torch.bfloat16,"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+]
+
+[[mutation]]
+name = "four-bit-merge-without-adapter"
+file = "src/heretic/model.py"
+old = "            merged_model = peft_model.merge_and_unload()"
+new = "            merged_model = base_model"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+]
+
+[[mutation]]
+name = "four-bit-loading-message-dropped"
+file = "src/heretic/model.py"
+old = '''
+            print("* Loading base model on CPU (this may take a while)...")
+'''
+new = ""
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+]
+
+[[mutation]]
+name = "four-bit-applying-message-dropped"
+file = "src/heretic/model.py"
+old = '''
+            print("* Applying LoRA adapters...")
+'''
+new = ""
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+]
+
+[[mutation]]
+name = "four-bit-merging-message-dropped"
+file = "src/heretic/model.py"
+old = '''
+            print("* Merging LoRA adapters into base model...")
+            merged_model = peft_model'''
+new = "            merged_model = peft_model"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+]
+
+[[mutation]]
+name = "merging-message-dropped"
+file = "src/heretic/model.py"
+old = '''
+            print("* Merging LoRA adapters into base model...")
+            merged_model = self.model'''
+new = "            merged_model = self.model"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+]
+
+[[mutation]]
+name = "merge-does-not-mark-reload"
+file = "src/heretic/model.py"
+old = '''
+            self.needs_reload = True
+'''
+new = ""
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
+]
+
+[[mutation]]
+name = "reset-ignores-reload-mark"
+file = "src/heretic/model.py"
+old = "if current_model == self.settings.model and not self.needs_reload:"
+new = "if current_model == self.settings.model:"
+tests = [
+    "test_export_strategy.ExportStrategyTests.test_each_save_reports_its_steps",
+    "test_export_strategy.ExportStrategyTests.test_merged_weights_are_the_base_plus_the_adapter",
+    "test_export_strategy.ExportStrategyTests.test_saves_after_a_merge_use_the_rebuilt_trial_model",
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+]
+
+[[mutation]]
+name = "strategy-setting-any-text"
+file = "src/heretic/config.py"
+old = "    export_strategy: ExportStrategy | None = Field("
+new = "    export_strategy: str | None = Field("
+tests = [
+    "test_export_strategy.ExportStrategySettingsTests.test_accepts_every_strategy",
+    "test_export_strategy.ExportStrategySettingsTests.test_every_strategy_survives_reproduction_loading",
+    "test_export_strategy.ExportStrategySettingsTests.test_rejects_unknown_strategy",
+]
+
+[[mutation]]
+name = "config-toml-nested"
+file = "src/heretic/utils.py"
+old = "    return tomli_w.dumps(_strip_none_values(settings.model_dump()))"
+new = '    return tomli_w.dumps({"settings": _strip_none_values(settings.model_dump())})'
+tests = [
+    "test_export_strategy.ExportStrategySettingsTests.test_every_strategy_is_written_to_config_toml",
+]
+
+[[mutation]]
+name = "strategy-adapter-renamed"
+file = "src/heretic/config.py"
+old = '''
+    ADAPTER = "adapter"
+'''
+new = '''
+    ADAPTER = "adapters"
+'''
+tests = [
+    "test_export_strategy.ExportStrategySettingsTests.test_accepts_every_strategy",
+    "test_export_strategy.ExportStrategySettingsTests.test_every_strategy_is_written_to_config_toml",
+]
+
+[[mutation]]
+name = "reproduction-drops-strategy"
+file = "src/heretic/config.py"
+old = "        return InitOnlySettings.model_validate(values | excluded)"
+new = '''
+        values = {k: v for k, v in values.items() if k != "export_strategy"}
+        return InitOnlySettings.model_validate(values | excluded)'''
+tests = [
+    "test_export_strategy.ExportStrategySettingsTests.test_every_strategy_survives_reproduction_loading",
+]

@@ -1,0 +1,541 @@
+# Mutations that tests/test_cli_exit_status.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "files-written-empty"
+file = "tests/heretic_cli.py"
+old = '(directory / name).write_text(content, encoding="utf-8")'
+new = '(directory / name).write_text("", encoding="utf-8")'
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+    "test_cli_exit_status.TestCliExitStatus.test_invalid_toml_value",
+    "test_cli_exit_status.TestCliExitStatus.test_misspelt_setting",
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+]
+
+[[mutation]]
+name = "working-directory-not-set"
+file = "tests/heretic_cli.py"
+old = '''
+            cwd=directory,
+'''
+new = ""
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+    "test_cli_exit_status.TestCliExitStatus.test_invalid_toml_value",
+    "test_cli_exit_status.TestCliExitStatus.test_misspelt_setting",
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+]
+
+[[mutation]]
+name = "status-not-returned"
+file = "tests/heretic_cli.py"
+old = "subprocess.CompletedProcess(process.args, process.returncode, output)"
+new = "subprocess.CompletedProcess(process.args, 0, output)"
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_cli_overrides_valid_toml_value",
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+    "test_cli_exit_status.TestCliExitStatus.test_invalid_toml_value",
+    "test_cli_exit_status.TestCliExitStatus.test_missing_required_model",
+    "test_cli_exit_status.TestCliExitStatus.test_misspelt_setting",
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_harness.HereticCliTests.test_standard_error_is_part_of_the_output",
+]
+
+[[mutation]]
+name = "report-first-element-only"
+file = "src/heretic/cli.py"
+old = 'location = ".".join(map(str, error_details["loc"]))'
+new = 'location = str(error_details["loc"][0])'
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "report-without-setting-name"
+file = "src/heretic/cli.py"
+old = 'location = ".".join(map(str, error_details["loc"]))'
+new = 'location = ".".join(map(str, error_details["loc"][1:]))'
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_cli_overrides_valid_toml_value",
+    "test_cli_exit_status.TestCliExitStatus.test_invalid_toml_value",
+    "test_cli_exit_status.TestCliExitStatus.test_missing_required_model",
+    "test_cli_exit_status.TestCliExitStatus.test_misspelt_setting",
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "report-drops-indexes"
+file = "src/heretic/cli.py"
+old = 'location = ".".join(map(str, error_details["loc"]))'
+new = 'location = ".".join(str(k) for k in error_details["loc"] if not isinstance(k, int))'
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "config-file-error-not-reported"
+file = "src/heretic/cli.py"
+old = '''
+    # A problem with the configuration file itself.
+    except ConfigurationError as error:
+        exit_with_error(error)
+'''
+new = ""
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+]
+
+[[mutation]]
+name = "dataset-spec-allows-unknown-keys"
+file = "src/heretic/config.py"
+old = '''
+class SingleDatasetSpecification(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+'''
+new = '''
+class SingleDatasetSpecification(BaseModel):
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-entry-allows-unknown-keys"
+file = "src/heretic/config.py"
+old = '''
+    - { plugin = "<plugin>", optimization = "<optimization>", instance_name = "<optional>" }
+    """
+
+    model_config = ConfigDict(extra="forbid")
+'''
+new = '''
+    - { plugin = "<plugin>", optimization = "<optimization>", instance_name = "<optional>" }
+    """
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-entry-allows-unknown-keys"
+file = "src/heretic/config.py"
+old = '''
+    - { plugin = "<plugin>", instance_name = "<optional>" }
+    """
+
+    model_config = ConfigDict(extra="forbid")
+'''
+new = '''
+    - { plugin = "<plugin>", instance_name = "<optional>" }
+    """
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "benchmark-allows-unknown-keys"
+file = "src/heretic/config.py"
+old = '''
+class BenchmarkSpecification(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+'''
+new = '''
+class BenchmarkSpecification(BaseModel):
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "location-dict-key-unchecked"
+file = "src/heretic/config.py"
+old = "if (isinstance(settings, dict) and key in settings) or ("
+new = "if isinstance(settings, dict) or ("
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_missing_required_model",
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "location-drops-indexes"
+file = "src/heretic/config.py"
+old = "isinstance(settings, list) and isinstance(key, int) and key < len(settings)"
+new = "False"
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "empty-variable-not-named"
+file = "src/heretic/config.py"
+old = '''
+    if not path:
+        raise ConfigurationError("HERETIC_CONFIG_FILE is empty")
+
+'''
+new = ""
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+]
+
+[[mutation]]
+name = "isfile-check-inverted"
+file = "src/heretic/config.py"
+old = '''
+        if not os.path.isfile(path):
+'''
+new = '''
+        if os.path.isfile(path):
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_cli_overrides_valid_toml_value",
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+    "test_cli_exit_status.TestCliExitStatus.test_invalid_toml_value",
+    "test_cli_exit_status.TestCliExitStatus.test_missing_required_model",
+    "test_cli_exit_status.TestCliExitStatus.test_misspelt_setting",
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_instance",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+    "test_startup.EarlyStartTests.test_default_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_torch_environment_is_set_before_validation_imports_torch",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "directory-treated-as-missing"
+file = "src/heretic/config.py"
+old = '''
+    if os.path.lexists(path):
+'''
+new = '''
+    if os.path.isfile(path):
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+    "test_config.ConfigFileSelectionTests.test_config_toml_linking_to_nothing_aborts",
+]
+
+[[mutation]]
+name = "report-location-not-escaped"
+file = "src/heretic/cli.py"
+old = "[bold]{escape(location)}[/]"
+new = "[bold]{location}[/]"
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+]
+
+[[mutation]]
+name = "report-message-not-escaped"
+file = "src/heretic/cli.py"
+old = "[yellow]{escape(error_details['msg'])}[/]"
+new = "[yellow]{error_details['msg']}[/]"
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+]
+
+[[mutation]]
+name = "plugin-table-names-by-prefix"
+file = "src/heretic/config.py"
+old = 'key not in ("scorer", "modifier")'
+new = 'not key.startswith(("scorer", "modifier"))'
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_misspelt_setting",
+]
+
+[[mutation]]
+name = "unknown-keys-first"
+file = "src/heretic/config.py"
+old = '''
+            errors = [
+                InitErrorDetails(
+                    type=details["type"],
+                    loc=(
+                        *settings_path(data, details["loc"]),
+                        *(details["loc"][-1:] if details["type"] == "missing" else ()),
+                    ),
+                    input=details["input"],
+                    ctx=details.get("ctx", {}),
+                )
+                for details in error.errors()
+            ] + errors
+'''
+new = '''
+            errors = errors + [
+                InitErrorDetails(
+                    type=details["type"],
+                    loc=(
+                        *settings_path(data, details["loc"]),
+                        *(details["loc"][-1:] if details["type"] == "missing" else ()),
+                    ),
+                    input=details["input"],
+                    ctx=details.get("ctx", {}),
+                )
+                for details in error.errors()
+            ]
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+]
+
+[[mutation]]
+name = "missing-variable-file-skipped"
+file = "src/heretic/config.py"
+old = '''
+    elif "HERETIC_CONFIG_FILE" in os.environ:
+        raise ConfigurationError(f"Configuration file '{path}' does not exist")
+'''
+new = ""
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+    "test_config.ConfigFileSelectionTests.test_configured_default_file_missing_aborts",
+    "test_config.ConfigFileSelectionTests.test_missing_configured_file_aborts",
+]
+
+[[mutation]]
+name = "oserror-not-caught"
+file = "src/heretic/config.py"
+old = '''
+    except OSError as error:
+'''
+new = '''
+    except FileNotFoundError as error:
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+]
+
+[[mutation]]
+name = "oserror-message-raw"
+file = "src/heretic/config.py"
+old = "can't be read: {error.strerror}"
+new = "can't be read: {error}"
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+]
+
+[[mutation]]
+name = "tomldecodeerror-not-caught"
+file = "src/heretic/config.py"
+old = '''
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
+'''
+new = '''
+    except UnicodeDecodeError as error:
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+]
+
+[[mutation]]
+name = "unicodedecodeerror-not-caught"
+file = "src/heretic/config.py"
+old = '''
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
+'''
+new = '''
+    except tomllib.TOMLDecodeError as error:
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+]
+
+[[mutation]]
+name = "file-name-dropped"
+file = "src/heretic/config.py"
+old = '''f"Configuration file '{path}' is not valid TOML: {error}"'''
+new = 'f"Configuration file is not valid TOML: {error}"'
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_config_file_problems",
+]
+
+[[mutation]]
+name = "config-file-read-before-help"
+file = "src/heretic/config.py"
+old = '''
+        return (
+            init_settings,  # Values passed to the constructor override all other sources.
+'''
+new = '''
+        config_file_settings = _config_file_settings(settings_cls)
+        return (
+            init_settings,  # Values passed to the constructor override all other sources.
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_help_does_not_read_config_file",
+]
+
+[[mutation]]
+name = "settings-allow-unknown-keys"
+file = "src/heretic/config.py"
+old = '''
+    unknown_keys_allowed: ClassVar[bool] = False
+'''
+new = '''
+    unknown_keys_allowed: ClassVar[bool] = True
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_misspelt_setting",
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]
+
+[[mutation]]
+name = "allowed-flag-inverted"
+file = "src/heretic/config.py"
+old = '''
+        if not cls.unknown_keys_allowed:
+'''
+new = '''
+        if cls.unknown_keys_allowed:
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_misspelt_setting",
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_config.ModelValidateInitOnlyTests.test_stored_unknown_keys_load",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]
+
+[[mutation]]
+name = "allow-list-every-key"
+file = "src/heretic/config.py"
+old = 'if key not in cls.model_fields and key not in ("scorer", "modifier")'
+new = "if False"
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_misspelt_setting",
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]
+
+[[mutation]]
+name = "missing-key-dropped-in-config"
+file = "src/heretic/config.py"
+old = '''
+                        *(details["loc"][-1:] if details["type"] == "missing" else ()),
+'''
+new = ""
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_missing_required_model",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "raw-location-kept"
+file = "src/heretic/config.py"
+old = '''
+                        *settings_path(data, details["loc"]),
+                        *(details["loc"][-1:] if details["type"] == "missing" else ()),
+'''
+new = '''
+                        *details["loc"],
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+]
+
+[[mutation]]
+name = "unknown-keys-lost-next-to-errors"
+file = "src/heretic/config.py"
+old = '''
+            ] + errors
+'''
+new = '''
+            ]
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]
+
+[[mutation]]
+name = "error-context-dropped"
+file = "src/heretic/config.py"
+old = 'ctx=details.get("ctx", {}),'
+new = "ctx={},"
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_cli_overrides_valid_toml_value",
+    "test_cli_exit_status.TestCliExitStatus.test_invalid_toml_value",
+    "test_cli_exit_status.TestCliExitStatus.test_square_brackets_are_printed_as_they_are",
+    "test_cli_exit_status.TestCliExitStatus.test_unknown_keys_in_entries",
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "unknown-keys-only-with-other-errors"
+file = "src/heretic/config.py"
+old = '''
+            ] + errors
+
+        if errors:
+            raise ValidationError.from_exception_data(cls.__name__, errors)
+'''
+new = '''
+            ] + errors
+            raise ValidationError.from_exception_data(cls.__name__, errors)
+'''
+tests = [
+    "test_cli_exit_status.TestCliExitStatus.test_misspelt_setting",
+]

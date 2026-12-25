@@ -18,6 +18,13 @@
 # an error, if any other test of those files fails, ends in an error or passes although
 # it is expected to fail, or if those files don't pass without the mutation.
 #
+# A mutation that no test catches, such as one of the configuration of CI, names the
+# checks that catch it instead, and no tests. It is verified like any other, but it is
+# not replayed, and it does not count as caught:
+#
+#     tests = []
+#     checks = ["coverage-check"]       # Unique within the mutation.
+#
 #     uv run tests/replay_mutations.py             # Replays every mutation.
 #     uv run tests/replay_mutations.py NAME...     # Replays the named mutations.
 #     uv run tests/replay_mutations.py --jobs 4    # Replays four of them at a time.
@@ -149,6 +156,7 @@ class Mutation:
     old: str
     new: str
     tests: tuple[str, ...]
+    checks: tuple[str, ...]
 
     @property
     def modules(self) -> tuple[str, ...]:
@@ -230,8 +238,11 @@ def find_problem(entry: object, files: Collection[str], names: Collection[str]) 
         if not isinstance(entry.get(key), kind):
             return f"{key} must be a {kind.__name__}"
 
+    if not isinstance(entry.get("checks", []), list):
+        return "checks must be a list"
+
     for key in entry:
-        if key not in keys:
+        if key not in keys and key != "checks":
             return f"unknown key {key}"
 
     if not re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", entry["name"]):
@@ -260,6 +271,22 @@ def find_problem(entry: object, files: Collection[str], names: Collection[str]) 
             compile(source.replace(entry["old"], entry["new"]), entry["file"], "exec")
         except SyntaxError as error:
             return f"the mutated file is not valid Python: {error}"
+
+    if "checks" in entry:
+        if entry["tests"]:
+            return "tests must be empty if checks are named"
+
+        if not entry["checks"]:
+            return "checks is empty"
+
+        for check in entry["checks"]:
+            if not isinstance(check, str) or not check:
+                return f"check {check!r} is not a name"
+
+            if entry["checks"].count(check) != 1:
+                return f"check {check} is named more than once"
+
+        return ""
 
     if not entry["tests"]:
         return "tests is empty"
@@ -318,6 +345,7 @@ def load_mutations(files: Collection[str]) -> tuple[list[Mutation], list[str]]:
                         entry["old"],
                         entry["new"],
                         tuple(entry["tests"]),
+                        tuple(entry.get("checks", [])),
                     )
                 )
 
@@ -619,12 +647,21 @@ def main() -> int:
 
     if arguments.verify:
         print(f"{len(mutations)} mutations are declared, and all of them apply.")
+        checked = [mutation for mutation in mutations if mutation.checks]
+
+        if checked:
+            print(f"{len(checked)} of them are checked by CI, and are not replayed.")
+
         return 0
 
     if arguments.names:
         mutations = [
             mutation for mutation in mutations if mutation.name in arguments.names
         ]
+
+    # The tests can't catch what CI checks, so a replay would prove nothing.
+    checked = [mutation for mutation in mutations if mutation.checks]
+    mutations = [mutation for mutation in mutations if not mutation.checks]
 
     CACHE.mkdir(exist_ok=True)
     failed = 0
@@ -650,6 +687,12 @@ def main() -> int:
         }
         cached = [mutation for mutation in mutations if is_cached(mutation, hashes)]
         pending = [mutation for mutation in mutations if mutation not in cached]
+
+        for mutation in checked:
+            report(
+                f"checked by CI, not replayed: {mutation.name} "
+                f"({', '.join(mutation.checks)})"
+            )
 
         for mutation in cached:
             report(f"caught, not replayed: {mutation.name}")
@@ -688,6 +731,9 @@ def main() -> int:
         f"{len(mutations) - failed} of {len(mutations)} mutations were caught "
         f"({len(cached)} of them without being replayed)."
     )
+
+    if checked:
+        print(f"{len(checked)} mutations are checked by CI, and were not replayed.")
 
     return 1 if failed else 0
 

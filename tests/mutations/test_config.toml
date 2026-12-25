@@ -1,0 +1,49 @@
+# Mutations that tests/test_config.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "settings-environment-ignored"
+file = "tests/heretic_cli.py"
+old = "patch.dict(os.environ, variables | dict(environment), clear=True)"
+new = "patch.dict(os.environ, variables, clear=True)"
+tests = [
+    "test_config.ConfigFileSelectionTests.test_configured_default_file_missing_aborts",
+    "test_config.ConfigFileSelectionTests.test_environment_variable_selects_file",
+    "test_config.ConfigFileSelectionTests.test_missing_configured_file_aborts",
+]
+
+[[mutation]]
+name = "settings-command-line-ignored"
+file = "tests/heretic_cli.py"
+old = 'patch.object(sys, "argv", list(argv))'
+new = 'patch.object(sys, "argv", ["heretic"])'
+tests = [
+    "test_config.ModelValidateInitOnlyTests.test_keeps_plugin_tables_from_values",
+    "test_config.SettingsUploadTagsTests.test_upload_tags_from_cli",
+]
+
+[[mutation]]
+name = "dangling-link-skipped"
+file = "src/heretic/config.py"
+old = '''
+    if os.path.lexists(path):
+'''
+new = '''
+    if os.path.exists(path):
+'''
+tests = [
+    "test_config.ConfigFileSelectionTests.test_config_toml_linking_to_nothing_aborts",
+]
+
+[[mutation]]
+name = "stored-settings-strict"
+file = "src/heretic/config.py"
+old = '''
+    unknown_keys_allowed: ClassVar[bool] = True
+'''
+new = '''
+    unknown_keys_allowed: ClassVar[bool] = False
+'''
+tests = [
+    "test_config.ModelValidateInitOnlyTests.test_stored_unknown_keys_load",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+]

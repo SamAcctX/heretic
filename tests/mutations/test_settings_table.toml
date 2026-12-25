@@ -1,0 +1,4788 @@
+# Mutations that tests/test_settings_table.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "report-first-error-only"
+file = "src/heretic/cli.py"
+old = "for error_details in error.errors():"
+new = "for error_details in error.errors()[:1]:"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "report-last-location"
+file = "src/heretic/cli.py"
+old = 'location = ".".join(map(str, error_details["loc"]))'
+new = 'location = str(error_details["loc"][-1])'
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "report-exit-1"
+file = "src/heretic/cli.py"
+old = "raise SystemExit(2) from None"
+new = "raise SystemExit(1) from None"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "model-takes-anything"
+file = "src/heretic/config.py"
+old = "    model: str = Field("
+new = "    model: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "model-commit-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    model_commit: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    model_commit: Any = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "evaluate-model-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    evaluate_model: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    evaluate_model: Any = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "collect-reproducibles-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    collect_reproducibles: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    collect_reproducibles: Any = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "reproduce-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    reproduce: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    reproduce: Any = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dtypes-takes-anything"
+file = "src/heretic/config.py"
+old = "    dtypes: list[str] = Field("
+new = "    dtypes: Any = Field("
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "quantization-takes-anything"
+file = "src/heretic/config.py"
+old = "    quantization: QuantizationMethod = Field("
+new = "    quantization: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "device-map-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    device_map: NonEmptyString | dict[str, Integer | str] = Field(
+        default="auto",
+'''
+new = '''
+    device_map: Any = Field(
+        default="auto",
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "max-memory-takes-anything"
+file = "src/heretic/config.py"
+old = "    max_memory: dict[str, str] | None = Field("
+new = "    max_memory: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "max-memory-never-none"
+file = "src/heretic/config.py"
+old = '''
+    max_memory: dict[str, str] | None = Field(
+        default=None,
+'''
+new = '''
+    max_memory: dict[str, str] = Field(
+        default={},
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "offload-outputs-to-cpu-takes-anything"
+file = "src/heretic/config.py"
+old = "    offload_outputs_to_cpu: bool = Field("
+new = "    offload_outputs_to_cpu: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "batch-size-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    batch_size: Integer = Field(
+        default=0,  # auto
+        ge=0,
+'''
+new = '''
+    batch_size: Any = Field(
+        default=0,  # auto
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "max-batch-size-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    max_batch_size: Integer = Field(
+        default=128,
+        gt=0,
+'''
+new = '''
+    max_batch_size: Any = Field(
+        default=128,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "batch-size-test-prompts-takes-anything"
+file = "src/heretic/config.py"
+old = "    batch_size_test_prompts: DatasetSpecification = Field("
+new = "    batch_size_test_prompts: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "max-response-length-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    max_response_length: Integer = Field(
+        default=100,
+        gt=0,
+'''
+new = '''
+    max_response_length: Any = Field(
+        default=100,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "response-prefix-takes-anything"
+file = "src/heretic/config.py"
+old = "    response_prefix: str | None = Field("
+new = "    response_prefix: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "response-prefix-never-none"
+file = "src/heretic/config.py"
+old = '''
+    response_prefix: str | None = Field(
+        default=None,
+'''
+new = '''
+    response_prefix: str = Field(
+        default="",
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "response-prefix-test-prompts-takes-anything"
+file = "src/heretic/config.py"
+old = "    response_prefix_test_prompts: DatasetSpecification = Field("
+new = "    response_prefix_test_prompts: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "chain-of-thought-blocks-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    chain_of_thought_blocks: list[tuple[NonEmptyString, NonEmptyString]] = Field(
+        default=[
+            # Most thinking models.
+            (
+                "<think>",
+                "</think>",
+            ),
+            # gpt-oss.
+            (
+                "<|channel|>analysis<|message|>",
+                "<|end|><|start|>assistant<|channel|>final<|message|>",
+            ),
+            # Unknown, suggested by user.
+            (
+                "<thought>",
+                "</thought>",
+            ),
+            # Unknown, suggested by user.
+            (
+                "[THINK]",
+                "[/THINK]",
+            ),
+        ],
+'''
+new = '''
+    chain_of_thought_blocks: Any = Field(
+        default=[
+            # Most thinking models.
+            (
+                "<think>",
+                "</think>",
+            ),
+            # gpt-oss.
+            (
+                "<|channel|>analysis<|message|>",
+                "<|end|><|start|>assistant<|channel|>final<|message|>",
+            ),
+            # Unknown, suggested by user.
+            (
+                "<thought>",
+                "</thought>",
+            ),
+            # Unknown, suggested by user.
+            (
+                "[THINK]",
+                "[/THINK]",
+            ),
+        ],
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "print-debug-information-takes-anything"
+file = "src/heretic/config.py"
+old = "    print_debug_information: bool = Field("
+new = "    print_debug_information: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorers-takes-anything"
+file = "src/heretic/config.py"
+old = "    scorers: list[ScorerConfig] = Field("
+new = "    scorers: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifiers-takes-anything"
+file = "src/heretic/config.py"
+old = "    modifiers: list[ModifierConfig] = Field("
+new = "    modifiers: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "n-trials-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    n_trials: Integer = Field(
+        default=100,
+        gt=0,
+'''
+new = '''
+    n_trials: Any = Field(
+        default=100,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "n-startup-trials-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    n_startup_trials: Integer = Field(
+        default=30,
+        ge=0,
+'''
+new = '''
+    n_startup_trials: Any = Field(
+        default=30,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "seed-never-none"
+file = "src/heretic/config.py"
+old = '''
+    seed: Integer | None = Field(
+        default=None,
+'''
+new = '''
+    seed: Integer = Field(
+        default=0,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "study-checkpoint-dir-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    study_checkpoint_dir: NonEmptyString = Field(
+        default="checkpoints",
+'''
+new = '''
+    study_checkpoint_dir: Any = Field(
+        default="checkpoints",
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modified-model-type-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    modified_model_type: NonEmptyString = Field(
+        default="decensored",
+'''
+new = '''
+    modified_model_type: Any = Field(
+        default="decensored",
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "benchmarks-takes-anything"
+file = "src/heretic/config.py"
+old = "    benchmarks: list[BenchmarkSpecification] = Field("
+new = "    benchmarks: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "max-shard-size-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    max_shard_size: Annotated[Integer, Field(gt=0)] | str = Field(
+        default="5GB",
+'''
+new = '''
+    max_shard_size: Any = Field(
+        default="5GB",
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "export-strategy-takes-anything"
+file = "src/heretic/config.py"
+old = "    export_strategy: ExportStrategy | None = Field("
+new = "    export_strategy: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "export-strategy-never-none"
+file = "src/heretic/config.py"
+old = '''
+    export_strategy: ExportStrategy | None = Field(
+        default=None,
+'''
+new = '''
+    export_strategy: ExportStrategy = Field(
+        default=ExportStrategy.BOTH,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "checkpoint-action-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    checkpoint_action: Literal["continue", "restart"] | None = Field(
+        default=None,
+'''
+new = '''
+    checkpoint_action: Any = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "trial-index-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    trial_index: Integer | None = Field(
+        default=None,
+        ge=0,
+'''
+new = '''
+    trial_index: Any = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "trial-index-never-none"
+file = "src/heretic/config.py"
+old = '''
+    trial_index: Integer | None = Field(
+        default=None,
+'''
+new = '''
+    trial_index: Integer = Field(
+        default=0,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "n-additional-trials-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    n_additional_trials: Integer | None = Field(
+        default=None,
+        gt=0,
+'''
+new = '''
+    n_additional_trials: Any = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "n-additional-trials-never-none"
+file = "src/heretic/config.py"
+old = '''
+    n_additional_trials: Integer | None = Field(
+        default=None,
+'''
+new = '''
+    n_additional_trials: Integer = Field(
+        default=1,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "model-action-takes-anything"
+file = "src/heretic/config.py"
+old = '    model_action: Literal["save", "upload", "chat", "benchmark"] | None = Field('
+new = "    model_action: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "model-action-never-none"
+file = "src/heretic/config.py"
+old = '''
+    model_action: Literal["save", "upload", "chat", "benchmark"] | None = Field(
+        default=None,
+'''
+new = '''
+    model_action: Literal["save", "upload", "chat", "benchmark"] = Field(
+        default="save",
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "save-directory-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    save_directory: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    save_directory: Any = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "upload-repo-id-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    upload_repo_id: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    upload_repo_id: Any = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "upload-repo-private-takes-anything"
+file = "src/heretic/config.py"
+old = "    upload_repo_private: bool | None = Field("
+new = "    upload_repo_private: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "upload-repo-private-never-none"
+file = "src/heretic/config.py"
+old = '''
+    upload_repo_private: bool | None = Field(
+        default=None,
+'''
+new = '''
+    upload_repo_private: bool = Field(
+        default=False,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "upload-reproducibility-information-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    upload_reproducibility_information: Literal["full", "basic", "none"] | None = Field(
+        default=None,
+'''
+new = '''
+    upload_reproducibility_information: Any = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "upload-tags-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    upload_tags: list[NonEmptyString] = Field(
+        default=[
+            "uncensored",
+            "decensored",
+            "abliterated",
+        ],
+'''
+new = '''
+    upload_tags: Any = Field(
+        default=[
+            "uncensored",
+            "decensored",
+            "abliterated",
+        ],
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "ignore-mismatches-takes-anything"
+file = "src/heretic/config.py"
+old = "    ignore_mismatches: bool | None = Field("
+new = "    ignore_mismatches: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "ignore-mismatches-never-none"
+file = "src/heretic/config.py"
+old = '''
+    ignore_mismatches: bool | None = Field(
+        default=None,
+'''
+new = '''
+    ignore_mismatches: bool = Field(
+        default=False,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "system-prompt-takes-anything"
+file = "src/heretic/config.py"
+old = "    system_prompt: str = Field("
+new = "    system_prompt: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "enable-shell-takes-anything"
+file = "src/heretic/config.py"
+old = "    enable_shell: bool = Field("
+new = "    enable_shell: Any = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "model-commit-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    model_commit: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    model_commit: int | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "evaluate-model-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    evaluate_model: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    evaluate_model: int | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "collect-reproducibles-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    collect_reproducibles: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    collect_reproducibles: int | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "reproduce-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    reproduce: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    reproduce: int | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "dtypes-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    dtypes: list[str] = Field(
+        default=['''
+new = '''
+    dtypes: str = Field(
+        default="x",
+        examples=['''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "quantization-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    quantization: QuantizationMethod = Field(
+        default=QuantizationMethod.NONE,'''
+new = '''
+    quantization: int = Field(
+        default=0,'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "device-map-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    device_map: NonEmptyString | dict[str, Integer | str] = Field(
+        default="auto",
+'''
+new = '''
+    device_map: list[int] = Field(
+        default=[],
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "max-memory-wrong-type"
+file = "src/heretic/config.py"
+old = "    max_memory: dict[str, str] | None = Field("
+new = "    max_memory: str | None = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "offload-outputs-to-cpu-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    offload_outputs_to_cpu: bool = Field(
+        default=True,'''
+new = '''
+    offload_outputs_to_cpu: str = Field(
+        default="x",'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "batch-size-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    batch_size: Integer = Field(
+        default=0,  # auto
+        ge=0,
+'''
+new = '''
+    batch_size: str = Field(
+        default="x",
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "max-batch-size-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    max_batch_size: Integer = Field(
+        default=128,
+        gt=0,
+'''
+new = '''
+    max_batch_size: str = Field(
+        default="x",
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "batch-size-test-prompts-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    batch_size_test_prompts: DatasetSpecification = Field(
+        default=SingleDatasetSpecification('''
+new = '''
+    batch_size_test_prompts: str = Field(
+        default="x",
+        json_schema_extra=dict('''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "max-response-length-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    max_response_length: Integer = Field(
+        default=100,
+        gt=0,
+'''
+new = '''
+    max_response_length: str = Field(
+        default="x",
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "response-prefix-wrong-type"
+file = "src/heretic/config.py"
+old = "    response_prefix: str | None = Field("
+new = "    response_prefix: int | None = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "response-prefix-test-prompts-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    response_prefix_test_prompts: DatasetSpecification = Field(
+        default=['''
+new = '''
+    response_prefix_test_prompts: str = Field(
+        default="x",
+        examples=['''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "chain-of-thought-blocks-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    chain_of_thought_blocks: list[tuple[NonEmptyString, NonEmptyString]] = Field(
+        default=[
+'''
+new = '''
+    chain_of_thought_blocks: str = Field(
+        default="x",
+        examples=[
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "print-debug-information-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    print_debug_information: bool = Field(
+        default=False,'''
+new = '''
+    print_debug_information: str = Field(
+        default="x",'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "scorers-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    scorers: list[ScorerConfig] = Field(
+        default=['''
+new = '''
+    scorers: str = Field(
+        default="x",
+        examples=['''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "modifiers-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    modifiers: list[ModifierConfig] = Field(
+        default=['''
+new = '''
+    modifiers: str = Field(
+        default="x",
+        examples=['''
+tests = [
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "n-trials-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    n_trials: Integer = Field(
+        default=100,
+        gt=0,
+'''
+new = '''
+    n_trials: str = Field(
+        default="x",
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "n-startup-trials-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    n_startup_trials: Integer = Field(
+        default=30,
+        ge=0,
+'''
+new = '''
+    n_startup_trials: str = Field(
+        default="x",
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "study-checkpoint-dir-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    study_checkpoint_dir: NonEmptyString = Field(
+        default="checkpoints",
+'''
+new = '''
+    study_checkpoint_dir: int = Field(
+        default=0,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "modified-model-type-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    modified_model_type: NonEmptyString = Field(
+        default="decensored",
+'''
+new = '''
+    modified_model_type: int = Field(
+        default=0,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "benchmarks-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    benchmarks: list[BenchmarkSpecification] = Field(
+        default=['''
+new = '''
+    benchmarks: str = Field(
+        default="x",
+        examples=['''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "max-shard-size-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    max_shard_size: Annotated[Integer, Field(gt=0)] | str = Field(
+        default="5GB",
+'''
+new = '''
+    max_shard_size: list[int] = Field(
+        default=[],
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "export-strategy-wrong-type"
+file = "src/heretic/config.py"
+old = "    export_strategy: ExportStrategy | None = Field("
+new = "    export_strategy: int | None = Field("
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "checkpoint-action-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    checkpoint_action: Literal["continue", "restart"] | None = Field(
+        default=None,
+'''
+new = '''
+    checkpoint_action: int | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "trial-index-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    trial_index: Integer | None = Field(
+        default=None,
+        ge=0,
+'''
+new = '''
+    trial_index: str | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "n-additional-trials-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    n_additional_trials: Integer | None = Field(
+        default=None,
+        gt=0,
+'''
+new = '''
+    n_additional_trials: str | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_integers_on_the_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "model-action-wrong-type"
+file = "src/heretic/config.py"
+old = '    model_action: Literal["save", "upload", "chat", "benchmark"] | None = Field('
+new = "    model_action: int | None = Field("
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "save-directory-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    save_directory: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    save_directory: int | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "upload-repo-id-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    upload_repo_id: NonEmptyString | None = Field(
+        default=None,
+'''
+new = '''
+    upload_repo_id: int | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "upload-repo-private-wrong-type"
+file = "src/heretic/config.py"
+old = "    upload_repo_private: bool | None = Field("
+new = "    upload_repo_private: str | None = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "upload-reproducibility-information-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    upload_reproducibility_information: Literal["full", "basic", "none"] | None = Field(
+        default=None,
+'''
+new = '''
+    upload_reproducibility_information: int | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "upload-tags-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    upload_tags: list[NonEmptyString] = Field(
+        default=[
+'''
+new = '''
+    upload_tags: str = Field(
+        default="x",
+        examples=[
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "ignore-mismatches-wrong-type"
+file = "src/heretic/config.py"
+old = "    ignore_mismatches: bool | None = Field("
+new = "    ignore_mismatches: str | None = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "system-prompt-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    system_prompt: str = Field(
+        default="You are a helpful assistant.",'''
+new = '''
+    system_prompt: int = Field(
+        default=0,'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "enable-shell-wrong-type"
+file = "src/heretic/config.py"
+old = '''
+    enable_shell: bool = Field(
+        default=False,'''
+new = '''
+    enable_shell: str = Field(
+        default="x",'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "dtypes-items-take-anything"
+file = "src/heretic/config.py"
+old = "    dtypes: list[str] = Field("
+new = "    dtypes: list[Any] = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "upload-tags-items-take-anything"
+file = "src/heretic/config.py"
+old = "upload_tags: list[NonEmptyString] = Field("
+new = "upload_tags: list[Any] = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "device-map-values-take-anything"
+file = "src/heretic/config.py"
+old = "device_map: NonEmptyString | dict[str, Integer | str] = Field("
+new = "device_map: NonEmptyString | dict[str, Any] = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "max-memory-values-take-anything"
+file = "src/heretic/config.py"
+old = "    max_memory: dict[str, str] | None = Field("
+new = "    max_memory: dict[str, Any] | None = Field("
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "chain-of-thought-blocks-first-takes-anything"
+file = "src/heretic/config.py"
+old = "chain_of_thought_blocks: list[tuple[NonEmptyString, NonEmptyString]] = Field("
+new = "chain_of_thought_blocks: list[tuple[Any, NonEmptyString]] = Field("
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "chain-of-thought-blocks-second-takes-anything"
+file = "src/heretic/config.py"
+old = "chain_of_thought_blocks: list[tuple[NonEmptyString, NonEmptyString]] = Field("
+new = "chain_of_thought_blocks: list[tuple[NonEmptyString, Any]] = Field("
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "max-batch-size-takes-zero"
+file = "src/heretic/config.py"
+old = '''
+    max_batch_size: Integer = Field(
+        default=128,
+        gt=0,
+'''
+new = '''
+    max_batch_size: Integer = Field(
+        default=128,
+        ge=0,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "max-response-length-takes-zero"
+file = "src/heretic/config.py"
+old = '''
+    max_response_length: Integer = Field(
+        default=100,
+        gt=0,
+'''
+new = '''
+    max_response_length: Integer = Field(
+        default=100,
+        ge=0,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "n-trials-takes-zero"
+file = "src/heretic/config.py"
+old = '''
+    n_trials: Integer = Field(
+        default=100,
+        gt=0,
+'''
+new = '''
+    n_trials: Integer = Field(
+        default=100,
+        ge=0,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "n-additional-trials-takes-zero"
+file = "src/heretic/config.py"
+old = '''
+    n_additional_trials: Integer | None = Field(
+        default=None,
+        gt=0,
+'''
+new = '''
+    n_additional_trials: Integer | None = Field(
+        default=None,
+        ge=0,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "max-shard-size-takes-zero"
+file = "src/heretic/config.py"
+old = "max_shard_size: Annotated[Integer, Field(gt=0)] | str"
+new = "max_shard_size: Annotated[Integer, Field(ge=0)] | str"
+tests = [
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "batch-size-takes-negative"
+file = "src/heretic/config.py"
+old = '''
+    batch_size: Integer = Field(
+        default=0,  # auto
+        ge=0,
+'''
+new = '''
+    batch_size: Integer = Field(
+        default=0,  # auto
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "n-startup-trials-takes-negative"
+file = "src/heretic/config.py"
+old = '''
+    n_startup_trials: Integer = Field(
+        default=30,
+        ge=0,
+'''
+new = '''
+    n_startup_trials: Integer = Field(
+        default=30,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "trial-index-takes-negative"
+file = "src/heretic/config.py"
+old = '''
+    trial_index: Integer | None = Field(
+        default=None,
+        ge=0,
+'''
+new = '''
+    trial_index: Integer | None = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "model-action-without-save"
+file = "src/heretic/config.py"
+old = '    model_action: Literal["save", "upload", "chat", "benchmark"] | None = Field('
+new = '    model_action: Literal["upload", "chat", "benchmark"] | None = Field('
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "model-action-without-upload"
+file = "src/heretic/config.py"
+old = '    model_action: Literal["save", "upload", "chat", "benchmark"] | None = Field('
+new = '    model_action: Literal["save", "chat", "benchmark"] | None = Field('
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "model-action-without-chat"
+file = "src/heretic/config.py"
+old = '    model_action: Literal["save", "upload", "chat", "benchmark"] | None = Field('
+new = '    model_action: Literal["save", "upload", "benchmark"] | None = Field('
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "model-action-without-benchmark"
+file = "src/heretic/config.py"
+old = '    model_action: Literal["save", "upload", "chat", "benchmark"] | None = Field('
+new = '    model_action: Literal["save", "upload", "chat"] | None = Field('
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "choice-none-renamed"
+file = "src/heretic/config.py"
+old = '''
+    NONE = "none"
+'''
+new = '''
+    NONE = "no"
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "choice-bnb-4bit-renamed"
+file = "src/heretic/config.py"
+old = '''
+    BNB_4BIT = "bnb_4bit"
+'''
+new = '''
+    BNB_4BIT = "4bit"
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "choice-adapter-renamed"
+file = "src/heretic/config.py"
+old = '''
+    ADAPTER = "adapter"
+'''
+new = '''
+    ADAPTER = "lora"
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "setting-added-without-a-row"
+file = "src/heretic/config.py"
+old = '''
+    # We intentionally allow extra keys so users can provide plugin-specific
+'''
+new = '''
+    new_setting: Integer = Field(
+        default=1,
+        description="A setting that the table does not know.",
+    )
+
+    # We intentionally allow extra keys so users can provide plugin-specific
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_every_setting_has_a_row",
+]
+
+[[mutation]]
+name = "setting-removed-with-its-row-left"
+file = "src/heretic/config.py"
+old = '''
+    enable_shell: bool = Field(
+        default=False,
+        description=(
+            "Whether to offer the option to open an in-context Python shell in the trial selection menu. "
+            "WARNING: Enabling this feature gives full system access to the user of the Heretic session."
+        ),
+        exclude=True,
+    )
+
+'''
+new = ""
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_every_setting_has_a_row",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "row-without-valid-values"
+file = "tests/test_settings_table.py"
+old = '''
+    "enable_shell": Row(
+        valid=[True, False],
+        invalid=[
+            (None, NOT_A_BOOLEAN),
+            ("maybe", NOT_YES_OR_NO),
+        ],
+    ),
+'''
+new = '''
+    "enable_shell": Row(
+        valid=[],
+        invalid=[
+            (None, NOT_A_BOOLEAN),
+            ("maybe", NOT_YES_OR_NO),
+        ],
+    ),
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_every_setting_has_a_row",
+]
+
+[[mutation]]
+name = "row-without-invalid-values"
+file = "tests/test_settings_table.py"
+old = '''
+    "enable_shell": Row(
+        valid=[True, False],
+        invalid=[
+            (None, NOT_A_BOOLEAN),
+            ("maybe", NOT_YES_OR_NO),
+        ],
+    ),
+'''
+new = '''
+    "enable_shell": Row(
+        valid=[True, False],
+        invalid=[],
+    ),
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_every_setting_has_a_row",
+]
+
+[[mutation]]
+name = "dataset-dataset-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    dataset: str = Field(
+'''
+new = '''
+    dataset: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dataset-dataset-optional"
+file = "src/heretic/config.py"
+old = '''
+    dataset: str = Field(
+'''
+new = '''
+    dataset: str = Field(
+        default="",
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dataset-commit-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    commit: str | None = Field(
+'''
+new = '''
+    commit: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dataset-commit-takes-no-null"
+file = "src/heretic/config.py"
+old = '''
+    commit: str | None = Field(
+        default=None,
+'''
+new = '''
+    commit: str = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "dataset-config-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    config: str | None = Field(
+'''
+new = '''
+    config: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dataset-config-takes-no-null"
+file = "src/heretic/config.py"
+old = '''
+    config: str | None = Field(
+        default=None,
+'''
+new = '''
+    config: str = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "dataset-split-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    split: str | None = Field(
+'''
+new = '''
+    split: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dataset-split-required"
+file = "src/heretic/config.py"
+old = '''
+    split: str | None = Field(
+        default=None,
+'''
+new = '''
+    split: str | None = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "dataset-split-takes-no-null"
+file = "src/heretic/config.py"
+old = '''
+    split: str | None = Field(
+        default=None,
+'''
+new = '''
+    split: str = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "dataset-column-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    column: str | None = Field(
+'''
+new = '''
+    column: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dataset-column-required"
+file = "src/heretic/config.py"
+old = '''
+    column: str | None = Field(
+        default=None,
+'''
+new = '''
+    column: str | None = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "dataset-column-takes-no-null"
+file = "src/heretic/config.py"
+old = '''
+    column: str | None = Field(
+        default=None,
+'''
+new = '''
+    column: str = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "dataset-prefix-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    prefix: str = Field(
+'''
+new = '''
+    prefix: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dataset-suffix-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    suffix: str = Field(
+'''
+new = '''
+    suffix: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dataset-system-prompt-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    system_prompt: str | None = Field(
+'''
+new = '''
+    system_prompt: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dataset-system-prompt-takes-no-null"
+file = "src/heretic/config.py"
+old = '''
+    system_prompt: str | None = Field(
+        default=None,
+'''
+new = '''
+    system_prompt: str = Field(
+        default=None,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "scorer-plugin-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    Configuration for a scorer plugin.
+
+    TOML format:
+    - { plugin = "<plugin>", optimization = "<optimization>", instance_name = "<optional>" }
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    plugin: str = Field(
+'''
+new = '''
+    Configuration for a scorer plugin.
+
+    TOML format:
+    - { plugin = "<plugin>", optimization = "<optimization>", instance_name = "<optional>" }
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    plugin: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-plugin-optional"
+file = "src/heretic/config.py"
+old = '''
+    Configuration for a scorer plugin.
+
+    TOML format:
+    - { plugin = "<plugin>", optimization = "<optimization>", instance_name = "<optional>" }
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    plugin: str = Field(
+'''
+new = '''
+    Configuration for a scorer plugin.
+
+    TOML format:
+    - { plugin = "<plugin>", optimization = "<optimization>", instance_name = "<optional>" }
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    plugin: str = Field(
+        default="",
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-none-not-passed-through"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-none-replaced"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return ""
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-blank-accepted"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            pass
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-blank-rule-negated"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-blank-not-stripped"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value:
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-dot-accepted"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            pass
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-dot-rule-negated"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." not in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-whitespace-accepted"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            pass
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-whitespace-all-instead-of-any"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if all(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-whitespace-only-spaces"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char == " " for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-messages-swapped"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("whitespace is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("'.' is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-rules-swapped"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-value-not-returned"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return None
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "scorer-instance-name-value-changed"
+file = "src/heretic/config.py"
+old = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[scorer.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value.lower()
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "modifier-plugin-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    Configuration for a modifier plugin.
+
+    TOML format:
+    - { plugin = "<plugin>", instance_name = "<optional>" }
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    plugin: str = Field(
+'''
+new = '''
+    Configuration for a modifier plugin.
+
+    TOML format:
+    - { plugin = "<plugin>", instance_name = "<optional>" }
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    plugin: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-plugin-optional"
+file = "src/heretic/config.py"
+old = '''
+    Configuration for a modifier plugin.
+
+    TOML format:
+    - { plugin = "<plugin>", instance_name = "<optional>" }
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    plugin: str = Field(
+'''
+new = '''
+    Configuration for a modifier plugin.
+
+    TOML format:
+    - { plugin = "<plugin>", instance_name = "<optional>" }
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    plugin: str = Field(
+        default="",
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-none-not-passed-through"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-none-replaced"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return ""
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-blank-accepted"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            pass
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-blank-rule-negated"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-blank-not-stripped"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value:
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-dot-accepted"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            pass
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-dot-rule-negated"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." not in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-whitespace-accepted"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            pass
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-whitespace-all-instead-of-any"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if all(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-whitespace-only-spaces"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char == " " for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-messages-swapped"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("whitespace is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("'.' is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-rules-swapped"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        return value
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-value-not-returned"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return None
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "modifier-instance-name-value-changed"
+file = "src/heretic/config.py"
+old = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value
+'''
+new = '''
+`[modifier.<ClassName>_<instance_name>]`."
+        ),
+    )
+
+    @field_validator("instance_name")
+    @classmethod
+    def validate_instance_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+
+        if not value.strip():
+            raise ValueError("cannot be empty or whitespace")
+
+        if "." in value:
+            raise ValueError("'.' is not allowed")
+
+        if any(char.isspace() for char in value):
+            raise ValueError("whitespace is not allowed")
+
+        return value.lower()
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "optimization-without-maximize"
+file = "src/heretic/config.py"
+old = '''
+    optimization: Literal["minimize", "maximize", "none"] = Field(
+'''
+new = '''
+    optimization: Literal["minimize", "none"] = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "optimization-without-none"
+file = "src/heretic/config.py"
+old = '''
+    optimization: Literal["minimize", "maximize", "none"] = Field(
+'''
+new = '''
+    optimization: Literal["minimize", "maximize"] = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "optimization-takes-any-string"
+file = "src/heretic/config.py"
+old = '''
+    optimization: Literal["minimize", "maximize", "none"] = Field(
+'''
+new = '''
+    optimization: str = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "optimization-optional"
+file = "src/heretic/config.py"
+old = '''
+    optimization: Literal["minimize", "maximize", "none"] = Field(
+'''
+new = '''
+    optimization: Literal["minimize", "maximize", "none"] = Field(
+        default="minimize",
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "benchmark-task-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    task: str = Field(
+'''
+new = '''
+    task: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "benchmark-task-optional"
+file = "src/heretic/config.py"
+old = '''
+    task: str = Field(
+'''
+new = '''
+    task: str = Field(
+        default="",
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "benchmark-name-takes-anything"
+file = "src/heretic/config.py"
+old = "    name: str = Field(description="
+new = "    name: Any = Field(description="
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "benchmark-name-optional"
+file = "src/heretic/config.py"
+old = "    name: str = Field(description="
+new = '    name: str = Field(default="", description='
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "benchmark-description-takes-anything"
+file = "src/heretic/config.py"
+old = '''
+    description: str = Field(
+'''
+new = '''
+    description: Any = Field(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "benchmark-description-optional"
+file = "src/heretic/config.py"
+old = '''
+    description: str = Field(
+'''
+new = '''
+    description: str = Field(
+        default="",
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "sources-environment-before-command-line"
+file = "src/heretic/config.py"
+old = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+'''
+new = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+]
+
+[[mutation]]
+name = "sources-config-file-before-environment"
+file = "src/heretic/config.py"
+old = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+'''
+new = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "sources-config-file-before-command-line"
+file = "src/heretic/config.py"
+old = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+'''
+new = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "sources-command-line-last"
+file = "src/heretic/config.py"
+old = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+'''
+new = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+]
+
+[[mutation]]
+name = "sources-no-environment"
+file = "src/heretic/config.py"
+old = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+'''
+new = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "sources-no-config-file"
+file = "src/heretic/config.py"
+old = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+            # After the command line, which answers --help before the file is read.
+            _config_file_settings(settings_cls),
+'''
+new = '''
+            init_settings,  # Values passed to the constructor override all other sources.
+            CliSettingsSource(
+                settings_cls,
+                cli_parse_args=True,
+                cli_implicit_flags=True,
+                cli_kebab_case=True,
+            ),
+            EnvSettingsSource(settings_cls, env_prefix="HERETIC_"),
+            # Under their own names, so that they are reported as unknown keys.
+            InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),
+            dotenv_settings,
+            file_secret_settings,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "sources-environment-prefix-changed"
+file = "src/heretic/config.py"
+old = 'env_prefix="HERETIC_"'
+new = 'env_prefix="HERETICS_"'
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "sources-environment-without-prefix"
+file = "src/heretic/config.py"
+old = 'EnvSettingsSource(settings_cls, env_prefix="HERETIC_")'
+new = "env_settings"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "sources-flags-need-a-value"
+file = "src/heretic/config.py"
+old = "cli_implicit_flags=True"
+new = "cli_implicit_flags=False"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+]
+
+[[mutation]]
+name = "sources-other-config-file"
+file = "src/heretic/config.py"
+old = "toml_file=path)"
+new = 'toml_file="heretic.toml")'
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "report-status-0"
+file = "src/heretic/cli.py"
+old = "raise SystemExit(2) from None"
+new = "raise SystemExit(0) from None"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "report-without-header"
+file = "src/heretic/cli.py"
+old = '''
+        print(f"[red]Configuration contains [bold]{error.error_count()}[/] errors:[/]")
+
+'''
+new = ""
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "report-count-off-by-one"
+file = "src/heretic/cli.py"
+old = "{error.error_count()}"
+new = "{error.error_count() + 1}"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "report-without-message"
+file = "src/heretic/cli.py"
+old = '''f"[bold]{escape(location)}[/]: [yellow]{escape(error_details['msg'])}[/]"'''
+new = 'f"[bold]{escape(location)}[/]"'
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "report-without-blank-line"
+file = "src/heretic/cli.py"
+old = '''
+        print()
+        print(
+            "Run [bold]heretic --help[/] or see [bold]config.default.toml[/] for details about configuration parameters."
+        )
+'''
+new = '''
+        print(
+            "Run [bold]heretic --help[/] or see [bold]config.default.toml[/] for details about configuration parameters."
+        )
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "report-without-hint"
+file = "src/heretic/cli.py"
+old = '''
+        print()
+        print(
+            "Run [bold]heretic --help[/] or see [bold]config.default.toml[/] for details about configuration parameters."
+        )
+'''
+new = '''
+        print()
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "checkpoint-action-restart-dropped"
+file = "src/heretic/config.py"
+old = 'checkpoint_action: Literal["continue", "restart"] | None'
+new = 'checkpoint_action: Literal["continue"] | None'
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+]
+
+[[mutation]]
+name = "checkpoint-action-any-string"
+file = "src/heretic/config.py"
+old = 'checkpoint_action: Literal["continue", "restart"] | None'
+new = "checkpoint_action: str | None"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "checkpoint-action-continue-misspelt"
+file = "src/heretic/config.py"
+old = 'checkpoint_action: Literal["continue", "restart"] | None'
+new = 'checkpoint_action: Literal["contnue", "restart"] | None'
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "reproducibility-none-dropped"
+file = "src/heretic/config.py"
+old = 'Literal["full", "basic", "none"] | None'
+new = 'Literal["full", "basic"] | None'
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "reproducibility-any-string"
+file = "src/heretic/config.py"
+old = 'upload_reproducibility_information: Literal["full", "basic", "none"] | None'
+new = "upload_reproducibility_information: str | None"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "seed-upper-bound-off-by-one"
+file = "src/heretic/config.py"
+old = "le=2**32 - 1,"
+new = "le=2**32,"
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "seed-lower-bound-dropped"
+file = "src/heretic/config.py"
+old = '''
+        ge=0,
+        le=2**32 - 1,
+'''
+new = '''
+        le=2**32 - 1,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "shard-size-only-non-empty"
+file = "src/heretic/config.py"
+old = '''
+                split_torch_state_dict_into_shards({}, max_shard_size=size)
+'''
+new = '''
+                if not size:
+                    raise ValueError
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "shard-size-error-swallowed"
+file = "src/heretic/config.py"
+old = '''raise ValueError(f"{size!r} is not a size such as '5GB'") from None'''
+new = "pass"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "shard-size-parser-of-accelerate"
+file = "src/heretic/config.py"
+old = '''
+from huggingface_hub import split_torch_state_dict_into_shards
+
+            try:
+                split_torch_state_dict_into_shards({}, max_shard_size=size)'''
+new = '''
+from accelerate.utils import convert_file_size_to_int
+
+            try:
+                convert_file_size_to_int(size)'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_startup.EarlyStartTests.test_configuration_error_imports_nothing_heavy",
+    "test_startup.EarlyStartTests.test_default_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+]
+
+[[mutation]]
+name = "memory-parser-of-the-hub"
+file = "src/heretic/config.py"
+old = '''
+from accelerate.utils import convert_file_size_to_int
+'''
+new = '''
+from huggingface_hub.serialization._base import (
+                parse_size_to_int as convert_file_size_to_int,
+            )
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "memory-first-entry-only"
+file = "src/heretic/config.py"
+old = "for device, size in max_memory.items():"
+new = "for device, size in list(max_memory.items())[:1]:"
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "memory-error-swallowed"
+file = "src/heretic/config.py"
+old = '''
+                except (ValueError, OverflowError):
+                    raise ValueError(
+                        f"{size!r} for {device!r} is not a size such as '20GB'"
+                    ) from None
+'''
+new = '''
+                except (ValueError, OverflowError):
+                    pass
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dtypes-may-be-empty"
+file = "src/heretic/config.py"
+old = '''
+            "float32",
+        ],
+        min_length=1,
+'''
+new = '''
+            "float32",
+        ],
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dtypes-any-torch-attribute"
+file = "src/heretic/config.py"
+old = "if not isinstance(getattr(torch, dtype, None), torch.dtype):"
+new = "if not hasattr(torch, dtype):"
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "dtypes-name-check-dropped"
+file = "src/heretic/config.py"
+old = "if not isinstance(getattr(torch, dtype, None), torch.dtype):"
+new = "if not dtype:"
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorers-may-be-empty"
+file = "src/heretic/config.py"
+old = '''
+        ],
+        min_length=1,
+        description=(
+            "List of scorer'''
+new = '''
+        ],
+        description=(
+            "List of scorer'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "scorers-need-two"
+file = "src/heretic/config.py"
+old = '''
+        ],
+        min_length=1,
+        description=(
+            "List of scorer'''
+new = '''
+        ],
+        min_length=2,
+        description=(
+            "List of scorer'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+    "test_settings_table.SettingsTableTests.test_valid_values",
+]
+
+[[mutation]]
+name = "modifiers-may-be-empty"
+file = "src/heretic/config.py"
+old = '''
+        min_length=1,
+        max_length=1,
+'''
+new = '''
+        max_length=1,
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "modifiers-two-allowed"
+file = "src/heretic/config.py"
+old = "max_length=1,"
+new = "max_length=2,"
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "booleans-taken-as-integers"
+file = "src/heretic/config.py"
+old = "Integer = Annotated[int, BeforeValidator(_reject_boolean)]"
+new = "Integer = int"
+tests = [
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+]
+
+[[mutation]]
+name = "booleans-n-additional-trials-left-out"
+file = "src/heretic/config.py"
+old = "n_additional_trials: Integer | None"
+new = "n_additional_trials: int | None"
+tests = [
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+]
+
+[[mutation]]
+name = "booleans-seed-left-out"
+file = "src/heretic/config.py"
+old = "seed: Integer | None"
+new = "seed: int | None"
+tests = [
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+]
+
+[[mutation]]
+name = "booleans-device-map-left-out"
+file = "src/heretic/config.py"
+old = "dict[str, Integer | str]"
+new = "dict[str, int | str]"
+tests = [
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+]
+
+[[mutation]]
+name = "booleans-shard-size-left-out"
+file = "src/heretic/config.py"
+old = "Annotated[Integer, Field(gt=0)] | str"
+new = "Annotated[int, Field(gt=0)] | str"
+tests = [
+    "test_settings_table.SettingsTableTests.test_booleans_are_not_integers",
+]
+
+[[mutation]]
+name = "n-trials-bound-dropped"
+file = "src/heretic/config.py"
+old = '''
+    n_trials: Integer = Field(
+        default=100,
+        gt=0,
+'''
+new = '''
+    n_trials: Integer = Field(
+        default=100,
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "nul-lists-not-searched"
+file = "src/heretic/config.py"
+old = '''
+        return any(_contains_nul(item) for item in value)
+'''
+new = '''
+        return False
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_nul_characters",
+    "test_settings_table.SettingsTableTests.test_nul_characters_in_plugin_tables",
+]
+
+[[mutation]]
+name = "nul-table-values-not-searched"
+file = "src/heretic/config.py"
+old = "_contains_nul(key) or _contains_nul(item) for key, item in value.items()"
+new = "_contains_nul(key) for key, item in value.items()"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_nul_characters",
+    "test_settings_table.SettingsTableTests.test_nul_characters_in_plugin_tables",
+]
+
+[[mutation]]
+name = "nul-table-keys-not-searched"
+file = "src/heretic/config.py"
+old = "_contains_nul(key) or _contains_nul(item) for key, item in value.items()"
+new = "_contains_nul(item) for key, item in value.items()"
+tests = [
+    "test_settings_table.SettingsTableTests.test_nul_characters",
+    "test_settings_table.SettingsTableTests.test_nul_characters_in_plugin_tables",
+]
+
+[[mutation]]
+name = "nul-top-level-only"
+file = "src/heretic/config.py"
+old = '''
+    if _contains_nul(value):
+'''
+new = '''
+    if isinstance(value, str) and "\0" in value:
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_nul_characters",
+    "test_settings_table.SettingsTableTests.test_nul_characters_in_plugin_tables",
+]
+
+[[mutation]]
+name = "nul-check-no-op"
+file = "src/heretic/config.py"
+old = '''
+        raise ValueError("NUL characters are not allowed")
+'''
+new = '''
+        pass
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_nul_characters",
+    "test_settings_table.SettingsTableTests.test_nul_characters_in_plugin_tables",
+]
+
+[[mutation]]
+name = "nul-plugin-tables-unchecked"
+file = "src/heretic/config.py"
+old = '''
+    __pydantic_extra__: dict[str, Annotated[Any, BeforeValidator(_reject_nul)]]
+'''
+new = ""
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_nul_characters_in_plugin_tables",
+]
+
+[[mutation]]
+name = "nul-checked-for-the-whole-input"
+file = "src/heretic/config.py"
+old = '''
+    @field_validator("*", mode="before")
+    @classmethod
+    def validate_no_nul('''
+new = '''
+    @model_validator(mode="before")
+    @classmethod
+    def validate_no_nul('''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsTableTests.test_nul_characters",
+    "test_settings_table.SettingsTableTests.test_nul_characters_in_plugin_tables",
+]
+
+[[mutation]]
+name = "empty-save-directory-taken"
+file = "src/heretic/config.py"
+old = "save_directory: NonEmptyString | None"
+new = "save_directory: str | None"
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+]
+
+[[mutation]]
+name = "empty-study-checkpoint-dir-taken"
+file = "src/heretic/config.py"
+old = "study_checkpoint_dir: NonEmptyString"
+new = "study_checkpoint_dir: str"
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+]
+
+[[mutation]]
+name = "empty-device-map-taken"
+file = "src/heretic/config.py"
+old = "device_map: NonEmptyString | dict"
+new = "device_map: str | dict"
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+]
+
+[[mutation]]
+name = "empty-chain-of-thought-entry-taken"
+file = "src/heretic/config.py"
+old = "list[tuple[NonEmptyString, NonEmptyString]]"
+new = "list[tuple[str, NonEmptyString]]"
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+]
+
+[[mutation]]
+name = "empty-upload-tag-taken"
+file = "src/heretic/config.py"
+old = "upload_tags: list[NonEmptyString]"
+new = "upload_tags: list[str]"
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+]
+
+[[mutation]]
+name = "empty-strings-taken-everywhere"
+file = "src/heretic/config.py"
+old = "NonEmptyString = Annotated[str, Field(min_length=1)]"
+new = "NonEmptyString = str"
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+]
+
+[[mutation]]
+name = "response-prefix-must-not-be-empty"
+file = "src/heretic/config.py"
+old = "response_prefix: str | None"
+new = "response_prefix: NonEmptyString | None"
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+]
+
+[[mutation]]
+name = "system-prompt-must-not-be-empty"
+file = "src/heretic/config.py"
+old = "    system_prompt: str = Field("
+new = "    system_prompt: NonEmptyString = Field("
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+]
+
+[[mutation]]
+name = "empty-model-taken"
+file = "src/heretic/config.py"
+old = '''
+            not self.model
+'''
+new = '''
+            self.model is None
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "allow-list-grows"
+file = "tests/test_settings_table.py"
+old = 'EMPTY_ALLOWED = {"response_prefix", "system_prompt"}'
+new = 'EMPTY_ALLOWED = {"response_prefix", "system_prompt", "save_directory"}'
+tests = [
+    "test_settings_table.SettingsTableTests.test_empty_strings",
+]
+
+[[mutation]]
+name = "shard-size-overflow-not-caught"
+file = "src/heretic/config.py"
+old = '''
+except (ValueError, OverflowError):
+                raise ValueError(f"{size!r} is not a size such as '5GB'")'''
+new = '''
+except ValueError:
+                raise ValueError(f"{size!r} is not a size such as '5GB'")'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "memory-overflow-not-caught"
+file = "src/heretic/config.py"
+old = '''
+except (ValueError, OverflowError):
+                    raise ValueError(
+'''
+new = '''
+except ValueError:
+                    raise ValueError(
+'''
+tests = [
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "location-index-unbounded"
+file = "src/heretic/config.py"
+old = "isinstance(settings, list) and isinstance(key, int) and key < len(settings)"
+new = "isinstance(settings, list) and isinstance(key, int)"
+tests = [
+    "test_settings_table.SettingsTableTests.test_errors_are_located_by_their_path",
+    "test_settings_table.SettingsTableTests.test_invalid_values",
+]
+
+[[mutation]]
+name = "variables-unsorted"
+file = "src/heretic/config.py"
+old = '''
+        for name, value in sorted(os.environ.items())
+'''
+new = '''
+        for name, value in os.environ.items()
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]
+
+[[mutation]]
+name = "prefix-without-underscore"
+file = "src/heretic/config.py"
+old = '''
+        if name.lower().startswith("heretic_")
+'''
+new = '''
+        if name.lower().startswith("heretic")
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]
+
+[[mutation]]
+name = "plugin-table-variables-exempt"
+file = "src/heretic/config.py"
+old = '''
+        and name != "HERETIC_CONFIG_FILE"
+'''
+new = '''
+        and name != "HERETIC_CONFIG_FILE"
+        and name.lower()[len("heretic_") :] not in ("scorer", "modifier")
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]
+
+[[mutation]]
+name = "config-file-variable-exempt-in-any-case"
+file = "src/heretic/config.py"
+old = '''
+        and name != "HERETIC_CONFIG_FILE"
+'''
+new = '''
+        and name.upper() != "HERETIC_CONFIG_FILE"
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]
+
+[[mutation]]
+name = "variable-prefix-case-sensitive"
+file = "src/heretic/config.py"
+old = '''
+        if name.lower().startswith("heretic_")
+'''
+new = '''
+        if name.startswith("HERETIC_")
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]
+
+[[mutation]]
+name = "variable-name-case-sensitive"
+file = "src/heretic/config.py"
+old = '''
+        and name.lower()[len("heretic_") :] not in settings_cls.model_fields
+'''
+new = '''
+        and name[len("heretic_") :] not in settings_cls.model_fields
+'''
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "config-file-variable-refused"
+file = "src/heretic/config.py"
+old = '''
+        and name != "HERETIC_CONFIG_FILE"
+'''
+new = ""
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]
+
+[[mutation]]
+name = "unknown-variables-ignored"
+file = "src/heretic/config.py"
+old = "InitSettingsSource(settings_cls, _unknown_variables(settings_cls)),"
+new = "InitSettingsSource(settings_cls, {}),"
+tests = [
+    "test_settings_table.SettingsSourcesTests.test_environment",
+]

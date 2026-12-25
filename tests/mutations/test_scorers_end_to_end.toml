@@ -1,0 +1,648 @@
+# Mutations that tests/test_scorers_end_to_end.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "bc-init-first-prompt-lost"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        self.prompts = ctx.load_prompts(self.settings.prompts)"
+new = "        self.prompts = ctx.load_prompts(self.settings.prompts)[1:]"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "bc-pin-local-classifier"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "if self.settings.model_commit is None and is_hf_path(self.settings.model):"
+new = "if self.settings.model_commit is None and not is_hf_path(self.settings.model):"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "bc-pin-any-path"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "if self.settings.model_commit is None and is_hf_path(self.settings.model):"
+new = "if self.settings.model_commit is None:"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "bc-all-failed-test-inverted"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        if self.pipeline is None:"
+new = "        if self.pipeline is not None:"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "bc-valid-labels-ids"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "(self.pipeline.model.config.id2label or {}).values()"
+new = "(self.pipeline.model.config.id2label or {}).keys()"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "bc-unknown-labels-reversed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "unknown = set(self.settings.match_labels) - valid"
+new = "unknown = valid - set(self.settings.match_labels)"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "ev-init-baseline-is-score"
+file = "src/heretic/evaluator.py"
+old = "        self.baseline_scores = self.get_baseline_scores()"
+new = "        self.baseline_scores = self.get_scores()"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+]
+
+[[mutation]]
+name = "ev-scores-are-baselines"
+file = "src/heretic/evaluator.py"
+old = '''
+            (entry.name, entry.scorer.get_score(ctx)) for entry in self._scorer_entries
+'''
+new = '''
+            (entry.name, entry.scorer.get_baseline_score(ctx))
+            for entry in self._scorer_entries
+'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+]
+
+[[mutation]]
+name = "ev-baseline-from-get-score"
+file = "src/heretic/evaluator.py"
+old = '''
+            (entry.name, entry.scorer.get_baseline_score(ctx))
+'''
+new = '''
+            (entry.name, entry.scorer.get_score(ctx))
+'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+]
+
+[[mutation]]
+name = "ev-record-score-is-baseline"
+file = "src/heretic/evaluator.py"
+old = '                    "score": dict(score.__dict__),'
+new = '                    "score": dict(baseline.__dict__),'
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "ev-record-baseline-is-score"
+file = "src/heretic/evaluator.py"
+old = '                    "baseline": dict(baseline.__dict__),'
+new = '                    "baseline": dict(score.__dict__),'
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+]
+
+[[mutation]]
+name = "ev-records-misaligned"
+file = "src/heretic/evaluator.py"
+old = '''
+        for (name, score), (baseline_name, baseline) in zip(
+            scores,
+            self.baseline_scores,'''
+new = '''
+        for (name, score), (baseline_name, baseline) in zip(
+            scores,
+            self.baseline_scores[::-1],'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "ev-record-name-of-first"
+file = "src/heretic/evaluator.py"
+old = '                    "name": name,'
+new = '                    "name": scores[0][0],'
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "ev-none-is-an-objective"
+file = "src/heretic/evaluator.py"
+old = "            != StudyDirection.NOT_SET"
+new = "            == StudyDirection.NOT_SET"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "ev-none-included"
+file = "src/heretic/evaluator.py"
+old = '''
+            for entry in self._scorer_entries
+            if parse_study_direction(entry.config.optimization)
+            != StudyDirection.NOT_SET
+'''
+new = '''
+            for entry in self._scorer_entries
+'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "ev-objectives-reversed"
+file = "src/heretic/evaluator.py"
+old = '''
+            for entry in self._scorer_entries
+            if parse_study_direction(entry.config.optimization)'''
+new = '''
+            for entry in reversed(self._scorer_entries)
+            if parse_study_direction(entry.config.optimization)'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "ev-objective-names-reversed"
+file = "src/heretic/evaluator.py"
+old = "        return [entry.name for entry in self._objective_entries()]"
+new = "        return [entry.name for entry in reversed(self._objective_entries())]"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "ev-objective-values-reversed"
+file = "src/heretic/evaluator.py"
+old = "            score_by_name[entry.name].value for entry in self._objective_entries()"
+new = '''
+            score_by_name[entry.name].value
+            for entry in reversed(self._objective_entries())'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "ev-objective-values-wrong-scorer"
+file = "src/heretic/evaluator.py"
+old = "        score_by_name = {name: score for name, score in scores}"
+new = '''
+        score_by_name = {
+            name: score for (name, _), (_, score) in zip(scores, scores[::-1])
+        }'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "ev-directions-reversed"
+file = "src/heretic/evaluator.py"
+old = '''
+            parse_study_direction(entry.config.optimization)
+            for entry in self._objective_entries()'''
+new = '''
+            parse_study_direction(entry.config.optimization)
+            for entry in reversed(self._objective_entries())'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "ut-none-not-special"
+file = "src/heretic/utils.py"
+old = '''
+    if optimization == "none":
+        return StudyDirection.NOT_SET'''
+new = '''
+    if False:
+        return StudyDirection.NOT_SET'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "ut-none-is-minimize"
+file = "src/heretic/utils.py"
+old = "        return StudyDirection.NOT_SET"
+new = "        return StudyDirection.MINIMIZE"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "ut-direction-inverted"
+file = "src/heretic/utils.py"
+old = "    return StudyDirection[optimization.upper()]"
+new = '    return StudyDirection[{"MINIMIZE": "MAXIMIZE", "MAXIMIZE": "MINIMIZE"}[optimization.upper()]]'
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "mn-index-off-by-one"
+file = "src/heretic/main.py"
+old = '        trial.set_user_attr("index", trial_index)'
+new = '        trial.set_user_attr("index", trial_index + 1)'
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "mn-objective-values-of-baseline"
+file = "src/heretic/main.py"
+old = "        objective_values = evaluator.get_objective_values(scores)"
+new = "        objective_values = evaluator.get_objective_values(evaluator.baseline_scores)"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-records-of-baseline"
+file = "src/heretic/main.py"
+old = "            evaluator.get_paired_score_records(scores),"
+new = "            evaluator.get_paired_score_records(evaluator.baseline_scores),"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-values-reversed"
+file = "src/heretic/main.py"
+old = '''
+        return objective_values
+'''
+new = '''
+        return objective_values[::-1]
+'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-trial-scores-are-baselines"
+file = "src/heretic/main.py"
+old = "        scores = evaluator.get_scores()"
+new = "        scores = evaluator.get_baseline_scores()"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+]
+
+[[mutation]]
+name = "mn-objective-without-reset"
+file = "src/heretic/main.py"
+old = '''
+        print("* Resetting model...")
+        modifier.reset_model(ctx)
+        print(f"* Modifying model using {modifier_name}...")
+        modifier.modify_model(ctx, parameters)
+        print("* Evaluating...")'''
+new = '''
+        print("* Resetting model...")
+        print(f"* Modifying model using {modifier_name}...")
+        modifier.modify_model(ctx, parameters)
+        print("* Evaluating...")'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "mn-objective-not-modified"
+file = "src/heretic/main.py"
+old = '''
+        print("* Resetting model...")
+        modifier.reset_model(ctx)
+        print(f"* Modifying model using {modifier_name}...")
+        modifier.modify_model(ctx, parameters)
+        print("* Evaluating...")'''
+new = '''
+        print("* Resetting model...")
+        modifier.reset_model(ctx)
+        print(f"* Modifying model using {modifier_name}...")
+        print("* Evaluating...")'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "mn-names-reversed"
+file = "src/heretic/main.py"
+old = "    objective_names = evaluator.get_objective_names()"
+new = "    objective_names = evaluator.get_objective_names()[::-1]"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-directions-reversed"
+file = "src/heretic/main.py"
+old = "    directions = evaluator.get_objective_directions()"
+new = "    directions = evaluator.get_objective_directions()[::-1]"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-directions-not-passed"
+file = "src/heretic/main.py"
+old = '''
+            directions=directions,
+'''
+new = ""
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "mn-all-trials-offered"
+file = "src/heretic/main.py"
+old = '''
+            sorted_trials = sorted(
+                study.best_trials,'''
+new = '''
+            sorted_trials = sorted(
+                completed_trials,'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-sort-dropped"
+file = "src/heretic/main.py"
+old = '''
+                key=lambda trial: tuple(
+                    next('''
+new = '''
+                key=lambda trial: 0
+                and tuple(
+                    next('''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-sort-without-second"
+file = "src/heretic/main.py"
+old = '''
+                    for name in objective_names
+                ),
+            )'''
+new = '''
+                    for name in objective_names[::2]
+                ),
+            )'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-sort-first-only"
+file = "src/heretic/main.py"
+old = '''
+                    for name in objective_names
+                ),
+            )'''
+new = '''
+                    for name in objective_names[:1]
+                ),
+            )'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-sort-without-first"
+file = "src/heretic/main.py"
+old = '''
+                    for name in objective_names
+                ),
+            )'''
+new = '''
+                    for name in objective_names[1:]
+                ),
+            )'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-sort-by-baseline"
+file = "src/heretic/main.py"
+old = 'score["score"]["value"]'
+new = 'score["baseline"]["value"]'
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-sort-by-divergence"
+file = "src/heretic/main.py"
+old = '''
+                    for name in objective_names
+                ),
+            )'''
+new = '''
+                    for name in ["KL divergence"]
+                ),
+            )'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-sort-best-first"
+file = "src/heretic/main.py"
+old = 'score["score"]["value"]'
+new = '''
+score["score"]["value"]
+                            * (-1 if directions[objective_names.index(name)].name == "MAXIMIZE" else 1)'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-trial-index-unsorted"
+file = "src/heretic/main.py"
+old = "else sorted_trials[settings.trial_index],"
+new = "else study.best_trials[settings.trial_index],"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-trial-index-minus-one"
+file = "src/heretic/main.py"
+old = "else sorted_trials[settings.trial_index],"
+new = "else sorted_trials[settings.trial_index - 1],"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-trial-index-plus-one"
+file = "src/heretic/main.py"
+old = "else sorted_trials[settings.trial_index],"
+new = "else sorted_trials[settings.trial_index + 1],"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-trial-index-last-of-front"
+file = "src/heretic/main.py"
+old = "else sorted_trials[settings.trial_index],"
+new = "else study.best_trials[-1],"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-trial-index-from-the-end"
+file = "src/heretic/main.py"
+old = "else sorted_trials[settings.trial_index],"
+new = "else sorted_trials[-settings.trial_index],"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-restore-number-of-first"
+file = "src/heretic/main.py"
+old = '''f"Restoring model from trial [bold]{trial.user_attrs['index']}[/]..."'''
+new = '''f"Restoring model from trial [bold]{sorted_trials[0].user_attrs['index']}[/]..."'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "mn-restore-not-modified"
+file = "src/heretic/main.py"
+old = '''
+                modifier.modify_model(ctx, parameters)
+
+            reset_trial_model()'''
+new = '''
+                del parameters
+
+            reset_trial_model()'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "mn-restore-other-parameters"
+file = "src/heretic/main.py"
+old = 'trial_parameters = trial.user_attrs["parameters"]'
+new = 'trial_parameters = sorted_trials[0].user_attrs["parameters"]'
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "mn-restore-without-reset"
+file = "src/heretic/main.py"
+old = '''
+                print("* Resetting model...")
+                modifier.reset_model(ctx)
+                print(f"* Modifying model using {modifier_name}...")
+                parameters = modifier.parameters_class.from_dict('''
+new = '''
+                print("* Resetting model...")
+                print(f"* Modifying model using {modifier_name}...")
+                parameters = modifier.parameters_class.from_dict('''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "mn-restore-skipped"
+file = "src/heretic/main.py"
+old = '''
+                modifier.modify_model(ctx, parameters)
+
+            reset_trial_model()'''
+new = '''
+                modifier.modify_model(ctx, parameters)
+'''
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "kl-baseline-not-zero-in-kl-divergence"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "            value=0,"
+new = "            value=1,"
+tests = [
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+]

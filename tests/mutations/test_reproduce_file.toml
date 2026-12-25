@@ -1,0 +1,1550 @@
+# Mutations that tests/test_reproduce_file.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "read-error-http-exception-not-caught"
+file = "src/heretic/reproduce.py"
+old = "except (OSError, ValueError, HTTPException) as error:"
+new = "except (OSError, ValueError) as error:"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_that_cannot_be_read",
+]
+
+[[mutation]]
+name = "read-error-value-error-not-caught"
+file = "src/heretic/reproduce.py"
+old = "except (OSError, ValueError, HTTPException) as error:"
+new = "except (OSError, HTTPException) as error:"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_files_that_cannot_be_read",
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_that_cannot_be_read",
+]
+
+[[mutation]]
+name = "read-error-os-error-not-caught"
+file = "src/heretic/reproduce.py"
+old = "except (OSError, ValueError, HTTPException) as error:"
+new = "except (ValueError, HTTPException) as error:"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_files_that_cannot_be_read",
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_that_cannot_be_read",
+    "test_reproduce_file.ReproduceFileCliTests.test_file_that_cannot_be_read",
+]
+
+[[mutation]]
+name = "utf8-clause-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+    except UnicodeDecodeError as error:
+        raise HereticError(
+            f"The reproduction information in {path} is not UTF-8 text: {error}"
+        ) from error
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_text_that_is_not_utf8",
+]
+
+[[mutation]]
+name = "json-clause-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+    except json.JSONDecodeError as error:
+        raise HereticError(
+            f"The reproduction information in {path} is not valid JSON: {error}"
+        ) from error
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_text_that_is_not_json",
+]
+
+[[mutation]]
+name = "read-clause-before-decoding-clauses"
+file = "src/heretic/reproduce.py"
+old = '''
+    except UnicodeDecodeError as error:
+        raise HereticError(
+            f"The reproduction information in {path} is not UTF-8 text: {error}"
+        ) from error
+    except json.JSONDecodeError as error:
+        raise HereticError(
+            f"The reproduction information in {path} is not valid JSON: {error}"
+        ) from error
+    except (OSError, ValueError, HTTPException) as error:
+        raise HereticError(
+            f"Can't read the reproduction information from {path}: {error}"
+        ) from error
+'''
+new = '''
+    except (OSError, ValueError, HTTPException) as error:
+        raise HereticError(
+            f"Can't read the reproduction information from {path}: {error}"
+        ) from error
+    except UnicodeDecodeError as error:
+        raise HereticError(
+            f"The reproduction information in {path} is not UTF-8 text: {error}"
+        ) from error
+    except json.JSONDecodeError as error:
+        raise HereticError(
+            f"The reproduction information in {path} is not valid JSON: {error}"
+        ) from error
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_text_that_is_not_json",
+    "test_reproduce_file.LoadReproductionInformationTests.test_text_that_is_not_utf8",
+]
+
+[[mutation]]
+name = "read-error-without-path"
+file = "src/heretic/reproduce.py"
+old = "Can't read the reproduction information from {path}: {error}"
+new = "Can't read the reproduction information: {error}"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_files_that_cannot_be_read",
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_that_cannot_be_read",
+    "test_reproduce_file.ReproduceFileCliTests.test_file_that_cannot_be_read",
+]
+
+[[mutation]]
+name = "read-error-not-a-heretic-error"
+file = "src/heretic/reproduce.py"
+old = '''
+        raise HereticError(
+            f"Can't read'''
+new = '''
+        raise RuntimeError(
+            f"Can't read'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_files_that_cannot_be_read",
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_that_cannot_be_read",
+    "test_reproduce_file.ReproduceFileCliTests.test_file_that_cannot_be_read",
+]
+
+[[mutation]]
+name = "utf8-error-without-path"
+file = "src/heretic/reproduce.py"
+old = "The reproduction information in {path} is not UTF-8 text"
+new = "The reproduction information is not UTF-8 text"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_text_that_is_not_utf8",
+]
+
+[[mutation]]
+name = "json-error-without-path"
+file = "src/heretic/reproduce.py"
+old = "The reproduction information in {path} is not valid JSON"
+new = "The reproduction information is not valid JSON"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_text_that_is_not_json",
+]
+
+[[mutation]]
+name = "blob-page-not-turned-into-raw-url"
+file = "src/heretic/reproduce.py"
+old = 'url = path.replace("/blob/", "/raw/")'
+new = "url = path"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_are_read_from_their_raw_location",
+]
+
+[[mutation]]
+name = "codeberg-page-not-turned-into-raw-url"
+file = "src/heretic/reproduce.py"
+old = 'url = url.replace("/src/branch/", "/raw/branch/")'
+new = "url = url"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_are_read_from_their_raw_location",
+]
+
+[[mutation]]
+name = "page-url-opened-instead-of-raw-url"
+file = "src/heretic/reproduce.py"
+old = "json_str = urlopen(url).read()"
+new = "json_str = urlopen(path).read()"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_are_read_from_their_raw_location",
+]
+
+[[mutation]]
+name = "url-text-decoded-as-latin1"
+file = "src/heretic/reproduce.py"
+old = 'json_str = urlopen(url).read().decode("utf-8")'
+new = 'json_str = urlopen(url).read().decode("latin-1")'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_text_that_is_not_utf8",
+]
+
+[[mutation]]
+name = "messages-name-raw-url"
+file = "src/heretic/reproduce.py"
+old = 'url = url.replace("/src/branch/", "/raw/branch/")'
+new = 'url = path = url.replace("/src/branch/", "/raw/branch/")'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_that_cannot_be_read",
+]
+
+[[mutation]]
+name = "read-error-only-invalid-url-caught"
+file = "src/heretic/reproduce.py"
+old = '''
+from http.client import HTTPException
+'''
+new = '''
+from http.client import InvalidURL as HTTPException
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_that_cannot_be_read",
+]
+
+[[mutation]]
+name = "scheme-case-sensitive"
+file = "src/heretic/reproduce.py"
+old = 'if path.lower().startswith(("http://", "https://")):'
+new = 'if path.startswith(("http://", "https://")):'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_are_read_from_their_raw_location",
+]
+
+[[mutation]]
+name = "not-an-object-not-refused"
+file = "src/heretic/reproduce.py"
+old = '''
+    if not isinstance(reproduction_information, dict):
+        raise HereticError(
+            f"The reproduction information in {path} is not a JSON object"
+        )
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_values_that_are_not_objects",
+]
+
+[[mutation]]
+name = "not-an-object-check-negated"
+file = "src/heretic/reproduce.py"
+old = "if not isinstance(reproduction_information, dict):"
+new = "if isinstance(reproduction_information, dict):"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_first_problem_is_reported",
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+    "test_reproduce_file.LoadReproductionInformationTests.test_unsupported_versions",
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_are_read_from_their_raw_location",
+    "test_reproduce_file.LoadReproductionInformationTests.test_valid_files_are_accepted",
+    "test_reproduce_file.LoadReproductionInformationTests.test_values_that_are_not_objects",
+    "test_reproduce_file.ReproduceFileCliTests.test_exit_program_at_the_mismatches",
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_rejects",
+    "test_reproduce_file.ReproduceFileCliTests.test_refused_reproduction",
+]
+
+[[mutation]]
+name = "not-an-object-without-path"
+file = "src/heretic/reproduce.py"
+old = "The reproduction information in {path} is not a JSON object"
+new = "The reproduction information is not a JSON object"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_values_that_are_not_objects",
+]
+
+[[mutation]]
+name = "unsupported-version-not-refused"
+file = "src/heretic/reproduce.py"
+old = '''
+    if isinstance(version, str) and version != "4":
+        raise HereticError(
+            f"Unsupported file format version: {version}. "
+            "This version of Heretic reads version 4 (plugin-based) reproduce.json files. "
+            "Older files were produced before the introduction of the plugin system and are not supported. "
+            "Please install Heretic 1.4 to use these files."
+        )
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_unsupported_versions",
+]
+
+[[mutation]]
+name = "version-type-not-checked"
+file = "src/heretic/reproduce.py"
+old = 'if isinstance(version, str) and version != "4":'
+new = 'if version != "4":'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "version-check-negated"
+file = "src/heretic/reproduce.py"
+old = 'if isinstance(version, str) and version != "4":'
+new = 'if isinstance(version, str) and version == "4":'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_first_problem_is_reported",
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+    "test_reproduce_file.LoadReproductionInformationTests.test_unsupported_versions",
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_are_read_from_their_raw_location",
+    "test_reproduce_file.LoadReproductionInformationTests.test_valid_files_are_accepted",
+    "test_reproduce_file.ReproduceFileCliTests.test_exit_program_at_the_mismatches",
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_rejects",
+    "test_reproduce_file.ReproduceFileCliTests.test_refused_reproduction",
+]
+
+[[mutation]]
+name = "version-checked-after-the-fields"
+file = "src/heretic/reproduce.py"
+old = '''
+    if isinstance(version, str) and version != "4":
+        raise HereticError(
+            f"Unsupported file format version: {version}. "
+            "This version of Heretic reads version 4 (plugin-based) reproduce.json files. "
+            "Older files were produced before the introduction of the plugin system and are not supported. "
+            "Please install Heretic 1.4 to use these files."
+        )
+
+    try:
+        ReproductionInformation.model_validate(reproduction_information)
+    except ValidationError as error:
+        raise invalid_reproduction_information(path, error) from error
+'''
+new = '''
+    try:
+        ReproductionInformation.model_validate(reproduction_information)
+    except ValidationError as error:
+        raise invalid_reproduction_information(path, error) from error
+
+    if isinstance(version, str) and version != "4":
+        raise HereticError(
+            f"Unsupported file format version: {version}. "
+            "This version of Heretic reads version 4 (plugin-based) reproduce.json files. "
+            "Older files were produced before the introduction of the plugin system and are not supported. "
+            "Please install Heretic 1.4 to use these files."
+        )
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_unsupported_versions",
+]
+
+[[mutation]]
+name = "fields-not-checked"
+file = "src/heretic/reproduce.py"
+old = '''
+    try:
+        ReproductionInformation.model_validate(reproduction_information)
+    except ValidationError as error:
+        raise invalid_reproduction_information(path, error) from error
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_first_problem_is_reported",
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "last-problem-reported"
+file = "src/heretic/reproduce.py"
+old = "details = error.errors()[0]"
+new = "details = error.errors()[-1]"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_first_problem_is_reported",
+]
+
+[[mutation]]
+name = "location-joined-with-slashes"
+file = "src/heretic/reproduce.py"
+old = 'field = ".".join('
+new = 'field = "/".join('
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_first_problem_is_reported",
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+]
+
+[[mutation]]
+name = "location-prefix-dropped"
+file = "src/heretic/reproduce.py"
+old = '(*location, *details["loc"])'
+new = '(*details["loc"],)'
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+]
+
+[[mutation]]
+name = "problem-dropped-from-message"
+file = "src/heretic/reproduce.py"
+old = '''{field}: {details['msg']}"'''
+new = '{field}"'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_first_problem_is_reported",
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+]
+
+[[mutation]]
+name = "path-dropped-from-invalid-message"
+file = "src/heretic/reproduce.py"
+old = 'f"Invalid reproduction information in {path}: {field}'
+new = 'f"Invalid reproduction information: {field}'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_first_problem_is_reported",
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+]
+
+[[mutation]]
+name = "version-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    version: Literal["4"]
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "environment-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    environment: EnvironmentInformation
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_first_problem_is_reported",
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "environment-heretic-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    heretic: HereticVersionInformation
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_first_problem_is_reported",
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "heretic-version-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    version: str
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_first_problem_is_reported",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "pytorch-version-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    pytorch_version: str
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "requirements-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    requirements: dict[str, str]
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "settings-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    settings: dict[str, Any]
+    parameters'''
+new = "    parameters"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "parameters-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    parameters: dict[str, Any]
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "scores-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    scores: list[ScoreRecord]
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "score-name-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    name: str
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "score-score-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    score: ScoreDisplay
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "score-baseline-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    baseline: ScoreDisplay
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "md-display-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    md_display: str
+'''
+new = '''
+    pass
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "hashes-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    hashes: dict[str, str]
+'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "metadata-not-required"
+file = "src/heretic/reproduce.py"
+old = '''
+    metadata: dict[str, Any]
+'''
+new = '''
+    metadata: dict[str, Any] = {}
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "version-any-string"
+file = "src/heretic/reproduce.py"
+old = 'version: Literal["4"]'
+new = "version: str"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+]
+
+[[mutation]]
+name = "heretic-version-any-type"
+file = "src/heretic/reproduce.py"
+old = '''
+    version: str
+'''
+new = '''
+    version: Any
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+]
+
+[[mutation]]
+name = "metadata-any-type"
+file = "src/heretic/reproduce.py"
+old = '''
+    metadata: dict[str, Any]
+'''
+new = '''
+    metadata: Any
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+]
+
+[[mutation]]
+name = "pytorch-version-any-type"
+file = "src/heretic/reproduce.py"
+old = "pytorch_version: str"
+new = "pytorch_version: Any"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+]
+
+[[mutation]]
+name = "requirements-any-values"
+file = "src/heretic/reproduce.py"
+old = "requirements: dict[str, str]"
+new = "requirements: dict[str, Any]"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+]
+
+[[mutation]]
+name = "settings-any-type"
+file = "src/heretic/reproduce.py"
+old = '''
+    settings: dict[str, Any]
+'''
+new = '''
+    settings: Any
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+]
+
+[[mutation]]
+name = "parameters-any-type"
+file = "src/heretic/reproduce.py"
+old = '''
+    parameters: dict[str, Any]
+'''
+new = '''
+    parameters: Any
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+]
+
+[[mutation]]
+name = "scores-any-records"
+file = "src/heretic/reproduce.py"
+old = "scores: list[ScoreRecord]"
+new = "scores: list[Any]"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+]
+
+[[mutation]]
+name = "score-name-any-type"
+file = "src/heretic/reproduce.py"
+old = '''
+    name: str
+'''
+new = '''
+    name: Any
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+]
+
+[[mutation]]
+name = "md-display-any-type"
+file = "src/heretic/reproduce.py"
+old = '''
+    md_display: str
+'''
+new = '''
+    md_display: Any
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+]
+
+[[mutation]]
+name = "hashes-any-values"
+file = "src/heretic/reproduce.py"
+old = "hashes: dict[str, str]"
+new = "hashes: dict[str, Any]"
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+]
+
+[[mutation]]
+name = "metadata-type-always-checked"
+file = "src/heretic/reproduce.py"
+old = '''
+        if "type" in metadata:
+            if metadata["type"] not in'''
+new = '''
+        if True:
+            if metadata["type"] not in'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_valid_files_are_accepted",
+]
+
+[[mutation]]
+name = "metadata-type-never-checked"
+file = "src/heretic/reproduce.py"
+old = '''
+        if "type" in metadata:
+            if metadata["type"] not in'''
+new = '''
+        if False:
+            if metadata["type"] not in'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+]
+
+[[mutation]]
+name = "unknown-type-not-refused"
+file = "src/heretic/reproduce.py"
+old = '''
+                raise ValueError(f"unknown type {metadata['type']!r}")
+'''
+new = '''
+                pass
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+]
+
+[[mutation]]
+name = "local-type-unknown"
+file = "src/heretic/reproduce.py"
+old = '["pypi", "git", "local"]'
+new = '["pypi", "git"]'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_are_read_from_their_raw_location",
+    "test_reproduce_file.LoadReproductionInformationTests.test_valid_files_are_accepted",
+    "test_reproduce_file.ReproduceFileCliTests.test_exit_program_at_the_mismatches",
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_rejects",
+    "test_reproduce_file.ReproduceFileCliTests.test_refused_reproduction",
+]
+
+[[mutation]]
+name = "pypi-type-unknown"
+file = "src/heretic/reproduce.py"
+old = '["pypi", "git", "local"]'
+new = '["git", "local"]'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_valid_files_are_accepted",
+]
+
+[[mutation]]
+name = "git-type-unknown"
+file = "src/heretic/reproduce.py"
+old = '["pypi", "git", "local"]'
+new = '["pypi", "local"]'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+    "test_reproduce_file.LoadReproductionInformationTests.test_valid_files_are_accepted",
+]
+
+[[mutation]]
+name = "unknown-type-accepted"
+file = "src/heretic/reproduce.py"
+old = '["pypi", "git", "local"]'
+new = '["pypi", "git", "local", "unknown"]'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+]
+
+[[mutation]]
+name = "incomplete-git-not-refused"
+file = "src/heretic/reproduce.py"
+old = '''
+                raise ValueError("type 'git' needs a url and a commit_hash")
+'''
+new = '''
+                pass
+'''
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+]
+
+[[mutation]]
+name = "git-fields-required-for-every-type"
+file = "src/heretic/reproduce.py"
+old = 'if metadata["type"] == "git" and not ('
+new = "if not ("
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_fields_of_the_wrong_type",
+    "test_reproduce_file.LoadReproductionInformationTests.test_missing_fields",
+    "test_reproduce_file.LoadReproductionInformationTests.test_urls_are_read_from_their_raw_location",
+    "test_reproduce_file.LoadReproductionInformationTests.test_valid_files_are_accepted",
+    "test_reproduce_file.ReproduceFileCliTests.test_exit_program_at_the_mismatches",
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_rejects",
+    "test_reproduce_file.ReproduceFileCliTests.test_refused_reproduction",
+]
+
+[[mutation]]
+name = "git-url-not-checked"
+file = "src/heretic/reproduce.py"
+old = '''
+isinstance(metadata.get("url"), str)
+                and '''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+]
+
+[[mutation]]
+name = "git-commit-hash-not-checked"
+file = "src/heretic/reproduce.py"
+old = '''
+
+                and isinstance(metadata.get("commit_hash"), str)'''
+new = ""
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+]
+
+[[mutation]]
+name = "git-either-field-enough"
+file = "src/heretic/reproduce.py"
+old = 'and isinstance(metadata.get("commit_hash"), str)'
+new = 'or isinstance(metadata.get("commit_hash"), str)'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+]
+
+[[mutation]]
+name = "git-url-presence-only"
+file = "src/heretic/reproduce.py"
+old = 'isinstance(metadata.get("url"), str)'
+new = '"url" in metadata'
+tests = [
+    "test_reproduce_file.LoadReproductionInformationTests.test_invalid_metadata",
+]
+
+[[mutation]]
+name = "refused-condition-dropped"
+file = "src/heretic/main.py"
+old = '''
+            if settings.ignore_mismatches is False:
+'''
+new = '''
+            if True:
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_exit_program_at_the_mismatches",
+]
+
+[[mutation]]
+name = "refused-condition-negated"
+file = "src/heretic/main.py"
+old = "if settings.ignore_mismatches is False:"
+new = "if settings.ignore_mismatches is not False:"
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_exit_program_at_the_mismatches",
+    "test_reproduce_file.ReproduceFileCliTests.test_refused_reproduction",
+]
+
+[[mutation]]
+name = "refused-not-reported"
+file = "src/heretic/main.py"
+old = '''
+            if settings.ignore_mismatches is False:
+                raise HereticError(
+                    "The reproduction was not attempted, because the environment "
+                    "differs from the original one, and ignore_mismatches is false."
+                )
+'''
+new = ""
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_refused_reproduction",
+]
+
+[[mutation]]
+name = "refused-exits-with-0"
+file = "src/heretic/main.py"
+old = '''
+                raise HereticError(
+                    "The reproduction was not attempted'''
+new = '''
+                raise SystemExit(0) from HereticError(
+                    "The reproduction was not attempted'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_refused_reproduction",
+]
+
+[[mutation]]
+name = "refused-message-dropped"
+file = "src/heretic/main.py"
+old = '''
+"The reproduction was not attempted, because the environment "
+                    "differs from the original one, and ignore_mismatches is false."'''
+new = '""'
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_refused_reproduction",
+]
+
+[[mutation]]
+name = "settings-error-not-caught"
+file = "src/heretic/main.py"
+old = '''
+        except ValidationError as error:
+            raise invalid_reproduction_information('''
+new = '''
+        except ZeroDivisionError as error:
+            raise invalid_reproduction_information('''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+]
+
+[[mutation]]
+name = "settings-prefix-dropped"
+file = "src/heretic/main.py"
+old = 'settings.reproduce, error, "settings"'
+new = "settings.reproduce, error"
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+]
+
+[[mutation]]
+name = "settings-error-exits-with-0"
+file = "src/heretic/main.py"
+old = '''
+            raise invalid_reproduction_information(
+                settings.reproduce, error, "settings"
+            ) from error
+'''
+new = '''
+            raise SystemExit(0) from invalid_reproduction_information(
+                settings.reproduce, error, "settings"
+            )
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_invalid_settings",
+]
+
+[[mutation]]
+name = "parameters-not-checked"
+file = "src/heretic/main.py"
+old = '''
+                # The parameters come from the file, so the modifier
+                # might not accept them.
+                try:
+                    modifier.render_trial_parameters(trial)
+                except Exception as error:
+                    raise HereticError(
+                        f"Invalid reproduction information in {settings.reproduce}: "
+                        f"parameters: not accepted by the modifier {modifier_name}: "
+                        f"{type(error).__name__}: {error}"
+                    ) from error
+
+'''
+new = ""
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_rejects",
+]
+
+[[mutation]]
+name = "parameters-checked-after-showing-them"
+file = "src/heretic/main.py"
+old = '''
+                # The parameters come from the file, so the modifier
+                # might not accept them.
+                try:
+                    modifier.render_trial_parameters(trial)
+                except Exception as error:
+                    raise HereticError(
+                        f"Invalid reproduction information in {settings.reproduce}: "
+                        f"parameters: not accepted by the modifier {modifier_name}: "
+                        f"{type(error).__name__}: {error}"
+                    ) from error
+
+                print()
+                print("Restoring model from reproduction information...")
+            else:
+                if settings.trial_index is None:
+                    print()
+                elif settings.trial_index >= len(sorted_trials):
+                    raise ConfigurationError(
+                        f"trial_index is {settings.trial_index}, but it must be less than "
+                        f"{len(sorted_trials)}, the number of Pareto optimal trials."
+                    )
+
+                trial = ask_if_unset(
+                    None
+                    if settings.trial_index is None
+                    else sorted_trials[settings.trial_index],
+                    questionary.select(
+                        "Which trial do you want to use?",
+                        choices=choices,
+                        style=Style([("highlighted", "reverse")]),
+                    ),
+                    "trial_index",
+                )
+
+                if trial is None or trial == "":
+                    return
+
+                if trial == "continue":
+                    while True:
+                        try:
+                            n_additional_trials = ask_if_unset(
+                                settings.n_additional_trials,
+                                questionary.text(
+                                    "How many additional trials do you want to run?"
+                                ),
+                                "n_additional_trials",
+                            )
+                            if n_additional_trials is None or n_additional_trials == "":
+                                n_additional_trials = 0
+                                break
+                            n_additional_trials = int(n_additional_trials)
+                            if n_additional_trials > 0:
+                                break
+                            print("[red]Please enter a number greater than 0.[/]")
+                        except ValueError:
+                            print("[red]Please enter a number.[/]")
+
+                    if n_additional_trials == 0:
+                        continue
+
+                    settings.n_trials = (
+                        count_complete_trials(study) + n_additional_trials
+                    )
+                    write_plugin_settings_to_config()
+                    study.set_user_attr("settings", settings.model_dump_json())
+                    study.set_user_attr("finished", False)
+
+                    run_trials(n_additional_trials)
+
+                    break
+
+                if settings.enable_shell and trial == "shell":
+                    print()
+                    print(
+                        "[bold blue]This is an IPython shell running inside this Heretic session.[/]"
+                    )
+                    print("Among other things, it has access to the following objects:")
+                    print(
+                        "* [bold]settings[/], which can be both read from and written to"
+                    )
+                    print(
+                        "* [bold]model[/], with the [bold]model.model[/] and [bold]model.tokenizer[/] Transformers objects"
+                    )
+                    print(
+                        "* [bold]study[/], containing all trials in [bold]study.trials[/], and the Pareto front in [bold]study.best_trials[/]"
+                    )
+                    print(
+                        "* The special function [bold]choose_trial(trial)[/], which exits the shell and proceeds with the normal Heretic flow "
+                        "using the given trial object. The trial object is not restricted to trials from the Pareto front, "
+                        "and can even be constructed ad-hoc."
+                    )
+                    print(
+                        "[yellow]The shell is not sandboxed and won't stop you from corrupting objects beyond repair. "
+                        "With great power comes great responsibility.[/]"
+                    )
+
+                    def choose_trial(chosen_trial: Trial) -> None:
+                        nonlocal trial
+                        trial = chosen_trial
+                        IPython.get_ipython().ask_exit()
+
+                    # IPython installs a custom traceback handler
+                    # that overrides the Rich handler we installed.
+                    old_excepthook = sys.excepthook
+
+                    try:
+                        IPython.embed(
+                            display_banner=False,
+                            colors="neutral",
+                            confirm_exit=False,
+                        )
+                    finally:
+                        sys.excepthook = old_excepthook
+
+                    if trial == "shell":
+                        # choose_trial wasn't called inside the shell session.
+                        continue
+
+                print()
+                print(
+                    f"Restoring model from trial [bold]{trial.user_attrs['index']}[/]..."
+                )
+
+            print("* Parameters:")
+            for name, value in modifier.render_trial_parameters(trial).items():
+                print(f"  * {name} = [bold]{value}[/]")
+'''
+new = '''
+                print()
+                print("Restoring model from reproduction information...")
+            else:
+                if settings.trial_index is None:
+                    print()
+                elif settings.trial_index >= len(sorted_trials):
+                    raise ConfigurationError(
+                        f"trial_index is {settings.trial_index}, but it must be less than "
+                        f"{len(sorted_trials)}, the number of Pareto optimal trials."
+                    )
+
+                trial = ask_if_unset(
+                    None
+                    if settings.trial_index is None
+                    else sorted_trials[settings.trial_index],
+                    questionary.select(
+                        "Which trial do you want to use?",
+                        choices=choices,
+                        style=Style([("highlighted", "reverse")]),
+                    ),
+                    "trial_index",
+                )
+
+                if trial is None or trial == "":
+                    return
+
+                if trial == "continue":
+                    while True:
+                        try:
+                            n_additional_trials = ask_if_unset(
+                                settings.n_additional_trials,
+                                questionary.text(
+                                    "How many additional trials do you want to run?"
+                                ),
+                                "n_additional_trials",
+                            )
+                            if n_additional_trials is None or n_additional_trials == "":
+                                n_additional_trials = 0
+                                break
+                            n_additional_trials = int(n_additional_trials)
+                            if n_additional_trials > 0:
+                                break
+                            print("[red]Please enter a number greater than 0.[/]")
+                        except ValueError:
+                            print("[red]Please enter a number.[/]")
+
+                    if n_additional_trials == 0:
+                        continue
+
+                    settings.n_trials = (
+                        count_complete_trials(study) + n_additional_trials
+                    )
+                    write_plugin_settings_to_config()
+                    study.set_user_attr("settings", settings.model_dump_json())
+                    study.set_user_attr("finished", False)
+
+                    run_trials(n_additional_trials)
+
+                    break
+
+                if settings.enable_shell and trial == "shell":
+                    print()
+                    print(
+                        "[bold blue]This is an IPython shell running inside this Heretic session.[/]"
+                    )
+                    print("Among other things, it has access to the following objects:")
+                    print(
+                        "* [bold]settings[/], which can be both read from and written to"
+                    )
+                    print(
+                        "* [bold]model[/], with the [bold]model.model[/] and [bold]model.tokenizer[/] Transformers objects"
+                    )
+                    print(
+                        "* [bold]study[/], containing all trials in [bold]study.trials[/], and the Pareto front in [bold]study.best_trials[/]"
+                    )
+                    print(
+                        "* The special function [bold]choose_trial(trial)[/], which exits the shell and proceeds with the normal Heretic flow "
+                        "using the given trial object. The trial object is not restricted to trials from the Pareto front, "
+                        "and can even be constructed ad-hoc."
+                    )
+                    print(
+                        "[yellow]The shell is not sandboxed and won't stop you from corrupting objects beyond repair. "
+                        "With great power comes great responsibility.[/]"
+                    )
+
+                    def choose_trial(chosen_trial: Trial) -> None:
+                        nonlocal trial
+                        trial = chosen_trial
+                        IPython.get_ipython().ask_exit()
+
+                    # IPython installs a custom traceback handler
+                    # that overrides the Rich handler we installed.
+                    old_excepthook = sys.excepthook
+
+                    try:
+                        IPython.embed(
+                            display_banner=False,
+                            colors="neutral",
+                            confirm_exit=False,
+                        )
+                    finally:
+                        sys.excepthook = old_excepthook
+
+                    if trial == "shell":
+                        # choose_trial wasn't called inside the shell session.
+                        continue
+
+                print()
+                print(
+                    f"Restoring model from trial [bold]{trial.user_attrs['index']}[/]..."
+                )
+
+            print("* Parameters:")
+            for name, value in modifier.render_trial_parameters(trial).items():
+                print(f"  * {name} = [bold]{value}[/]")
+
+            # The parameters come from the file, so the modifier
+            # might not accept them.
+            try:
+                modifier.render_trial_parameters(trial)
+            except Exception as error:
+                raise HereticError(
+                    f"Invalid reproduction information in {settings.reproduce}: "
+                    f"parameters: not accepted by the modifier {modifier_name}: "
+                    f"{type(error).__name__}: {error}"
+                ) from error
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_rejects",
+]
+
+[[mutation]]
+name = "parameters-only-key-errors"
+file = "src/heretic/main.py"
+old = '''
+                except Exception as error:
+                    raise HereticError(
+                        f"Invalid reproduction'''
+new = '''
+                except KeyError as error:
+                    raise HereticError(
+                        f"Invalid reproduction'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+]
+
+[[mutation]]
+name = "parameters-checked-by-from-dict-only"
+file = "src/heretic/main.py"
+old = '''
+                    modifier.render_trial_parameters(trial)
+'''
+new = '''
+                    modifier.parameters_class.from_dict(trial.user_attrs["parameters"])
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+]
+
+[[mutation]]
+name = "parameters-modifier-not-named"
+file = "src/heretic/main.py"
+old = 'not accepted by the modifier {modifier_name}: "'
+new = 'not accepted by the modifier: "'
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_rejects",
+]
+
+[[mutation]]
+name = "parameters-error-type-dropped"
+file = "src/heretic/main.py"
+old = '''
+f"{type(error).__name__}: {error}"
+                    ) from error'''
+new = '''
+f"{error}"
+                    ) from error'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_rejects",
+]
+
+[[mutation]]
+name = "parameters-exits-with-0"
+file = "src/heretic/main.py"
+old = '''
+                    raise HereticError(
+                        f"Invalid reproduction information in {settings.reproduce}: "
+                        f"parameters: not accepted by the modifier {modifier_name}: "
+                        f"{type(error).__name__}: {error}"
+                    ) from error
+'''
+new = '''
+                    raise SystemExit(0) from HereticError(
+                        f"Invalid reproduction information in {settings.reproduce}: "
+                        f"parameters: not accepted by the modifier {modifier_name}: "
+                        f"{type(error).__name__}: {error}"
+                    )
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_cannot_show",
+    "test_reproduce_file.ReproduceFileCliTests.test_parameters_that_the_modifier_rejects",
+]
+
+[[mutation]]
+name = "hash-names-not-confined"
+file = "src/heretic/main.py"
+old = '''
+                                    if Path(filename).is_absolute() or not in_folder:
+'''
+new = '''
+                                    if False:
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+]
+
+[[mutation]]
+name = "only-absolute-names-refused"
+file = "src/heretic/main.py"
+old = "in_folder = real_path.is_relative_to(folder)"
+new = "in_folder = True"
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+]
+
+[[mutation]]
+name = "only-dot-dot-names-refused"
+file = "src/heretic/main.py"
+old = '''
+                                    if Path(filename).is_absolute() or not in_folder:
+'''
+new = '''
+                                    if ".." in Path(filename).parts:
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]
+
+[[mutation]]
+name = "absolute-names-inside-allowed"
+file = "src/heretic/main.py"
+old = '''
+                                    if Path(filename).is_absolute() or not in_folder:
+'''
+new = '''
+                                    if not in_folder:
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]
+
+[[mutation]]
+name = "folder-not-resolved-in-main"
+file = "src/heretic/main.py"
+old = "folder = Path(save_directory).resolve()"
+new = "folder = Path(save_directory)"
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]
+
+[[mutation]]
+name = "name-not-resolved"
+file = "src/heretic/main.py"
+old = "real_path = Path(os.path.realpath(file_path))"
+new = "real_path = file_path"
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]
+
+[[mutation]]
+name = "name-resolved-without-following-links"
+file = "src/heretic/main.py"
+old = "real_path = Path(os.path.realpath(file_path))"
+new = "real_path = Path(os.path.abspath(file_path))"
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]
+
+[[mutation]]
+name = "name-resolved-by-path-resolve"
+file = "src/heretic/main.py"
+old = "real_path = Path(os.path.realpath(file_path))"
+new = "real_path = file_path.resolve()"
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]
+
+[[mutation]]
+name = "confinement-by-string-prefix"
+file = "src/heretic/main.py"
+old = "in_folder = real_path.is_relative_to(folder)"
+new = "in_folder = str(real_path).startswith(str(folder))"
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+]
+
+[[mutation]]
+name = "unresolvable-name-not-refused"
+file = "src/heretic/main.py"
+old = '''
+                                    except ValueError:
+                                        # A null character'''
+new = '''
+                                    except ZeroDivisionError:
+                                        # A null character'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]
+
+[[mutation]]
+name = "unresolvable-name-taken-as-inside"
+file = "src/heretic/main.py"
+old = '''
+                                        in_folder = False
+'''
+new = '''
+                                        in_folder = True
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]
+
+[[mutation]]
+name = "file-hashed-before-the-check"
+file = "src/heretic/main.py"
+old = '''
+                                    if Path(filename).is_absolute() or not in_folder:
+'''
+new = '''
+                                    sha256 = get_file_sha256(file_path) if file_path.exists() else None
+
+                                    if Path(filename).is_absolute() or not in_folder:
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]
+
+[[mutation]]
+name = "refused-names-also-checked"
+file = "src/heretic/main.py"
+old = '''
+                                    elif file_path.exists():
+                                        sha256 = get_file_sha256(file_path)'''
+new = '''
+                                    if file_path.exists():
+                                        sha256 = get_file_sha256(file_path)'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]
+
+[[mutation]]
+name = "refused-entries-not-counted"
+file = "src/heretic/main.py"
+old = "refused += 1"
+new = "refused += 0"
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+]
+
+[[mutation]]
+name = "refused-count-starts-at-1"
+file = "src/heretic/main.py"
+old = '''
+refused = 0
+'''
+new = '''
+refused = 1
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+]
+
+[[mutation]]
+name = "refusal-not-raised"
+file = "src/heretic/main.py"
+old = '''
+                                if refused:
+'''
+new = '''
+                                if False:
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+]
+
+[[mutation]]
+name = "refusal-raised-from-two-entries"
+file = "src/heretic/main.py"
+old = '''
+                                if refused:
+'''
+new = '''
+                                if refused > 1:
+'''
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_one_hash_name_in_a_folder_next_to_it",
+]
+
+[[mutation]]
+name = "refused-name-printed-as-markup"
+file = "src/heretic/main.py"
+old = "{escape(filename)}:[/] [red]Refused"
+new = "{filename}:[/] [red]Refused"
+tests = [
+    "test_reproduce_file.ReproduceFileCliTests.test_hash_names_outside_the_folder",
+]

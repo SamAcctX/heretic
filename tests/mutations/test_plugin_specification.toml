@@ -1,0 +1,1014 @@
+# Mutations that tests/test_plugin_specification.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "heretic-error-not-an-exception"
+file = "src/heretic/errors.py"
+old = "class HereticError(Exception):"
+new = "class HereticError(BaseException):"
+tests = [
+    "test_plugin_specification.ErrorTests.test_kinds_of_errors",
+]
+
+[[mutation]]
+name = "heretic-error-exits-with-0"
+file = "src/heretic/errors.py"
+old = '''
+    exit_status = 1
+'''
+new = '''
+    exit_status = 0
+'''
+tests = [
+    "test_plugin_specification.ErrorTests.test_exit_status_is_that_of_the_error",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "heretic-error-exits-with-2"
+file = "src/heretic/errors.py"
+old = '''
+    exit_status = 1
+'''
+new = '''
+    exit_status = 2
+'''
+tests = [
+    "test_plugin_specification.ErrorTests.test_exit_status_is_that_of_the_error",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "configuration-error-not-a-heretic-error"
+file = "src/heretic/errors.py"
+old = "class ConfigurationError(HereticError):"
+new = "class ConfigurationError(Exception):"
+tests = [
+    "test_plugin_specification.ErrorTests.test_kinds_of_errors",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+]
+
+[[mutation]]
+name = "configuration-error-status-inherited"
+file = "src/heretic/errors.py"
+old = '''
+
+
+    exit_status = 2
+'''
+new = '''
+
+'''
+tests = [
+    "test_plugin_specification.ErrorTests.test_exit_status_is_that_of_the_error",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+]
+
+[[mutation]]
+name = "error-not-printed"
+file = "src/heretic/errors.py"
+old = '''
+    Console().print(Text(f"Error: {error}", style="red"), soft_wrap=True)
+'''
+new = ""
+tests = [
+    "test_plugin_specification.ErrorTests.test_error_is_reported_as_it_is",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "error-message-dropped"
+file = "src/heretic/errors.py"
+old = 'Text(f"Error: {error}", style="red")'
+new = 'Text("Error", style="red")'
+tests = [
+    "test_plugin_specification.ErrorTests.test_error_is_reported_as_it_is",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "error-prefix-dropped"
+file = "src/heretic/errors.py"
+old = 'f"Error: {error}"'
+new = 'f"{error}"'
+tests = [
+    "test_plugin_specification.ErrorTests.test_error_is_reported_as_it_is",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "error-not-red"
+file = "src/heretic/errors.py"
+old = ', style="red"'
+new = ""
+tests = [
+    "test_plugin_specification.ErrorTests.test_error_is_reported_as_it_is",
+]
+
+[[mutation]]
+name = "error-read-as-markup"
+file = "src/heretic/errors.py"
+old = 'Console().print(Text(f"Error: {error}", style="red"), soft_wrap=True)'
+new = 'Console().print(f"[red]Error: {error}[/]", soft_wrap=True)'
+tests = [
+    "test_plugin_specification.ErrorTests.test_error_is_reported_as_it_is",
+]
+
+[[mutation]]
+name = "error-wrapped"
+file = "src/heretic/errors.py"
+old = ", soft_wrap=True)"
+new = ")"
+tests = [
+    "test_plugin_specification.ErrorTests.test_error_is_reported_as_it_is",
+]
+
+[[mutation]]
+name = "error-printed-to-stderr"
+file = "src/heretic/errors.py"
+old = "Console().print("
+new = "Console(stderr=True).print("
+tests = [
+    "test_plugin_specification.ErrorTests.test_error_is_reported_as_it_is",
+]
+
+[[mutation]]
+name = "exit-status-always-1"
+file = "src/heretic/errors.py"
+old = "raise SystemExit(error.exit_status)"
+new = "raise SystemExit(1)"
+tests = [
+    "test_plugin_specification.ErrorTests.test_exit_status_is_that_of_the_error",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+]
+
+[[mutation]]
+name = "exit-status-always-2"
+file = "src/heretic/errors.py"
+old = "raise SystemExit(error.exit_status)"
+new = "raise SystemExit(2)"
+tests = [
+    "test_plugin_specification.ErrorTests.test_exit_status_is_that_of_the_error",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "exit-dropped"
+file = "src/heretic/errors.py"
+old = '''
+    raise SystemExit(error.exit_status)
+'''
+new = ""
+tests = [
+    "test_plugin_specification.ErrorTests.test_error_is_reported_as_it_is",
+    "test_plugin_specification.ErrorTests.test_exit_status_is_that_of_the_error",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "errors-module-imports-torch"
+file = "src/heretic/errors.py"
+old = '''
+from typing import NoReturn
+'''
+new = '''
+from typing import NoReturn
+
+import torch
+'''
+tests = [
+    "test_plugin_specification.ErrorTests.test_errors_module_is_light",
+]
+
+[[mutation]]
+name = "handler-removed"
+file = "src/heretic/main.py"
+old = '''
+    except HereticError as error:
+        exit_with_error(error)
+'''
+new = ""
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "handler-catches-interrupt"
+file = "src/heretic/main.py"
+old = '''
+    except HereticError as error:
+'''
+new = '''
+    except (HereticError, KeyboardInterrupt) as error:
+'''
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_interrupted_import",
+]
+
+[[mutation]]
+name = "handler-swallows-error"
+file = "src/heretic/main.py"
+old = '''
+    except HereticError as error:
+        exit_with_error(error)
+'''
+new = '''
+    except HereticError:
+        pass
+'''
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "handler-catches-everything"
+file = "src/heretic/main.py"
+old = '''
+    except HereticError as error:
+'''
+new = '''
+    except Exception as error:
+'''
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_interrupt_masked_by_the_import",
+]
+
+[[mutation]]
+name = "missing-class-not-a-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''
+raise ConfigurationError(
+                f"Plugin '{name}' does not export'''
+new = '''
+raise ValueError(
+                f"Plugin '{name}' does not export'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+]
+
+[[mutation]]
+name = "class-check-accepts-any-object"
+file = "src/heretic/plugin.py"
+old = "if not inspect.isclass(obj):"
+new = "if obj is None:"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "missing-class-not-named"
+file = "src/heretic/plugin.py"
+old = '''does not export a class named '{class_name}'"'''
+new = 'does not export that class"'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+]
+
+[[mutation]]
+name = "import-failure-without-type"
+file = "src/heretic/plugin.py"
+old = '{type(error).__name__}: {error}"'
+new = '{error}"'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+    "test_plugin_specification.LoadPluginTests.test_missing_modules_are_configuration_errors",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "import-failure-without-plugin-name"
+file = "src/heretic/plugin.py"
+old = '''f"Error loading plugin '{name}': {type'''
+new = 'f"Error loading plugin: {type'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+    "test_plugin_specification.LoadPluginTests.test_missing_modules_are_configuration_errors",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "file-without-class-not-checked"
+file = "src/heretic/plugin.py"
+old = 'if name.endswith(".py"):'
+new = "if False:"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "file-without-class-not-a-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''
+raise ConfigurationError(
+            f"You must append'''
+new = '''
+raise ValueError(
+            f"You must append'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "file-without-class-not-named"
+file = "src/heretic/plugin.py"
+old = "to the filepath '{name}' like this"
+new = "to the filepath like this"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "file-form-not-a-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''
+raise ConfigurationError(
+                f"File-based plugin'''
+new = '''
+raise ValueError(
+                f"File-based plugin'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "file-form-suffix-not-checked"
+file = "src/heretic/plugin.py"
+old = 'if not file_path.endswith(".py") or not class_name:'
+new = "if not class_name:"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "file-form-py-anywhere"
+file = "src/heretic/plugin.py"
+old = 'if not file_path.endswith(".py") or not class_name:'
+new = 'if ".py" not in file_path or not class_name:'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "file-form-empty-class-accepted"
+file = "src/heretic/plugin.py"
+old = 'if not file_path.endswith(".py") or not class_name:'
+new = 'if not file_path.endswith(".py"):'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "file-form-not-named"
+file = "src/heretic/plugin.py"
+old = '''f"File-based plugin '{name}' must use'''
+new = 'f"File-based plugin must use'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "path-not-absolute"
+file = "src/heretic/plugin.py"
+old = "plugin_path = Path(file_path).absolute()"
+new = "plugin_path = Path(file_path)"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "path-resolved-before-existence-check"
+file = "src/heretic/plugin.py"
+old = "plugin_path = Path(file_path).absolute()"
+new = "plugin_path = Path(file_path).absolute().resolve()"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "path-not-resolved-in-plugin"
+file = "src/heretic/plugin.py"
+old = '''
+        plugin_path = plugin_path.resolve()
+'''
+new = ""
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_plugins_are_loaded",
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "missing-file-not-checked"
+file = "src/heretic/plugin.py"
+old = "if not os.path.isfile(plugin_path):"
+new = "if False:"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "missing-file-check-accepts-directory"
+file = "src/heretic/plugin.py"
+old = "if not os.path.isfile(plugin_path):"
+new = "if not os.path.exists(plugin_path):"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "missing-file-check-raises-for-refused-path"
+file = "src/heretic/plugin.py"
+old = "if not os.path.isfile(plugin_path):"
+new = "if not plugin_path.is_file():"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "missing-file-not-a-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''
+raise ConfigurationError(
+                f"The file'''
+new = '''
+raise ImportError(
+                f"The file'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "missing-file-names-no-plugin"
+file = "src/heretic/plugin.py"
+old = '''f"The file '{plugin_path}' of plugin '{name}' does not exist"'''
+new = '''f"Plugin file '{plugin_path}' does not exist"'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "invalid-spec-not-a-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''
+raise ConfigurationError(
+                    f"Could not load plugin'''
+new = '''
+raise ImportError(
+                    f"Could not load plugin'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "spec-none-not-checked"
+file = "src/heretic/plugin.py"
+old = "if spec is None or spec.loader is None:"
+new = "if spec is not None and spec.loader is None:"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "file-import-failure-not-wrapped"
+file = "src/heretic/plugin.py"
+old = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+new = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "file-import-failure-is-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+new = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise ConfigurationError(import_failure(error)) from error
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "file-import-failure-without-cause"
+file = "src/heretic/plugin.py"
+old = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+new = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error))
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+]
+
+[[mutation]]
+name = "failed-module-kept"
+file = "src/heretic/plugin.py"
+old = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+new = '''
+            except Exception as error:
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+]
+
+[[mutation]]
+name = "file-import-wrapper-catches-interrupt"
+file = "src/heretic/plugin.py"
+old = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+new = '''
+            except BaseException as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+    "test_plugin_specification.PluginSpecificationCliTests.test_interrupted_import",
+]
+
+[[mutation]]
+name = "file-import-wrapper-only-import-errors"
+file = "src/heretic/plugin.py"
+old = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+new = '''
+            except ImportError as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "masked-interrupt-wrapped-in-file"
+file = "src/heretic/plugin.py"
+old = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+new = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                raise HereticError(import_failure(error)) from error
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+    "test_plugin_specification.PluginSpecificationCliTests.test_interrupt_masked_by_the_import",
+]
+
+[[mutation]]
+name = "masked-interrupt-wrapped-in-module"
+file = "src/heretic/plugin.py"
+old = '''
+        except Exception as error:
+            if interrupted(error):
+                raise
+            # If the module'''
+new = '''
+        except Exception as error:
+            # If the module'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+]
+
+[[mutation]]
+name = "masked-interrupt-passed-on-before-cleanup"
+file = "src/heretic/plugin.py"
+old = '''
+            except Exception as error:
+                sys.modules.pop(module_name, None)
+                if interrupted(error):
+                    raise
+                raise HereticError(import_failure(error)) from error
+'''
+new = '''
+            except Exception as error:
+                if interrupted(error):
+                    raise
+                sys.modules.pop(module_name, None)
+                raise HereticError(import_failure(error)) from error
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+]
+
+[[mutation]]
+name = "masked-interrupt-not-recognised"
+file = "src/heretic/plugin.py"
+old = "return isinstance(error.__context__, KeyboardInterrupt)"
+new = "return isinstance(error, KeyboardInterrupt)"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+    "test_plugin_specification.PluginSpecificationCliTests.test_interrupt_masked_by_the_import",
+]
+
+[[mutation]]
+name = "masked-interrupt-read-from-cause"
+file = "src/heretic/plugin.py"
+old = "return isinstance(error.__context__, KeyboardInterrupt)"
+new = "return isinstance(error.__cause__, KeyboardInterrupt)"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+    "test_plugin_specification.PluginSpecificationCliTests.test_interrupt_masked_by_the_import",
+]
+
+[[mutation]]
+name = "masked-interrupt-any-context"
+file = "src/heretic/plugin.py"
+old = "return isinstance(error.__context__, KeyboardInterrupt)"
+new = "return error.__context__ is not None"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+]
+
+[[mutation]]
+name = "masked-interrupt-check-negated"
+file = "src/heretic/plugin.py"
+old = "return isinstance(error.__context__, KeyboardInterrupt)"
+new = "return not isinstance(error.__context__, KeyboardInterrupt)"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+    "test_plugin_specification.LoadPluginTests.test_missing_modules_are_configuration_errors",
+    "test_plugin_specification.PluginSpecificationCliTests.test_interrupt_masked_by_the_import",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "import-form-allows-empty-parts"
+file = "src/heretic/plugin.py"
+old = 'if "." not in name or "" in name.split("."):'
+new = 'if "." not in name:'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "import-form-empty-part-only-at-ends"
+file = "src/heretic/plugin.py"
+old = 'if "." not in name or "" in name.split("."):'
+new = 'if "." not in name or name.startswith(".") or name.endswith("."):'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "import-form-allows-no-module"
+file = "src/heretic/plugin.py"
+old = 'if "." not in name or "" in name.split("."):'
+new = 'if "" in name.split("."):'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "import-form-not-a-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''
+raise ConfigurationError(
+                f"Import-based plugin'''
+new = '''
+raise ValueError(
+                f"Import-based plugin'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "import-form-not-named"
+file = "src/heretic/plugin.py"
+old = '''f"Import-based plugin '{name}' must use'''
+new = 'f"Import-based plugin must use'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "module-import-wrapper-only-import-errors"
+file = "src/heretic/plugin.py"
+old = '''
+        except Exception as error:
+            if interrupted(error):
+                raise
+            # If the module'''
+new = '''
+        except ImportError as error:
+            if interrupted(error):
+                raise
+            # If the module'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+]
+
+[[mutation]]
+name = "module-import-wrapper-catches-interrupt"
+file = "src/heretic/plugin.py"
+old = '''
+        except Exception as error:
+            if interrupted(error):
+                raise
+            # If the module'''
+new = '''
+        except BaseException as error:
+            if interrupted(error):
+                raise
+            # If the module'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+]
+
+[[mutation]]
+name = "missing-module-not-a-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''
+            if isinstance(error, ModuleNotFoundError) and f"{module_name}.".startswith(
+                f"{error.name}."
+            ):
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_missing_modules_are_configuration_errors",
+]
+
+[[mutation]]
+name = "any-missing-module-is-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''
+            if isinstance(error, ModuleNotFoundError) and f"{module_name}.".startswith(
+                f"{error.name}."
+            ):
+'''
+new = '''
+            if isinstance(error, ModuleNotFoundError):
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+]
+
+[[mutation]]
+name = "any-import-error-is-configuration-error"
+file = "src/heretic/plugin.py"
+old = "if isinstance(error, ModuleNotFoundError) and"
+new = "if isinstance(error, ImportError) and"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+]
+
+[[mutation]]
+name = "missing-module-compared-without-dots"
+file = "src/heretic/plugin.py"
+old = '''
+            if isinstance(error, ModuleNotFoundError) and f"{module_name}.".startswith(
+                f"{error.name}."
+            ):
+'''
+new = '''
+            if isinstance(error, ModuleNotFoundError) and module_name.startswith(
+                str(error.name)
+            ):
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+]
+
+[[mutation]]
+name = "missing-module-same-top-level-package"
+file = "src/heretic/plugin.py"
+old = '''
+f"{module_name}.".startswith(
+                f"{error.name}."
+            )'''
+new = '''
+module_name.split(".")[0] == (
+                (error.name or "").split(".")[0]
+            )'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+]
+
+[[mutation]]
+name = "missing-module-only-itself"
+file = "src/heretic/plugin.py"
+old = '''
+            if isinstance(error, ModuleNotFoundError) and f"{module_name}.".startswith(
+                f"{error.name}."
+            ):
+'''
+new = '''
+            if isinstance(error, ModuleNotFoundError) and module_name == error.name:
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_missing_modules_are_configuration_errors",
+]
+
+[[mutation]]
+name = "missing-module-without-cause"
+file = "src/heretic/plugin.py"
+old = "raise ConfigurationError(import_failure(error)) from error"
+new = "raise ConfigurationError(import_failure(error))"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_missing_modules_are_configuration_errors",
+]
+
+[[mutation]]
+name = "module-import-failure-is-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''
+            raise HereticError(import_failure(error)) from error
+        plugin_cls = validate_class(module, class_name)
+'''
+new = '''
+            raise ConfigurationError(import_failure(error)) from error
+        plugin_cls = validate_class(module, class_name)
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+]
+
+[[mutation]]
+name = "module-import-failure-without-cause"
+file = "src/heretic/plugin.py"
+old = '''
+            raise HereticError(import_failure(error)) from error
+        plugin_cls = validate_class(module, class_name)
+'''
+new = '''
+            raise HereticError(import_failure(error))
+        plugin_cls = validate_class(module, class_name)
+'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+]
+
+[[mutation]]
+name = "wrong-kind-not-checked"
+file = "src/heretic/plugin.py"
+old = "if not issubclass(plugin_cls, base_class):"
+new = "if False:"
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "wrong-kind-not-a-configuration-error"
+file = "src/heretic/plugin.py"
+old = '''raise ConfigurationError(f"Plugin '{name}' must subclass'''
+new = '''raise TypeError(f"Plugin '{name}' must subclass'''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "wrong-kind-names-fixed-kind"
+file = "src/heretic/plugin.py"
+old = 'must subclass {base_class.__name__}"'
+new = 'must subclass Scorer"'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "class-split-at-first-colon"
+file = "src/heretic/plugin.py"
+old = 'name.rsplit(":", 1)'
+new = 'name.split(":", 1)'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_plugins_are_loaded",
+]
+
+[[mutation]]
+name = "module-name-shared"
+file = "src/heretic/plugin.py"
+old = 'module_name = f"heretic_plugin_{plugin_path}"'
+new = 'module_name = "heretic_plugin"'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+    "test_plugin_specification.LoadPluginTests.test_plugins_are_loaded",
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+]
+
+[[mutation]]
+name = "module-run-every-time"
+file = "src/heretic/plugin.py"
+old = '''
+        if module is None:
+            spec ='''
+new = '''
+        if True:
+            spec ='''
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_plugins_are_loaded",
+]
+
+[[mutation]]
+name = "module-not-cached"
+file = "src/heretic/plugin.py"
+old = '''
+            sys.modules[module_name] = module
+'''
+new = ""
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_plugins_are_loaded",
+]
+
+[[mutation]]
+name = "module-split-at-first-dot"
+file = "src/heretic/plugin.py"
+old = 'name.rsplit(".", 1)'
+new = 'name.split(".", 1)'
+tests = [
+    "test_plugin_specification.LoadPluginTests.test_failing_imports_are_not_configuration_errors",
+    "test_plugin_specification.LoadPluginTests.test_interrupt_is_passed_on",
+    "test_plugin_specification.LoadPluginTests.test_missing_modules_are_configuration_errors",
+    "test_plugin_specification.LoadPluginTests.test_plugins_are_loaded",
+    "test_plugin_specification.LoadPluginTests.test_wrong_names_are_configuration_errors",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]
+
+[[mutation]]
+name = "cli-calls-run-not-main"
+file = "src/heretic/cli.py"
+old = '''
+    from .main import main as run_heretic
+'''
+new = '''
+    from .main import run as run_heretic
+'''
+tests = [
+    "test_plugin_specification.PluginSpecificationCliTests.test_interrupt_masked_by_the_import",
+    "test_plugin_specification.PluginSpecificationCliTests.test_interrupted_import",
+    "test_plugin_specification.PluginSpecificationCliTests.test_misspelt_scorer_class",
+    "test_plugin_specification.PluginSpecificationCliTests.test_modifier_that_fails_to_import",
+]

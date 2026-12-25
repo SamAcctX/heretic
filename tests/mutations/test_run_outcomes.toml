@@ -1,0 +1,585 @@
+# Mutations that tests/test_run_outcomes.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "all-failed-branch-dropped"
+file = "src/heretic/main.py"
+old = "if [t.state for t in study.trials[-1:]] == [TrialState.FAIL]:"
+new = "if False:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed",
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed_after_an_interrupted_trial",
+]
+
+[[mutation]]
+name = "all-failed-condition-inverted"
+file = "src/heretic/main.py"
+old = "if [t.state for t in study.trials[-1:]] == [TrialState.FAIL]:"
+new = "if [t.state for t in study.trials[-1:]] != [TrialState.FAIL]:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed",
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed_after_an_interrupted_trial",
+    "test_run_outcomes.RunOutcomeTests.test_interrupt_after_a_failed_trial",
+]
+
+[[mutation]]
+name = "failed-trial-taken-for-pruned"
+file = "src/heretic/main.py"
+old = "if [t.state for t in study.trials[-1:]] == [TrialState.FAIL]:"
+new = "if [t.state for t in study.trials[-1:]] == [TrialState.PRUNED]:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed",
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed_after_an_interrupted_trial",
+    "test_run_outcomes.RunOutcomeTests.test_interrupt_after_a_failed_trial",
+]
+
+[[mutation]]
+name = "first-trial-decides"
+file = "src/heretic/main.py"
+old = "if [t.state for t in study.trials[-1:]] == [TrialState.FAIL]:"
+new = "if [t.state for t in study.trials[:1]] == [TrialState.FAIL]:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed_after_an_interrupted_trial",
+    "test_run_outcomes.RunOutcomeTests.test_interrupt_after_a_failed_trial",
+]
+
+[[mutation]]
+name = "all-trials-must-fail"
+file = "src/heretic/main.py"
+old = "if [t.state for t in study.trials[-1:]] == [TrialState.FAIL]:"
+new = "if all(t.state == TrialState.FAIL for t in study.trials):"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed_after_an_interrupted_trial",
+]
+
+[[mutation]]
+name = "pruned-counted-as-failed"
+file = "src/heretic/main.py"
+old = "if [t.state for t in study.trials[-1:]] == [TrialState.FAIL]:"
+new = "if [t.state for t in study.trials[-1:]] != [TrialState.COMPLETE]:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_interrupt_after_a_failed_trial",
+]
+
+[[mutation]]
+name = "all-failed-exit-0"
+file = "src/heretic/main.py"
+old = '''
+                    raise HereticError(
+                        "All trials failed'''
+new = '''
+                    return print(
+                        "All trials failed'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed",
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed_after_an_interrupted_trial",
+]
+
+[[mutation]]
+name = "all-failed-status-2"
+file = "src/heretic/main.py"
+old = '''
+                    raise HereticError(
+                        "All trials failed'''
+new = '''
+                    raise ConfigurationError(
+                        "All trials failed'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed",
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed_after_an_interrupted_trial",
+]
+
+[[mutation]]
+name = "all-failed-reason-dropped"
+file = "src/heretic/main.py"
+old = '''
+"All trials failed, so there is no trial to choose from. "
+                        "Optuna's warnings above give the reason."'''
+new = '"All trials failed, so there is no trial to choose from."'
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed",
+    "test_run_outcomes.RunOutcomeTests.test_all_trials_failed_after_an_interrupted_trial",
+]
+
+[[mutation]]
+name = "interrupt-not-raised"
+file = "src/heretic/main.py"
+old = '''
+                raise KeyboardInterrupt
+'''
+new = '''
+                pass
+'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_interrupt_after_a_failed_trial",
+]
+
+[[mutation]]
+name = "index-check-dropped"
+file = "src/heretic/main.py"
+old = "elif settings.trial_index >= len(sorted_trials):"
+new = "elif False:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_trial_index_past_the_pareto_front",
+]
+
+[[mutation]]
+name = "index-bound-greater"
+file = "src/heretic/main.py"
+old = "elif settings.trial_index >= len(sorted_trials):"
+new = "elif settings.trial_index > len(sorted_trials):"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_trial_index_past_the_pareto_front",
+]
+
+[[mutation]]
+name = "index-bound-one-short"
+file = "src/heretic/main.py"
+old = "elif settings.trial_index >= len(sorted_trials):"
+new = "elif settings.trial_index >= len(sorted_trials) - 1:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_access_token",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_action_menu",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmark_scope",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmarks",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_export_strategy",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_folder_to_save_to",
+    "test_run_outcomes.RunOutcomeTests.test_last_trial_of_the_pareto_front",
+]
+
+[[mutation]]
+name = "index-bound-all-trials"
+file = "src/heretic/main.py"
+old = "elif settings.trial_index >= len(sorted_trials):"
+new = "elif settings.trial_index >= len(study.trials):"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_trial_index_past_the_pareto_front",
+]
+
+[[mutation]]
+name = "index-status-1"
+file = "src/heretic/main.py"
+old = '''
+                    raise ConfigurationError(
+                        f"trial_index is'''
+new = '''
+                    raise HereticError(
+                        f"trial_index is'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_trial_index_past_the_pareto_front",
+]
+
+[[mutation]]
+name = "index-checked-after-selection"
+file = "src/heretic/main.py"
+old = '''
+                elif settings.trial_index >= len(sorted_trials):
+                    raise ConfigurationError(
+                        f"trial_index is {settings.trial_index}, but it must be less than "
+                        f"{len(sorted_trials)}, the number of Pareto optimal trials."
+                    )
+
+                trial = ask_if_unset(
+                    None
+                    if settings.trial_index is None
+                    else sorted_trials[settings.trial_index],
+'''
+new = '''
+                selected = (
+                    None
+                    if settings.trial_index is None
+                    else sorted_trials[settings.trial_index]
+                )
+                if settings.trial_index is not None and settings.trial_index >= len(sorted_trials):
+                    raise ConfigurationError(
+                        f"trial_index is {settings.trial_index}, but it must be less than "
+                        f"{len(sorted_trials)}, the number of Pareto optimal trials."
+                    )
+
+                trial = ask_if_unset(
+                    selected,
+'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_trial_index_past_the_pareto_front",
+]
+
+[[mutation]]
+name = "index-value-wrong"
+file = "src/heretic/main.py"
+old = 'f"trial_index is {settings.trial_index}, but it'
+new = 'f"trial_index is {len(sorted_trials)}, but it'
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_trial_index_past_the_pareto_front",
+]
+
+[[mutation]]
+name = "index-count-wrong"
+file = "src/heretic/main.py"
+old = 'f"{len(sorted_trials)}, the number of Pareto optimal trials."'
+new = 'f"{len(study.trials)}, the number of Pareto optimal trials."'
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_trial_index_past_the_pareto_front",
+]
+
+[[mutation]]
+name = "index-count-off-by-one"
+file = "src/heretic/main.py"
+old = 'f"{len(sorted_trials)}, the number of Pareto optimal trials."'
+new = 'f"{len(sorted_trials) - 1}, the number of Pareto optimal trials."'
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_trial_index_past_the_pareto_front",
+]
+
+[[mutation]]
+name = "eof-not-caught"
+file = "src/heretic/utils.py"
+old = "        except EOFError:"
+new = "        except KeyboardInterrupt:"
+tests = [
+    "test_run_outcomes.AskIfUnsetTests.test_closed_input_names_the_setting",
+    "test_run_outcomes.AskIfUnsetTests.test_closed_input_without_a_setting",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_access_token",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_action_menu",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmark_scope",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmarks",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_checkpoint_menu",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_export_strategy",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_folder_to_save_to",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_mismatch_question",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_number_of_additional_trials",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_trial_menu",
+]
+
+[[mutation]]
+name = "eof-status-1"
+file = "src/heretic/utils.py"
+old = "from .errors import ConfigurationError"
+new = "from .errors import HereticError as ConfigurationError"
+tests = [
+    "test_run_outcomes.AskIfUnsetTests.test_closed_input_names_the_setting",
+    "test_run_outcomes.AskIfUnsetTests.test_closed_input_without_a_setting",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_access_token",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_action_menu",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmark_scope",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmarks",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_checkpoint_menu",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_export_strategy",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_folder_to_save_to",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_mismatch_question",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_number_of_additional_trials",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_trial_menu",
+]
+
+[[mutation]]
+name = "eof-setting-not-named"
+file = "src/heretic/utils.py"
+old = 'f"Set {setting} beforehand, or run"'
+new = '"Set it beforehand, or run"'
+tests = [
+    "test_run_outcomes.AskIfUnsetTests.test_closed_input_names_the_setting",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_access_token",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_action_menu",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmark_scope",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmarks",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_checkpoint_menu",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_export_strategy",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_folder_to_save_to",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_mismatch_question",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_number_of_additional_trials",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_trial_menu",
+]
+
+[[mutation]]
+name = "eof-setting-condition-inverted"
+file = "src/heretic/utils.py"
+old = 'beforehand, or run" if setting else "Run")'
+new = 'beforehand, or run" if not setting else "Run")'
+tests = [
+    "test_run_outcomes.AskIfUnsetTests.test_closed_input_names_the_setting",
+    "test_run_outcomes.AskIfUnsetTests.test_closed_input_without_a_setting",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_access_token",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_action_menu",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmark_scope",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmarks",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_checkpoint_menu",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_export_strategy",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_folder_to_save_to",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_mismatch_question",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_number_of_additional_trials",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_trial_menu",
+]
+
+[[mutation]]
+name = "eof-no-setting-asks-to-set"
+file = "src/heretic/utils.py"
+old = 'beforehand, or run" if setting else "Run")'
+new = 'beforehand, or run" if True else "Run")'
+tests = [
+    "test_run_outcomes.AskIfUnsetTests.test_closed_input_without_a_setting",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmark_scope",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmarks",
+]
+
+[[mutation]]
+name = "unsafe-outside-try"
+file = "src/heretic/utils.py"
+old = '''
+        try:
+            if unsafe:
+                return question.unsafe_ask()
+            else:
+                return question.ask()
+'''
+new = '''
+        if unsafe:
+            return question.unsafe_ask()
+        try:
+            if False:
+                pass
+            else:
+                return question.ask()
+'''
+tests = [
+    "test_run_outcomes.AskIfUnsetTests.test_closed_input_names_the_setting",
+]
+
+[[mutation]]
+name = "setting-unnamed-export-strategy"
+file = "src/heretic/main.py"
+old = '"export_strategy",'
+new = "None,"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_export_strategy",
+]
+
+[[mutation]]
+name = "setting-unnamed-checkpoint-action"
+file = "src/heretic/main.py"
+old = '"checkpoint_action",'
+new = "None,"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_checkpoint_menu",
+]
+
+[[mutation]]
+name = "setting-unnamed-trial-index"
+file = "src/heretic/main.py"
+old = '"trial_index",'
+new = "None,"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_trial_menu",
+]
+
+[[mutation]]
+name = "setting-unnamed-n-additional-trials"
+file = "src/heretic/main.py"
+old = '"n_additional_trials",'
+new = "None,"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_number_of_additional_trials",
+]
+
+[[mutation]]
+name = "setting-unnamed-model-action"
+file = "src/heretic/main.py"
+old = '"model_action",'
+new = "None,"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_access_token",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_action_menu",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmark_scope",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmarks",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_export_strategy",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_folder_to_save_to",
+]
+
+[[mutation]]
+name = "setting-unnamed-save-directory"
+file = "src/heretic/main.py"
+old = '"save_directory",'
+new = "None,"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_folder_to_save_to",
+]
+
+[[mutation]]
+name = "setting-unnamed-hf-token"
+file = "src/heretic/main.py"
+old = '"HF_TOKEN",'
+new = "None,"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_access_token",
+]
+
+[[mutation]]
+name = "setting-unnamed-ignore-mismatches"
+file = "src/heretic/reproduce.py"
+old = '"ignore_mismatches",'
+new = "None,"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_mismatch_question",
+]
+
+[[mutation]]
+name = "token-not-routed"
+file = "src/heretic/main.py"
+old = '''
+                                token = ask_if_unset(
+                                    None,
+                                    questionary.password("Hugging Face access token:"),
+                                    "HF_TOKEN",
+                                )
+'''
+new = '''
+                                token = questionary.password("Hugging Face access token:").ask()
+'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_access_token",
+]
+
+[[mutation]]
+name = "benchmarks-not-routed"
+file = "src/heretic/main.py"
+old = '''
+                            benchmarks = ask_if_unset(
+                                None,
+                                questionary.checkbox(
+'''
+new = '''
+                            benchmarks = (lambda value, question, setting: question.ask())(
+                                None,
+                                questionary.checkbox(
+'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmarks",
+]
+
+[[mutation]]
+name = "scope-not-routed"
+file = "src/heretic/main.py"
+old = '''
+                            scope = ask_if_unset(
+'''
+new = '''
+                            scope = (lambda value, question, setting: question.ask())(
+'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmark_scope",
+]
+
+[[mutation]]
+name = "benchmarks-setting-invented"
+file = "src/heretic/main.py"
+old = '''
+                                    style=Style([("highlighted", "reverse")]),
+                                ),
+                                None,
+                            )
+                            if not benchmarks:'''
+new = '''
+                                    style=Style([("highlighted", "reverse")]),
+                                ),
+                                "benchmarks",
+                            )
+                            if not benchmarks:'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmarks",
+]
+
+[[mutation]]
+name = "scope-setting-invented"
+file = "src/heretic/main.py"
+old = '''
+                                None,
+                            )
+                            if scope is None:'''
+new = '''
+                                "benchmark_scope",
+                            )
+                            if scope is None:'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_benchmark_scope",
+]
+
+[[mutation]]
+name = "offline-not-caught"
+file = "src/heretic/reproduce.py"
+old = "except (OfflineModeIsEnabled, httpx.TransportError) as error:"
+new = "except (httpx.TransportError,) as error:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_collect_offline",
+]
+
+[[mutation]]
+name = "refused-not-caught"
+file = "src/heretic/reproduce.py"
+old = "except (OfflineModeIsEnabled, httpx.TransportError) as error:"
+new = "except (OfflineModeIsEnabled,) as error:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_drops_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_refuses_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_an_endpoint_without_a_scheme",
+]
+
+[[mutation]]
+name = "timeouts-only"
+file = "src/heretic/reproduce.py"
+old = "except (OfflineModeIsEnabled, httpx.TransportError) as error:"
+new = "except (OfflineModeIsEnabled, httpx.TimeoutException) as error:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_drops_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_refuses_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_an_endpoint_without_a_scheme",
+]
+
+[[mutation]]
+name = "connect-errors-only"
+file = "src/heretic/reproduce.py"
+old = "except (OfflineModeIsEnabled, httpx.TransportError) as error:"
+new = "except (OfflineModeIsEnabled, httpx.ConnectError) as error:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_drops_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_an_endpoint_without_a_scheme",
+]
+
+[[mutation]]
+name = "network-errors-only"
+file = "src/heretic/reproduce.py"
+old = "except (OfflineModeIsEnabled, httpx.TransportError) as error:"
+new = "except (OfflineModeIsEnabled, httpx.NetworkError) as error:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_drops_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_an_endpoint_without_a_scheme",
+]
+
+[[mutation]]
+name = "unsupported-scheme-not-caught"
+file = "src/heretic/reproduce.py"
+old = "except (OfflineModeIsEnabled, httpx.TransportError) as error:"
+new = "except (OfflineModeIsEnabled, httpx.NetworkError, httpx.ProtocolError) as error:"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_an_endpoint_without_a_scheme",
+]
+
+[[mutation]]
+name = "hub-status-2"
+file = "src/heretic/reproduce.py"
+old = "from .errors import HereticError"
+new = "from .errors import ConfigurationError as HereticError"
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_drops_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_refuses_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_an_endpoint_without_a_scheme",
+    "test_run_outcomes.RunOutcomeTests.test_collect_offline",
+]
+
+[[mutation]]
+name = "hub-reason-dropped"
+file = "src/heretic/reproduce.py"
+old = '''f"Can't reach the Hugging Face Hub: {error}"'''
+new = '''"Can't reach the Hugging Face Hub."'''
+tests = [
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_drops_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_refuses_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_an_endpoint_without_a_scheme",
+    "test_run_outcomes.RunOutcomeTests.test_collect_offline",
+]

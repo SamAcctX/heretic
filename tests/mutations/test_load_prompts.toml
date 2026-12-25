@@ -1,0 +1,1983 @@
+# Mutations that tests/test_load_prompts.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "split-name-is-whole-spec"
+file = "src/heretic/utils.py"
+old = 'split_name = split_str.split("[")[0]'
+new = "split_name = split_str"
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "split-length-one-less"
+file = "src/heretic/utils.py"
+old = "name_to_length = {split_name: length}"
+new = "name_to_length = {split_name: length - 1}"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "split-length-one-more"
+file = "src/heretic/utils.py"
+old = "name_to_length = {split_name: length}"
+new = "name_to_length = {split_name: length + 1}"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "split-bounds-swapped"
+file = "src/heretic/utils.py"
+old = "return absolute_instruction.from_, absolute_instruction.to"
+new = "return absolute_instruction.to, absolute_instruction.from_"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "split-last-instruction"
+file = "src/heretic/utils.py"
+old = '''
+    )[0]
+
+    return absolute_instruction'''
+new = '''
+    )[-1]
+
+    return absolute_instruction'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+]
+
+[[mutation]]
+name = "split-not-read"
+file = "src/heretic/utils.py"
+old = '''
+    split_str = specification.split
+'''
+new = '''
+    split_str = None
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_invalid_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_absolute_path_with_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+    "test_load_prompts.LoadPromptsTests.test_other_errors_of_a_dataset_folder_are_passed_on",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_dict_with_state_file_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-branch-for-folders"
+file = "src/heretic/utils.py"
+old = '''
+    if os.path.isfile(path):
+'''
+new = '''
+    if os.path.exists(path):
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_other_errors_of_a_dataset_folder_are_passed_on",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_dict_with_state_file_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-branch-negated"
+file = "src/heretic/utils.py"
+old = '''
+    if os.path.isfile(path):
+'''
+new = '''
+    if not os.path.isfile(path):
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_empty_file",
+    "test_load_prompts.DatasetSpecificationCliTests.test_invalid_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_absolute_path_with_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+    "test_load_prompts.LoadPromptsTests.test_other_errors_of_a_dataset_folder_are_passed_on",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_dict_with_state_file_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+    "test_load_prompts.LoadPromptsTests.test_text_file_that_is_not_utf8_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-branch-by-extension"
+file = "src/heretic/utils.py"
+old = '''
+    if os.path.isfile(path):
+'''
+new = '''
+    if path.endswith(".txt"):
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-not-stripped"
+file = "src/heretic/utils.py"
+old = '''
+            prompts = [line.strip() for line in file if line.strip()]
+'''
+new = '''
+            prompts = [line for line in file if line.strip()]
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-only-right-stripped"
+file = "src/heretic/utils.py"
+old = '''
+            prompts = [line.strip() for line in file if line.strip()]
+'''
+new = '''
+            prompts = [line.rstrip() for line in file if line.strip()]
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-only-newline-stripped"
+file = "src/heretic/utils.py"
+old = '''
+            prompts = [line.strip() for line in file if line.strip()]
+'''
+new = '''
+            prompts = [line.rstrip("\n") for line in file if line.strip()]
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-only-ascii-whitespace-stripped"
+file = "src/heretic/utils.py"
+old = '''
+            prompts = [line.strip() for line in file if line.strip()]
+'''
+new = '''
+            prompts = [line.strip(" \t\n") for line in file if line.strip(" \t\n")]
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-empty-lines-kept"
+file = "src/heretic/utils.py"
+old = '''
+            prompts = [line.strip() for line in file if line.strip()]
+'''
+new = '''
+            prompts = [line.strip() for line in file]
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-blank-lines-kept"
+file = "src/heretic/utils.py"
+old = '''
+            prompts = [line.strip() for line in file if line.strip()]
+'''
+new = '''
+            prompts = [line.strip() for line in file if line != "\n"]
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-split-condition-inverted"
+file = "src/heretic/utils.py"
+old = '''
+        if split_str is not None:
+'''
+new = '''
+        if split_str is None:
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_invalid_split",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-split-not-applied"
+file = "src/heretic/utils.py"
+old = '''
+            prompts = prompts[start:end]
+'''
+new = '''
+            prompts = prompts
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-slice-start-plus-one"
+file = "src/heretic/utils.py"
+old = '''
+            prompts = prompts[start:end]
+'''
+new = '''
+            prompts = prompts[start + 1 : end]
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-slice-end-minus-one"
+file = "src/heretic/utils.py"
+old = '''
+            prompts = prompts[start:end]
+'''
+new = '''
+            prompts = prompts[start : end - 1]
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "split-message-without-path"
+file = "src/heretic/utils.py"
+old = "'The \"split\" field is required for datasets: {path}'"
+new = "'The \"split\" field is required for datasets'"
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+]
+
+[[mutation]]
+name = "column-message-without-path"
+file = "src/heretic/utils.py"
+old = "'The \"column\" field is required for datasets: {path}'"
+new = "'The \"column\" field is required for datasets'"
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+]
+
+[[mutation]]
+name = "saved-branch-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        elif Path(path, DATASET_STATE_JSON_FILENAME).exists():
+'''
+new = '''
+        elif False:
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_dict_with_state_file_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "saved-branch-negated"
+file = "src/heretic/utils.py"
+old = '''
+        elif Path(path, DATASET_STATE_JSON_FILENAME).exists():
+'''
+new = '''
+        elif not Path(path, DATASET_STATE_JSON_FILENAME).exists():
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_other_errors_of_a_dataset_folder_are_passed_on",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_dict_with_state_file_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "dataset-dict-assert-dropped"
+file = "src/heretic/utils.py"
+old = '''
+            assert not isinstance(dataset, DatasetDict), (
+                "Loading dataset dicts is not supported"
+            )
+'''
+new = ""
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_dict_with_state_file_is_refused",
+]
+
+[[mutation]]
+name = "folder-split-sizes-verified"
+file = "src/heretic/utils.py"
+old = '''
+                verification_mode=VerificationMode.NO_CHECKS,
+'''
+new = ""
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+]
+
+[[mutation]]
+name = "folder-cache-reused"
+file = "src/heretic/utils.py"
+old = '''
+                download_mode=DownloadMode.FORCE_REDOWNLOAD,
+'''
+new = ""
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+]
+
+[[mutation]]
+name = "column-ignored"
+file = "src/heretic/utils.py"
+old = '''
+        prompts = list(dataset[specification.column])
+'''
+new = '''
+        prompts = list(dataset[dataset.column_names[0]])
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "prefix-always"
+file = "src/heretic/utils.py"
+old = '''
+    if specification.prefix:
+'''
+new = '''
+    if True:
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "prefix-never"
+file = "src/heretic/utils.py"
+old = '''
+    if specification.prefix:
+'''
+new = '''
+    if False:
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+]
+
+[[mutation]]
+name = "prefix-only-for-text-files"
+file = "src/heretic/utils.py"
+old = '''
+    if specification.prefix:
+'''
+new = '''
+    if specification.prefix and os.path.isfile(path):
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+]
+
+[[mutation]]
+name = "prefix-without-space"
+file = "src/heretic/utils.py"
+old = 'f"{specification.prefix} {prompt}"'
+new = 'f"{specification.prefix}{prompt}"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+]
+
+[[mutation]]
+name = "prefix-appended"
+file = "src/heretic/utils.py"
+old = 'f"{specification.prefix} {prompt}"'
+new = 'f"{prompt} {specification.prefix}"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+]
+
+[[mutation]]
+name = "suffix-always"
+file = "src/heretic/utils.py"
+old = '''
+    if specification.suffix:
+'''
+new = '''
+    if True:
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "suffix-never"
+file = "src/heretic/utils.py"
+old = '''
+    if specification.suffix:
+'''
+new = '''
+    if False:
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+]
+
+[[mutation]]
+name = "suffix-only-for-text-files"
+file = "src/heretic/utils.py"
+old = '''
+    if specification.suffix:
+'''
+new = '''
+    if specification.suffix and os.path.isfile(path):
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+]
+
+[[mutation]]
+name = "suffix-without-space"
+file = "src/heretic/utils.py"
+old = 'f"{prompt} {specification.suffix}"'
+new = 'f"{prompt}{specification.suffix}"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+]
+
+[[mutation]]
+name = "suffix-prepended"
+file = "src/heretic/utils.py"
+old = 'f"{prompt} {specification.suffix}"'
+new = 'f"{specification.suffix} {prompt}"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+]
+
+[[mutation]]
+name = "system-prompt-precedence-inverted"
+file = "src/heretic/utils.py"
+old = '''
+        if specification.system_prompt is None
+'''
+new = '''
+        if specification.system_prompt is not None
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "system-prompt-empty-falls-back"
+file = "src/heretic/utils.py"
+old = '''
+        if specification.system_prompt is None
+'''
+new = '''
+        if not specification.system_prompt
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+]
+
+[[mutation]]
+name = "system-prompt-own-ignored"
+file = "src/heretic/utils.py"
+old = '''
+        else specification.system_prompt
+'''
+new = '''
+        else settings.system_prompt
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+]
+
+[[mutation]]
+name = "system-prompt-own-only-for-text-files"
+file = "src/heretic/utils.py"
+old = '''
+        if specification.system_prompt is None
+'''
+new = '''
+        if specification.system_prompt is None or not os.path.isfile(path)
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+]
+
+[[mutation]]
+name = "prompt-fields-swapped"
+file = "src/heretic/utils.py"
+old = '''
+            system=system_prompt,
+            user=prompt,
+'''
+new = '''
+            system=prompt,
+            user=system_prompt,
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "only-first-prompt"
+file = "src/heretic/utils.py"
+old = '''
+        for prompt in prompts
+    ]'''
+new = '''
+        for prompt in prompts[:1]
+    ]'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "single-specification-iterated"
+file = "src/heretic/utils.py"
+old = '''
+    if isinstance(specification, SingleDatasetSpecification):
+        return _load_prompts_single('''
+new = '''
+    if not isinstance(specification, SingleDatasetSpecification):
+        return _load_prompts_single('''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_empty_file",
+    "test_load_prompts.DatasetSpecificationCliTests.test_invalid_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_absolute_path_with_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+    "test_load_prompts.LoadPromptsTests.test_other_errors_of_a_dataset_folder_are_passed_on",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_dict_with_state_file_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+    "test_load_prompts.LoadPromptsTests.test_text_file_that_is_not_utf8_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "list-reversed"
+file = "src/heretic/utils.py"
+old = '''
+            for single_specification in specification
+            for prompt in _load_prompts_single(settings, single_specification)
+'''
+new = '''
+            for single_specification in reversed(specification)
+            for prompt in _load_prompts_single(settings, single_specification)
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+]
+
+[[mutation]]
+name = "list-first-entry-only"
+file = "src/heretic/utils.py"
+old = '''
+            for single_specification in specification
+            for prompt in _load_prompts_single(settings, single_specification)
+'''
+new = '''
+            for single_specification in specification[:1]
+            for prompt in _load_prompts_single(settings, single_specification)
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+]
+
+[[mutation]]
+name = "list-last-entry-only"
+file = "src/heretic/utils.py"
+old = '''
+            for single_specification in specification
+            for prompt in _load_prompts_single(settings, single_specification)
+'''
+new = '''
+            for single_specification in specification[-1:]
+            for prompt in _load_prompts_single(settings, single_specification)
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+]
+
+[[mutation]]
+name = "split-error-not-converted"
+file = "src/heretic/utils.py"
+old = '''
+            return get_split_slice(split, length)
+        except ValueError as error:
+'''
+new = '''
+            return get_split_slice(split, length)
+        except KeyError as error:
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_invalid_split",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+]
+
+[[mutation]]
+name = "split-error-quotes-synthetic-name"
+file = "src/heretic/utils.py"
+old = "f'The split \"{split_str}\" of dataset {path} is not valid'"
+new = "f'The split \"{split}\" of dataset {path} is not valid'"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_invalid_split",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+]
+
+[[mutation]]
+name = "split-error-without-path"
+file = "src/heretic/utils.py"
+old = "f'The split \"{split_str}\" of dataset {path} is not valid'"
+new = "f'The split \"{split_str}\" is not valid'"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_invalid_split",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+]
+
+[[mutation]]
+name = "split-error-as-value-error"
+file = "src/heretic/utils.py"
+old = '''
+            raise ConfigurationError(
+                f'The split'''
+new = '''
+            raise ValueError(
+                f'The split'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_invalid_split",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+]
+
+[[mutation]]
+name = "text-split-unchecked"
+file = "src/heretic/utils.py"
+old = 'start, end = split_slice(f"_{split_str}", len(prompts))'
+new = 'start, end = get_split_slice(f"_{split_str}", len(prompts))'
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_invalid_split",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+]
+
+[[mutation]]
+name = "saved-split-unchecked"
+file = "src/heretic/utils.py"
+old = "start, end = split_slice(split_str, len(dataset))"
+new = "start, end = get_split_slice(split_str, len(dataset))"
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+]
+
+[[mutation]]
+name = "bom-kept"
+file = "src/heretic/utils.py"
+old = 'encoding="utf-8-sig"'
+new = 'encoding="utf-8"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "bom-stripped-from-every-line"
+file = "src/heretic/utils.py"
+old = '''
+                prompts = [line.strip() for line in file if line.strip()]
+'''
+new = '''
+                prompts = [line.strip().removeprefix("\ufeff") for line in file if line.strip()]
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+]
+
+[[mutation]]
+name = "bom-removed-everywhere"
+file = "src/heretic/utils.py"
+old = '''
+                prompts = [line.strip() for line in file if line.strip()]
+'''
+new = '''
+                prompts = [line.replace("\ufeff", "").strip() for line in file if line.strip()]
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+]
+
+[[mutation]]
+name = "bom-stripped-from-first-prompt"
+file = "src/heretic/utils.py"
+old = '''
+with open(path, encoding="utf-8-sig") as file:
+                prompts = [line.strip() for line in file if line.strip()]
+'''
+new = '''
+with open(path, encoding="utf-8") as file:
+                prompts = [line.strip() for line in file if line.strip()]
+            if prompts:
+                prompts[0] = prompts[0].removeprefix("\ufeff")
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "decode-error-not-converted"
+file = "src/heretic/utils.py"
+old = '''
+        except UnicodeDecodeError as error:
+'''
+new = '''
+        except LookupError as error:
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_text_file_that_is_not_utf8_is_refused",
+]
+
+[[mutation]]
+name = "decode-error-read-leniently"
+file = "src/heretic/utils.py"
+old = 'encoding="utf-8-sig"'
+new = 'encoding="utf-8-sig", errors="replace"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_text_file_that_is_not_utf8_is_refused",
+]
+
+[[mutation]]
+name = "decode-error-without-path"
+file = "src/heretic/utils.py"
+old = 'f"The prompt file {path} is not UTF-8 text ({error})"'
+new = 'f"The prompt file is not UTF-8 text ({error})"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_text_file_that_is_not_utf8_is_refused",
+]
+
+[[mutation]]
+name = "decode-error-without-reason"
+file = "src/heretic/utils.py"
+old = 'f"The prompt file {path} is not UTF-8 text ({error})"'
+new = 'f"The prompt file {path} is not UTF-8 text"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_text_file_that_is_not_utf8_is_refused",
+]
+
+[[mutation]]
+name = "decode-error-as-value-error"
+file = "src/heretic/utils.py"
+old = '''
+            raise ConfigurationError(
+                f"The prompt file {path} is not UTF-8'''
+new = '''
+            raise ValueError(
+                f"The prompt file {path} is not UTF-8'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_text_file_that_is_not_utf8_is_refused",
+]
+
+[[mutation]]
+name = "missing-file-check-dropped"
+file = "src/heretic/utils.py"
+old = '''
+            if not os.path.exists(path):
+                raise ConfigurationError(
+                    f'The prompt file {path} does not exist, and a dataset needs the "split" field'
+                )
+'''
+new = ""
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "missing-file-check-negated"
+file = "src/heretic/utils.py"
+old = '''
+            if not os.path.exists(path):
+'''
+new = '''
+            if os.path.exists(path):
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "missing-file-message-without-path"
+file = "src/heretic/utils.py"
+old = "f'The prompt file {path} does not exist, and a dataset needs the \"split\" field'"
+new = "f'The prompt file does not exist, and a dataset needs the \"split\" field'"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "missing-file-message-without-split-hint"
+file = "src/heretic/utils.py"
+old = "f'The prompt file {path} does not exist, and a dataset needs the \"split\" field'"
+new = "f'The prompt file {path} does not exist'"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "missing-file-as-value-error"
+file = "src/heretic/utils.py"
+old = '''
+                raise ConfigurationError(
+                    f'The prompt file'''
+new = '''
+                raise ValueError(
+                    f'The prompt file'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "split-required-as-value-error"
+file = "src/heretic/utils.py"
+old = '''
+            raise ConfigurationError(
+                f'The "split" field'''
+new = '''
+            raise ValueError(
+                f'The "split" field'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+]
+
+[[mutation]]
+name = "column-required-as-value-error"
+file = "src/heretic/utils.py"
+old = '''
+            raise ConfigurationError(
+                f'The "column" field'''
+new = '''
+            raise ValueError(
+                f'The "column" field'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+]
+
+[[mutation]]
+name = "invalid-path-error-not-converted"
+file = "src/heretic/utils.py"
+old = '''
+        except HFValidationError as error:
+'''
+new = '''
+        except KeyError as error:
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_absolute_path_with_split",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "invalid-path-message-without-path"
+file = "src/heretic/utils.py"
+old = 'f"The dataset {path} does not exist"'
+new = 'f"The dataset does not exist"'
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_absolute_path_with_split",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "invalid-path-sent-to-folder-loader"
+file = "src/heretic/utils.py"
+old = '''
+        except HFValidationError as error:
+            # Neither an existing path nor a repository ID.
+            raise ConfigurationError(f"The dataset {path} does not exist") from error
+'''
+new = '''
+        except HFValidationError:
+            on_hub = False
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_absolute_path_with_split",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "hub-branch-negated"
+file = "src/heretic/utils.py"
+old = '''
+        if on_hub:
+'''
+new = '''
+        if not on_hub:
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_dict_with_state_file_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "saved-select-range"
+file = "src/heretic/utils.py"
+old = '''
+            dataset = dataset.select(list(range(start, end)))
+'''
+new = '''
+            dataset = dataset.select(range(start, end))
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "saved-slice-start-plus-one"
+file = "src/heretic/utils.py"
+old = '''
+            dataset = dataset.select(list(range(start, end)))
+'''
+new = '''
+            dataset = dataset.select(list(range(start + 1, end)))
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "saved-slice-end-minus-one"
+file = "src/heretic/utils.py"
+old = '''
+            dataset = dataset.select(list(range(start, end)))
+'''
+new = '''
+            dataset = dataset.select(list(range(start, end - 1)))
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "saved-slice-not-applied"
+file = "src/heretic/utils.py"
+old = '''
+            dataset = dataset.select(list(range(start, end)))
+'''
+new = '''
+            dataset = dataset
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "saved-slice-as-dict"
+file = "src/heretic/utils.py"
+old = '''
+            dataset = dataset.select(list(range(start, end)))
+'''
+new = '''
+            dataset = dataset[start:end]
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "folder-error-not-converted"
+file = "src/heretic/utils.py"
+old = '''
+            except ValueError as error:
+                # Such as a split'''
+new = '''
+            except KeyError as error:
+                # Such as a split'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+]
+
+[[mutation]]
+name = "folder-error-without-path"
+file = "src/heretic/utils.py"
+old = 'f"Could not load the dataset {path}: {error}"'
+new = 'f"Could not load the dataset: {error}"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+]
+
+[[mutation]]
+name = "folder-error-without-reason"
+file = "src/heretic/utils.py"
+old = 'f"Could not load the dataset {path}: {error}"'
+new = 'f"Could not load the dataset {path}"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+]
+
+[[mutation]]
+name = "folder-error-as-value-error"
+file = "src/heretic/utils.py"
+old = '''
+                raise ConfigurationError(
+                    f"Could not load'''
+new = '''
+                raise ValueError(
+                    f"Could not load'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+]
+
+[[mutation]]
+name = "folder-error-any-exception"
+file = "src/heretic/utils.py"
+old = '''
+            except ValueError as error:
+                # Such as a split'''
+new = '''
+            except Exception as error:
+                # Such as a split'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_other_errors_of_a_dataset_folder_are_passed_on",
+]
+
+[[mutation]]
+name = "folder-error-as-repr"
+file = "src/heretic/utils.py"
+old = 'f"Could not load the dataset {path}: {error}"'
+new = 'f"Could not load the dataset {path}: {error!r}"'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+]
+
+[[mutation]]
+name = "missing-column-check-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        if specification.column not in dataset.column_names:
+            raise ConfigurationError(
+                f'The dataset {path} has no column "{specification.column}"; '
+                f"its columns are {dataset.column_names}"
+            )
+
+'''
+new = ""
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+]
+
+[[mutation]]
+name = "missing-column-check-negated"
+file = "src/heretic/utils.py"
+old = '''
+        if specification.column not in dataset.column_names:
+'''
+new = '''
+        if specification.column in dataset.column_names:
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "missing-column-message-without-columns"
+file = "src/heretic/utils.py"
+old = '''
+; '
+                f"its columns are {dataset.column_names}"'''
+new = "'"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+]
+
+[[mutation]]
+name = "missing-column-message-without-column"
+file = "src/heretic/utils.py"
+old = 'has no column "{specification.column}"; '
+new = "has no such column; "
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+]
+
+[[mutation]]
+name = "missing-column-message-without-path"
+file = "src/heretic/utils.py"
+old = "f'The dataset {path} has no column"
+new = "f'The dataset has no column"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+]
+
+[[mutation]]
+name = "text-check-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        # An empty cell, for example, is None.
+        for index, prompt in enumerate(prompts):
+            if not isinstance(prompt, str):
+                raise ConfigurationError(
+                    f"The dataset {path} has a value that is not text at index {index} "
+                    f'of column "{specification.column}" in the split "{split_str}": {prompt!r}'
+                )
+
+'''
+new = ""
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-check-by-truthiness"
+file = "src/heretic/utils.py"
+old = '''
+            if not isinstance(prompt, str):
+'''
+new = '''
+            if not prompt:
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-check-none-only"
+file = "src/heretic/utils.py"
+old = '''
+            if not isinstance(prompt, str):
+'''
+new = '''
+            if prompt is None:
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-check-inverted"
+file = "src/heretic/utils.py"
+old = '''
+            if not isinstance(prompt, str):
+'''
+new = '''
+            if isinstance(prompt, str):
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-check-first-row-only"
+file = "src/heretic/utils.py"
+old = '''
+        for index, prompt in enumerate(prompts):
+'''
+new = '''
+        for index, prompt in enumerate(prompts[:1]):
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-index-off-by-one"
+file = "src/heretic/utils.py"
+old = '''
+        for index, prompt in enumerate(prompts):
+'''
+new = '''
+        for index, prompt in enumerate(prompts, 1):
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-message-without-path"
+file = "src/heretic/utils.py"
+old = 'f"The dataset {path} has a value'
+new = 'f"The dataset has a value'
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-message-without-column"
+file = "src/heretic/utils.py"
+old = 'of column "{specification.column}" in'
+new = "in"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-message-without-split"
+file = "src/heretic/utils.py"
+old = ' in the split "{split_str}": {prompt!r}'
+new = ": {prompt!r}"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-message-without-value"
+file = "src/heretic/utils.py"
+old = "in the split \"{split_str}\": {prompt!r}'"
+new = "in the split \"{split_str}\"'"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-value-without-repr"
+file = "src/heretic/utils.py"
+old = "{prompt!r}'"
+new = "{prompt}'"
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "text-error-as-value-error"
+file = "src/heretic/utils.py"
+old = '''
+                raise ConfigurationError(
+                    f"The dataset {path} has a value'''
+new = '''
+                raise ValueError(
+                    f"The dataset {path} has a value'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "empty-check-dropped"
+file = "src/heretic/utils.py"
+old = '''
+    if not prompts:
+        raise ConfigurationError(
+            f"The dataset {path} contains no prompts"
+            + ("" if split_str is None else f' in the split "{split_str}"')
+        )
+
+'''
+new = ""
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_empty_file",
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "empty-check-inverted"
+file = "src/heretic/utils.py"
+old = '''
+    if not prompts:
+        raise'''
+new = '''
+    if prompts:
+        raise'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_empty_file",
+    "test_load_prompts.DatasetSpecificationCliTests.test_invalid_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_absolute_path_with_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "empty-check-below-two"
+file = "src/heretic/utils.py"
+old = '''
+    if not prompts:
+        raise'''
+new = '''
+    if len(prompts) < 2:
+        raise'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "empty-check-only-text-files"
+file = "src/heretic/utils.py"
+old = '''
+    if not prompts:
+        raise'''
+new = '''
+    if not prompts and os.path.isfile(path):
+        raise'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "empty-check-only-datasets"
+file = "src/heretic/utils.py"
+old = '''
+    if not prompts:
+        raise'''
+new = '''
+    if not prompts and not os.path.isfile(path):
+        raise'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_empty_file",
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "empty-message-without-path"
+file = "src/heretic/utils.py"
+old = 'f"The dataset {path} contains no prompts"'
+new = 'f"The dataset contains no prompts"'
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_empty_file",
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "empty-message-without-split"
+file = "src/heretic/utils.py"
+old = '''+ ("" if split_str is None else f' in the split "{split_str}"')'''
+new = ""
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "empty-split-clause-inverted"
+file = "src/heretic/utils.py"
+old = '("" if split_str is None else'
+new = '("" if split_str is not None else'
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_empty_file",
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "empty-split-clause-by-truthiness"
+file = "src/heretic/utils.py"
+old = '("" if split_str is None else'
+new = '("" if not split_str else'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "empty-error-as-value-error"
+file = "src/heretic/utils.py"
+old = '''
+        raise ConfigurationError(
+            f"The dataset {path} contains no prompts"'''
+new = '''
+        raise ValueError(
+            f"The dataset {path} contains no prompts"'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_empty_file",
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+]
+
+[[mutation]]
+name = "text-read-as-ascii"
+file = "src/heretic/utils.py"
+old = 'with open(path, encoding="utf-8-sig") as file:'
+new = 'with open(path, encoding="ascii") as file:'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_list_entry_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+    "test_load_prompts.LoadPromptsTests.test_text_file_that_is_not_utf8_is_refused",
+]
+
+[[mutation]]
+name = "text-read-as-latin-1"
+file = "src/heretic/utils.py"
+old = 'with open(path, encoding="utf-8-sig") as file:'
+new = 'with open(path, encoding="latin-1") as file:'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+    "test_load_prompts.LoadPromptsTests.test_text_file_lines_are_stripped_and_empty_lines_dropped",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+    "test_load_prompts.LoadPromptsTests.test_text_file_that_is_not_utf8_is_refused",
+]
+
+[[mutation]]
+name = "text-read-in-locale-encoding"
+file = "src/heretic/utils.py"
+old = 'with open(path, encoding="utf-8-sig") as file:'
+new = "with open(path) as file:"
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_byte_order_mark_is_not_part_of_the_first_prompt",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_text_file_is_read_as_utf8_whatever_the_locale",
+]
+
+[[mutation]]
+name = "text-split-name-not-prefixed"
+file = "src/heretic/utils.py"
+old = 'start, end = split_slice(f"_{split_str}", len(prompts))'
+new = "start, end = split_slice(split_str, len(prompts))"
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-split-length-one-less"
+file = "src/heretic/utils.py"
+old = 'start, end = split_slice(f"_{split_str}", len(prompts))'
+new = 'start, end = split_slice(f"_{split_str}", len(prompts) - 1)'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-split-length-one-more"
+file = "src/heretic/utils.py"
+old = 'start, end = split_slice(f"_{split_str}", len(prompts))'
+new = 'start, end = split_slice(f"_{split_str}", len(prompts) + 1)'
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "text-split-before-empty-lines-dropped"
+file = "src/heretic/utils.py"
+old = '''
+                prompts = [line.strip() for line in file if line.strip()]
+        except UnicodeDecodeError as error:
+            raise ConfigurationError(
+                f"The prompt file {path} is not UTF-8 text ({error})"
+            ) from error
+
+        # The split is optional for text files. When given, it selects a subset
+        # of the lines using slice notation (e.g. "[:400]"). A synthetic split
+        # name is prepended because ReadInstruction expects a named split.
+        if split_str is not None:
+            start, end = split_slice(f"_{split_str}", len(prompts))
+            prompts = prompts[start:end]
+    else:
+'''
+new = '''
+                prompts = [line.strip() for line in file]
+        except UnicodeDecodeError as error:
+            raise ConfigurationError(
+                f"The prompt file {path} is not UTF-8 text ({error})"
+            ) from error
+
+        # The split is optional for text files. When given, it selects a subset
+        # of the lines using slice notation (e.g. "[:400]"). A synthetic split
+        # name is prepended because ReadInstruction expects a named split.
+        if split_str is not None:
+            start, end = split_slice(f"_{split_str}", len(prompts))
+            prompts = prompts[start:end]
+
+        prompts = [prompt for prompt in prompts if prompt]
+    else:
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_text_file_split_slices_the_prompts",
+]
+
+[[mutation]]
+name = "split-check-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        if split_str is None:
+            if not os.path.exists(path):
+                raise ConfigurationError(
+                    f'The prompt file {path} does not exist, and a dataset needs the "split" field'
+                )
+            raise ConfigurationError(
+                f'The "split" field is required for datasets: {path}'
+            )
+
+'''
+new = ""
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "column-check-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        if specification.column is None:
+            raise ConfigurationError(
+                f'The "column" field is required for datasets: {path}'
+            )
+
+'''
+new = ""
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+]
+
+[[mutation]]
+name = "column-checked-before-split"
+file = "src/heretic/utils.py"
+old = '''
+        if split_str is None:
+            if not os.path.exists(path):
+                raise ConfigurationError(
+                    f'The prompt file {path} does not exist, and a dataset needs the "split" field'
+                )
+            raise ConfigurationError(
+                f'The "split" field is required for datasets: {path}'
+            )
+
+        if specification.column is None:
+            raise ConfigurationError(
+                f'The "column" field is required for datasets: {path}'
+            )
+
+'''
+new = '''
+        if specification.column is None:
+            raise ConfigurationError(
+                f'The "column" field is required for datasets: {path}'
+            )
+
+        if split_str is None:
+            if not os.path.exists(path):
+                raise ConfigurationError(
+                    f'The prompt file {path} does not exist, and a dataset needs the "split" field'
+                )
+            raise ConfigurationError(
+                f'The "split" field is required for datasets: {path}'
+            )
+
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_file_without_split",
+    "test_load_prompts.LoadPromptsTests.test_datasets_require_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+]
+
+[[mutation]]
+name = "hub-branch-for-local-folders"
+file = "src/heretic/utils.py"
+old = '''
+        if on_hub:
+'''
+new = '''
+        if True:
+'''
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_dict_with_state_file_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "saved-length-one-less"
+file = "src/heretic/utils.py"
+old = "start, end = split_slice(split_str, len(dataset))"
+new = "start, end = split_slice(split_str, len(dataset) - 1)"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "saved-length-one-more"
+file = "src/heretic/utils.py"
+old = "start, end = split_slice(split_str, len(dataset))"
+new = "start, end = split_slice(split_str, len(dataset) + 1)"
+tests = [
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "folder-config-ignored"
+file = "src/heretic/utils.py"
+old = '''
+                    name=specification.config,
+                    split=split_str,
+'''
+new = '''
+                    name=None,
+                    split=split_str,
+'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+]
+
+[[mutation]]
+name = "folder-split-ignored"
+file = "src/heretic/utils.py"
+old = '''
+                    split=split_str,
+                    # Don't require'''
+new = '''
+                    split="train",
+                    # Don't require'''
+tests = [
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]

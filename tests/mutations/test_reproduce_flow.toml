@@ -1,0 +1,1163 @@
+# Mutations that tests/test_reproduce_flow.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "rich-low"
+file = "src/heretic/reproduce.py"
+old = 'return "[green]low[/]"'
+new = 'return "[green]medium[/]"'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+    "test_reproduce_flow.SeverityTests.test_each_severity_is_shown_in_its_colour",
+]
+
+[[mutation]]
+name = "rich-medium"
+file = "src/heretic/reproduce.py"
+old = 'return "[yellow]medium[/]"'
+new = 'return "[yellow]low[/]"'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.SeverityTests.test_each_severity_is_shown_in_its_colour",
+]
+
+[[mutation]]
+name = "rich-high"
+file = "src/heretic/reproduce.py"
+old = 'return "[red]high[/]"'
+new = 'return "[red]critical[/]"'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.SeverityTests.test_each_severity_is_shown_in_its_colour",
+]
+
+[[mutation]]
+name = "rich-critical"
+file = "src/heretic/reproduce.py"
+old = 'return "[bold red]critical[/]"'
+new = 'return "[red]critical[/]"'
+tests = [
+    "test_reproduce_flow.SeverityTests.test_each_severity_is_shown_in_its_colour",
+]
+
+[[mutation]]
+name = "sev-heretic-high"
+file = "src/heretic/reproduce.py"
+old = '''
+        "heretic-llm",
+    ]:
+        return MismatchSeverity.CRITICAL'''
+new = '''
+        "heretic-llm",
+    ]:
+        return MismatchSeverity.HIGH'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-heretic-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+    if package_name in [
+        "heretic-llm",
+    ]:'''
+new = '''
+    if package_name in [
+    ]:'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-high-medium"
+file = "src/heretic/reproduce.py"
+old = '''
+        "transformers",
+    ]:
+        return MismatchSeverity.HIGH'''
+new = '''
+        "transformers",
+    ]:
+        return MismatchSeverity.MEDIUM'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-torch-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        "torch",
+'''
+new = ""
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-transformers-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        "transformers",
+'''
+new = ""
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-medium-low"
+file = "src/heretic/reproduce.py"
+old = '''
+        "triton",
+    ]:
+        return MismatchSeverity.MEDIUM'''
+new = '''
+        "triton",
+    ]:
+        return MismatchSeverity.LOW'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-accelerate-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        "accelerate",
+'''
+new = ""
+tests = [
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-bitsandbytes-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        "bitsandbytes",
+'''
+new = ""
+tests = [
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-kernels-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        "kernels",
+'''
+new = ""
+tests = [
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-optuna-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        "optuna",
+'''
+new = ""
+tests = [
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-peft-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        "peft",
+'''
+new = ""
+tests = [
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-tokenizers-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        "tokenizers",
+'''
+new = ""
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-triton-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        "triton",
+'''
+new = ""
+tests = [
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-default-medium"
+file = "src/heretic/reproduce.py"
+old = '''
+    else:
+        return MismatchSeverity.LOW'''
+new = '''
+    else:
+        return MismatchSeverity.MEDIUM'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "sev-prefix-match"
+file = "src/heretic/reproduce.py"
+old = '''
+    if package_name in [
+        "heretic-llm",
+    ]:'''
+new = '    if package_name.startswith("heretic"):'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.SeverityTests.test_each_package_has_its_severity",
+]
+
+[[mutation]]
+name = "fmt-pypi-suffixed"
+file = "src/heretic/reproduce.py"
+old = '''
+case "pypi":
+                return version'''
+new = '''
+case "pypi":
+                return f"{version}-pypi"'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+    "test_reproduce_flow.VersionFormatTests.test_a_pypi_installation_is_its_version",
+]
+
+[[mutation]]
+name = "fmt-git-swapped"
+file = "src/heretic/reproduce.py"
+old = '''return f"{version}-git+{metadata['url']}@{metadata['commit_hash']}"'''
+new = '''return f"{version}-git+{metadata['commit_hash']}@{metadata['url']}"'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.VersionFormatTests.test_a_git_installation_names_its_repository_and_commit",
+]
+
+[[mutation]]
+name = "fmt-git-commit-dropped"
+file = "src/heretic/reproduce.py"
+old = '''return f"{version}-git+{metadata['url']}@{metadata['commit_hash']}"'''
+new = '''return f"{version}-git+{metadata['url']}"'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.VersionFormatTests.test_a_git_installation_names_its_repository_and_commit",
+]
+
+[[mutation]]
+name = "fmt-local-fixed"
+file = "src/heretic/reproduce.py"
+old = 'return f"{version}-local-{random.randint(2**16, 2**17)}"'
+new = 'return f"{version}-local-{2**16}"'
+tests = [
+    "test_reproduce_flow.VersionFormatTests.test_a_local_or_unknown_installation_never_matches_another",
+]
+
+[[mutation]]
+name = "fmt-local-range"
+file = "src/heretic/reproduce.py"
+old = 'return f"{version}-local-{random.randint(2**16, 2**17)}"'
+new = 'return f"{version}-local-{random.randint(2**17, 2**18)}"'
+tests = [
+    "test_reproduce_flow.VersionFormatTests.test_a_local_or_unknown_installation_never_matches_another",
+]
+
+[[mutation]]
+name = "fmt-other-accepted"
+file = "src/heretic/reproduce.py"
+old = '''
+            case _:
+                raise ValueError(
+                    f"unknown metadata'''
+new = '''
+            case _:
+                return version
+                raise ValueError(
+                    f"unknown metadata'''
+tests = [
+    "test_reproduce_flow.VersionFormatTests.test_another_type_is_rejected",
+]
+
+[[mutation]]
+name = "fmt-other-message"
+file = "src/heretic/reproduce.py"
+old = '''f"unknown metadata.type value in version information: {metadata['type']}"'''
+new = 'f"unknown metadata.type value in version information"'
+tests = [
+    "test_reproduce_flow.VersionFormatTests.test_another_type_is_rejected",
+]
+
+[[mutation]]
+name = "fmt-unknown-fixed"
+file = "src/heretic/reproduce.py"
+old = 'return f"{version}-unknown-{random.randint(2**16, 2**17)}"'
+new = 'return f"{version}-unknown"'
+tests = [
+    "test_reproduce_flow.VersionFormatTests.test_a_local_or_unknown_installation_never_matches_another",
+]
+
+[[mutation]]
+name = "cs-initial-critical"
+file = "src/heretic/reproduce.py"
+old = "mismatch_severity: MismatchSeverity | None = None"
+new = "mismatch_severity: MismatchSeverity | None = MismatchSeverity.CRITICAL"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+]
+
+[[mutation]]
+name = "verify-swapped"
+file = "src/heretic/reproduce.py"
+old = "mismatch_list.append((name, this, original, severity))"
+new = "mismatch_list.append((name, original, this, severity))"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "verify-not-recorded"
+file = "src/heretic/reproduce.py"
+old = "mismatch_list.append((name, this, original, severity))"
+new = "pass"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_enter_attempts_the_reproduction",
+    "test_reproduce_flow.ReproduceFlowTests.test_exit_program_ends_without_reproducing",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "verify-first-low"
+file = "src/heretic/reproduce.py"
+old = '''
+            if mismatch_severity is None:
+                mismatch_severity = severity'''
+new = '''
+            if mismatch_severity is None:
+                mismatch_severity = MismatchSeverity.LOW'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+]
+
+[[mutation]]
+name = "verify-min"
+file = "src/heretic/reproduce.py"
+old = "mismatch_severity = max(severity, mismatch_severity)"
+new = "mismatch_severity = min(severity, mismatch_severity)"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "verify-last-wins"
+file = "src/heretic/reproduce.py"
+old = "mismatch_severity = max(severity, mismatch_severity)"
+new = "mismatch_severity = severity"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+]
+
+[[mutation]]
+name = "verify-first-wins"
+file = "src/heretic/reproduce.py"
+old = "mismatch_severity = max(severity, mismatch_severity)"
+new = "mismatch_severity = mismatch_severity"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "sys-python-severity"
+file = "src/heretic/reproduce.py"
+old = '''
+system["python"]["version"],
+            MismatchSeverity.LOW,'''
+new = '''
+system["python"]["version"],
+            MismatchSeverity.MEDIUM,'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+]
+
+[[mutation]]
+name = "sys-python-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+verify(
+            system_mismatches,
+            "Python version",'''
+new = '''
+(
+            system_mismatches,
+            "Python version",'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+]
+
+[[mutation]]
+name = "sys-os-severity"
+file = "src/heretic/reproduce.py"
+old = '''
+system["os"]["platform"],
+            MismatchSeverity.LOW,'''
+new = '''
+system["os"]["platform"],
+            MismatchSeverity.MEDIUM,'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+]
+
+[[mutation]]
+name = "sys-os-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+verify(
+            system_mismatches,
+            "Operating system",'''
+new = '''
+(
+            system_mismatches,
+            "Operating system",'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+]
+
+[[mutation]]
+name = "sys-cpu-severity"
+file = "src/heretic/reproduce.py"
+old = '''
+system["cpu"]["brand"],
+            MismatchSeverity.LOW,'''
+new = '''
+system["cpu"]["brand"],
+            MismatchSeverity.MEDIUM,'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "sys-cpu-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+verify(
+            system_mismatches,
+            "CPU",'''
+new = '''
+(
+            system_mismatches,
+            "CPU",'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "nosys-warning-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        print(
+            "[yellow]The provided JSON file'''
+new = '''
+        (
+            "[yellow]The provided JSON file'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_a_reproduce_file_without_system_information_is_warned_about",
+]
+
+[[mutation]]
+name = "req-this-heretic-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+    requirements["heretic-llm"] = format_version_information(
+        asdict(get_heretic_version_info())
+    )'''
+new = "    pass"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+]
+
+[[mutation]]
+name = "req-original-heretic-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+    original_requirements["heretic-llm"] = format_version_information(
+        reproduction_information["environment"]["heretic"]
+    )'''
+new = "    pass"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "names-intersection"
+file = "src/heretic/reproduce.py"
+old = "sorted(requirements.keys() | original_requirements.keys())"
+new = "sorted(requirements.keys() & original_requirements.keys())"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+]
+
+[[mutation]]
+name = "names-this-only"
+file = "src/heretic/reproduce.py"
+old = "sorted(requirements.keys() | original_requirements.keys())"
+new = "sorted(requirements.keys())"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+]
+
+[[mutation]]
+name = "names-reversed"
+file = "src/heretic/reproduce.py"
+old = "sorted(requirements.keys() | original_requirements.keys())"
+new = "sorted(requirements.keys() | original_requirements.keys(), reverse=True)"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+]
+
+[[mutation]]
+name = "pkg-severity-low"
+file = "src/heretic/reproduce.py"
+old = "            get_package_mismatch_severity(package_name),"
+new = "            MismatchSeverity.LOW,"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "pkg-swapped"
+file = "src/heretic/reproduce.py"
+old = '''
+            requirements.get(package_name),
+            original_requirements.get(package_name),'''
+new = '''
+            original_requirements.get(package_name),
+            requirements.get(package_name),'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "header-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        print(
+            "[yellow]Your local environment'''
+new = '''
+        (
+            "[yellow]Your local environment'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "sys-table-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+    if system_mismatches:
+        table = Table()'''
+new = '''
+    if False:
+        table = Table()'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "sys-table-swapped"
+file = "src/heretic/reproduce.py"
+old = 'table.add_row(f"[bold]{component}[/]", this, original, severity)'
+new = 'table.add_row(f"[bold]{component}[/]", original, this, severity)'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "sys-title-dropped"
+file = "src/heretic/reproduce.py"
+old = '        print("[bold]System Mismatches[/]")'
+new = '        print("[bold]System[/]")'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "pkg-table-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+    if package_mismatches:
+        table = Table()'''
+new = '''
+    if False:
+        table = Table()'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "pkg-table-swapped"
+file = "src/heretic/reproduce.py"
+old = 'table.add_row(f"[bold]{package}[/]", this, original, severity)'
+new = 'table.add_row(f"[bold]{package}[/]", original, this, severity)'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "pkg-title-dropped"
+file = "src/heretic/reproduce.py"
+old = '        print("[bold]Package Mismatches[/]")'
+new = '        print("[bold]Packages[/]")'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "chance-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        print(
+            f"There is a {cast('''
+new = '''
+        (
+            f"There is a {cast('''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "chance-fixed"
+file = "src/heretic/reproduce.py"
+old = "{cast(MismatchSeverity, mismatch_severity).__rich__()}"
+new = "{MismatchSeverity.HIGH.__rich__()}"
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "blank-line-always"
+file = "src/heretic/reproduce.py"
+old = '''
+        if settings.ignore_mismatches is None:
+            print()'''
+new = '''
+        if True:
+            print()'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+]
+
+[[mutation]]
+name = "blank-line-never"
+file = "src/heretic/reproduce.py"
+old = '''
+        if settings.ignore_mismatches is None:
+            print()'''
+new = '''
+        if False:
+            print()'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "ask-setting-ignored"
+file = "src/heretic/reproduce.py"
+old = '''
+        return ask_if_unset(
+            settings.ignore_mismatches,'''
+new = '''
+        return ask_if_unset(
+            True,'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_enter_attempts_the_reproduction",
+    "test_reproduce_flow.ReproduceFlowTests.test_exit_program_ends_without_reproducing",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "ask-attempt-false"
+file = "src/heretic/reproduce.py"
+old = '''
+                        title="Attempt to reproduce the model anyway",
+                        value=True,'''
+new = '''
+                        title="Attempt to reproduce the model anyway",
+                        value=False,'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_enter_attempts_the_reproduction",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "ask-exit-true"
+file = "src/heretic/reproduce.py"
+old = '''
+                        title="Exit program",
+                        value=False,'''
+new = '''
+                        title="Exit program",
+                        value=True,'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_exit_program_ends_without_reproducing",
+]
+
+[[mutation]]
+name = "ask-titles-swapped"
+file = "src/heretic/reproduce.py"
+old = '''
+                        title="Attempt to reproduce the model anyway",
+                        value=True,
+                    ),
+                    Choice(
+                        title="Exit program",'''
+new = '''
+                        title="Exit program",
+                        value=True,
+                    ),
+                    Choice(
+                        title="Attempt to reproduce the model anyway",'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_enter_attempts_the_reproduction",
+    "test_reproduce_flow.ReproduceFlowTests.test_exit_program_ends_without_reproducing",
+]
+
+[[mutation]]
+name = "main-exit-ignored"
+file = "src/heretic/main.py"
+old = '''
+                )
+
+            return
+
+        print()
+
+        try:
+            settings = Settings.model_validate_init_only('''
+new = '''
+                )
+
+            pass
+
+        print()
+
+        try:
+            settings = Settings.model_validate_init_only('''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_exit_program_ends_without_reproducing",
+]
+
+[[mutation]]
+name = "main-answer-inverted"
+file = "src/heretic/main.py"
+old = "        if not check_environment(settings, reproduction_information):"
+new = "        if check_environment(settings, reproduction_information):"
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_enter_attempts_the_reproduction",
+    "test_reproduce_flow.ReproduceFlowTests.test_exit_program_ends_without_reproducing",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-outside-reproduction"
+file = "src/heretic/main.py"
+old = '''
+print(f"Model saved to [bold]{save_directory}[/].")
+
+                            if reproduction_mode:
+'''
+new = '''
+print(f"Model saved to [bold]{save_directory}[/].")
+
+                            if True:
+'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_a_save_outside_a_reproduction_checks_no_hashes",
+]
+
+[[mutation]]
+name = "hash-header-dropped"
+file = "src/heretic/main.py"
+old = '''
+print(f"Model saved to [bold]{save_directory}[/].")
+
+                            if reproduction_mode:
+                                print("Verifying hashes of weight files...")
+'''
+new = '''
+print(f"Model saved to [bold]{save_directory}[/].")
+
+                            if reproduction_mode:
+                                pass
+'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-first-only"
+file = "src/heretic/main.py"
+old = '''
+                                ) in reproduction_information["hashes"].items():
+                                    file_path = Path(save_directory) / filename'''
+new = '''
+                                ) in list(reproduction_information["hashes"].items())[:1]:
+                                    file_path = Path(save_directory) / filename'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-path-cwd"
+file = "src/heretic/main.py"
+old = "                                    file_path = Path(save_directory) / filename"
+new = "                                    file_path = Path(filename)"
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_enter_attempts_the_reproduction",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-exists-dropped"
+file = "src/heretic/main.py"
+old = '''
+                                    elif file_path.exists():
+'''
+new = '''
+                                    elif True:
+'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_enter_attempts_the_reproduction",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-exists-inverted"
+file = "src/heretic/main.py"
+old = "elif file_path.exists():"
+new = "elif not file_path.exists():"
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_enter_attempts_the_reproduction",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-case-sensitive"
+file = "src/heretic/main.py"
+old = "                                        if sha256.lower() == original_sha256.lower():"
+new = "                                        if sha256.lower() == original_sha256:"
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-inverted"
+file = "src/heretic/main.py"
+old = "                                        if sha256.lower() == original_sha256.lower():"
+new = "                                        if sha256.lower() != original_sha256.lower():"
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-match-message"
+file = "src/heretic/main.py"
+old = '''
+
+                                                f"[bold]{filename}:[/] [green]Hash matches[/]"'''
+new = '''
+
+                                                f"[bold]{filename}:[/] [green]Hash OK[/]"'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-match-path"
+file = "src/heretic/main.py"
+old = '''
+
+                                                f"[bold]{filename}:[/] [green]Hash matches[/]"'''
+new = '''
+
+                                                f"[bold]{file_path}:[/] [green]Hash matches[/]"'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-mismatch-message"
+file = "src/heretic/main.py"
+old = '''
+
+                                                f"[bold]{filename}:[/] [yellow]Hash doesn't match[/]"'''
+new = '''
+
+                                                f"[bold]{filename}:[/] [yellow]Hash differs[/]"'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "hash-missing-message"
+file = "src/heretic/main.py"
+old = '''
+[red]File not found[/]"
+                                        )
+
+                                if refused:'''
+new = '''
+[red]Missing[/]"
+                                        )
+
+                                if refused:'''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "sha256-digest"
+file = "src/heretic/utils.py"
+old = 'hashlib.file_digest(file, "sha256")'
+new = 'hashlib.file_digest(file, "sha512")'
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_saved_weight_files_are_checked_against_the_hashes",
+]
+
+[[mutation]]
+name = "sev-medium-high-values-swapped"
+file = "src/heretic/reproduce.py"
+old = '''
+    MEDIUM = 2
+    HIGH = 3
+'''
+new = '''
+    MEDIUM = 3
+    HIGH = 2
+'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+]
+
+[[mutation]]
+name = "sys-headers-swapped"
+file = "src/heretic/reproduce.py"
+old = '''
+        table.add_column("Component")
+        table.add_column("This system", overflow="fold")
+        table.add_column("Original system", overflow="fold")
+'''
+new = '''
+        table.add_column("Component")
+        table.add_column("Original system", overflow="fold")
+        table.add_column("This system", overflow="fold")
+'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "sys-component-header"
+file = "src/heretic/reproduce.py"
+old = 'table.add_column("Component")'
+new = 'table.add_column("Package")'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "sys-severity-header"
+file = "src/heretic/reproduce.py"
+old = '''
+table.add_column("Severity", width=8)
+
+        for component,'''
+new = '''
+table.add_column("Chance", width=8)
+
+        for component,'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "pkg-headers-swapped"
+file = "src/heretic/reproduce.py"
+old = '''
+        table.add_column("Package")
+        table.add_column("This system", overflow="fold")
+        table.add_column("Original system", overflow="fold")
+'''
+new = '''
+        table.add_column("Package")
+        table.add_column("Original system", overflow="fold")
+        table.add_column("This system", overflow="fold")
+'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "pkg-package-header"
+file = "src/heretic/reproduce.py"
+old = 'table.add_column("Package")'
+new = 'table.add_column("Component")'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "pkg-severity-header"
+file = "src/heretic/reproduce.py"
+old = '''
+table.add_column("Severity", width=8)
+
+        for package,'''
+new = '''
+table.add_column("Chance", width=8)
+
+        for package,'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "header-only-for-packages"
+file = "src/heretic/reproduce.py"
+old = '''
+    if system_mismatches or package_mismatches:
+        print()
+        print(
+            "[yellow]Your'''
+new = '''
+    if package_mismatches:
+        print()
+        print(
+            "[yellow]Your'''
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+]
+
+[[mutation]]
+name = "req-original-heretic-bare"
+file = "src/heretic/reproduce.py"
+old = '''
+    original_requirements["heretic-llm"] = format_version_information(
+        reproduction_information["environment"]["heretic"]
+    )'''
+new = '    original_requirements["heretic-llm"] = reproduction_information["environment"]["heretic"]["version"]'
+tests = [
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+]
+
+[[mutation]]
+name = "chance-blank-line-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+        print()
+        print(
+            f"There is a {cast('''
+new = '''
+        print(
+            f"There is a {cast('''
+tests = [
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]

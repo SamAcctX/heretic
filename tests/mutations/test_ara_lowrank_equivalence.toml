@@ -1,0 +1,25 @@
+# Mutations that tests/test_ara_lowrank_equivalence.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "bad-low-rank-of-good-inputs"
+file = "src/heretic/modifiers/ara.py"
+old = "bad_product + (bad_input @ A.T)"
+new = "bad_product + (good_input @ A.T)"
+tests = [
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_without_row_normalization",
+]
+
+[[mutation]]
+name = "outputs-swapped"
+file = "src/heretic/modifiers/ara.py"
+old = "return new_good_output, new_bad_output"
+new = "return new_bad_output, new_good_output"
+tests = [
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_without_row_normalization",
+]

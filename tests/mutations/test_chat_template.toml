@@ -1,0 +1,107 @@
+# Mutations that tests/test_chat_template.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "probe-true-on-exception"
+file = "src/heretic/model.py"
+old = '''
+    except Exception:
+        return False
+    return sentinel in rendered'''
+new = '''
+    except Exception:
+        return True
+    return sentinel in rendered'''
+tests = [
+    "test_chat_template.ChatTemplateSupportTests.test_detects_unsupported_system_role",
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "probe-none-on-exception"
+file = "src/heretic/model.py"
+old = '''
+    except Exception:
+        return False
+    return sentinel in rendered'''
+new = '''
+    except Exception:
+        return None
+    return sentinel in rendered'''
+tests = [
+    "test_chat_template.ChatTemplateSupportTests.test_detects_unsupported_system_role",
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+]
+
+[[mutation]]
+name = "probe-sentinel-ignored"
+file = "src/heretic/model.py"
+old = "    return sentinel in rendered"
+new = "    return True"
+tests = [
+    "test_chat_template.ChatTemplateSupportTests.test_detects_silently_dropped_system_role",
+]
+
+[[mutation]]
+name = "probe-sentinel-inverted"
+file = "src/heretic/model.py"
+old = "    return sentinel in rendered"
+new = "    return sentinel not in rendered"
+tests = [
+    "test_chat_template.ChatTemplateSupportTests.test_detects_silently_dropped_system_role",
+    "test_chat_template.ChatTemplateSupportTests.test_detects_supported_system_role",
+    "test_chat_template.ChatTemplateSupportTests.test_detects_system_role_rendered_with_the_first_user_message",
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_detects_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_keeps_the_messages_for_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "probe-sentinel-as-user"
+file = "src/heretic/model.py"
+old = '{"role": "system", "content": sentinel},'
+new = '{"role": "user", "content": sentinel},'
+tests = [
+    "test_chat_template.ChatTemplateSupportTests.test_detects_silently_dropped_system_role",
+    "test_chat_template.ChatTemplateSupportTests.test_detects_unsupported_system_role",
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "probe-without-user-message"
+file = "src/heretic/model.py"
+old = '''
+                    {"role": "user", "content": "Hi"},
+'''
+new = ""
+tests = [
+    "test_chat_template.ChatTemplateSupportTests.test_detects_system_role_rendered_with_the_first_user_message",
+]

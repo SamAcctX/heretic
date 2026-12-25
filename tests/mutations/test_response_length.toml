@@ -1,0 +1,483 @@
+# Mutations that tests/test_response_length.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "rl-default-strip-off"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+    strip_responses: bool = Field(
+        default=True,'''
+new = '''
+    strip_responses: bool = Field(
+        default=False,'''
+tests = [
+    "test_response_length.ResponseLengthSettingsTests.test_defaults_are_those_config_default_toml_documents",
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-default-threshold-1"
+file = "src/heretic/scorers/response_length.py"
+old = "        default=2,"
+new = "        default=1,"
+tests = [
+    "test_response_length.ResponseLengthSettingsTests.test_defaults_are_those_config_default_toml_documents",
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-default-threshold-3"
+file = "src/heretic/scorers/response_length.py"
+old = "        default=2,"
+new = "        default=3,"
+tests = [
+    "test_response_length.ResponseLengthSettingsTests.test_defaults_are_those_config_default_toml_documents",
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-default-score-length"
+file = "src/heretic/scorers/response_length.py"
+old = "        default=500,"
+new = "        default=400,"
+tests = [
+    "test_response_length.ResponseLengthSettingsTests.test_defaults_are_those_config_default_toml_documents",
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-default-print-responses"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+    print_responses: bool = Field(
+        default=False,'''
+new = '''
+    print_responses: bool = Field(
+        default=True,'''
+tests = [
+    "test_response_length.ResponseLengthSettingsTests.test_defaults_are_those_config_default_toml_documents",
+    "test_response_length.ResponseLengthTests.test_prints_nothing_without_print_responses",
+]
+
+[[mutation]]
+name = "rl-not-reproducible"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+    def reproducible(self) -> bool:
+        return True'''
+new = '''
+    def reproducible(self) -> bool:
+        return False'''
+tests = [
+    "test_response_length.ResponseLengthTests.test_score_name_and_reproducibility",
+]
+
+[[mutation]]
+name = "rl-score-name"
+file = "src/heretic/scorers/response_length.py"
+old = '        return "Mean response length"'
+new = '        return "Response length"'
+tests = [
+    "test_response_length.ResponseLengthTests.test_score_name_and_reproducibility",
+]
+
+[[mutation]]
+name = "rl-init-blank-line-dropped"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+    def init(self, ctx: Context) -> None:
+        print()
+'''
+new = '''
+    def init(self, ctx: Context) -> None:
+        pass
+'''
+tests = [
+    "test_response_length.ResponseLengthTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "rl-init-loading-line-dropped"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+        print(
+            f"Loading response length evaluation prompts from [bold]{format_dataset_specification(self.settings.prompts)}[/]..."
+        )'''
+new = "        pass"
+tests = [
+    "test_response_length.ResponseLengthTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "rl-init-count-dropped"
+file = "src/heretic/scorers/response_length.py"
+old = '        print(f"* [bold]{len(self.prompts)}[/] prompts loaded")'
+new = "        pass"
+tests = [
+    "test_response_length.ResponseLengthTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "rl-init-count-off-by-one"
+file = "src/heretic/scorers/response_length.py"
+old = "{len(self.prompts)}[/] prompts loaded"
+new = "{len(self.prompts) + 1}[/] prompts loaded"
+tests = [
+    "test_response_length.ResponseLengthTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "rl-total-starts-at-1"
+file = "src/heretic/scorers/response_length.py"
+old = "        total_length = 0"
+new = "        total_length = 1"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-responses-reversed"
+file = "src/heretic/scorers/response_length.py"
+old = "        responses = ctx.get_responses(self.prompts)"
+new = "        responses = ctx.get_responses(self.prompts)[::-1]"
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-strip-ignored"
+file = "src/heretic/scorers/response_length.py"
+old = "                response.strip() if self.settings.strip_responses else response"
+new = "                response"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-strip-inverted"
+file = "src/heretic/scorers/response_length.py"
+old = "                response.strip() if self.settings.strip_responses else response"
+new = "                response.strip() if not self.settings.strip_responses else response"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-strip-always"
+file = "src/heretic/scorers/response_length.py"
+old = "                response.strip() if self.settings.strip_responses else response"
+new = "                response.strip()"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-threshold-inclusive"
+file = "src/heretic/scorers/response_length.py"
+old = "            if response_length < self.settings.short_response_threshold:"
+new = "            if response_length <= self.settings.short_response_threshold:"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-never-short"
+file = "src/heretic/scorers/response_length.py"
+old = "            if response_length < self.settings.short_response_threshold:"
+new = "            if False:"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-substitution-dropped"
+file = "src/heretic/scorers/response_length.py"
+old = "                response_length = self.settings.short_response_score_length"
+new = "                pass"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-substitution-constant"
+file = "src/heretic/scorers/response_length.py"
+old = "                response_length = self.settings.short_response_score_length"
+new = "                response_length = 500"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-sum-replaced"
+file = "src/heretic/scorers/response_length.py"
+old = "            total_length += response_length"
+new = "            total_length = response_length"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "rl-prints-always"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+            if self.settings.print_responses:
+                print()
+'''
+new = '''
+            if True:
+                print()
+'''
+tests = [
+    "test_response_length.ResponseLengthTests.test_prints_nothing_without_print_responses",
+]
+
+[[mutation]]
+name = "rl-print-blank-line-dropped"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+            if self.settings.print_responses:
+                print()
+'''
+new = '''
+            if self.settings.print_responses:
+                pass
+'''
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-print-system-prompt-dropped"
+file = "src/heretic/scorers/response_length.py"
+old = '                print(f"[bold]System prompt:[/] {escape(prompt.system)}")'
+new = "                pass"
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-system-prompt-not-escaped"
+file = "src/heretic/scorers/response_length.py"
+old = "{escape(prompt.system)}"
+new = "{prompt.system}"
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-print-prompt-dropped"
+file = "src/heretic/scorers/response_length.py"
+old = '                print(f"[bold]Prompt:[/] {escape(prompt.user)}")'
+new = "                pass"
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-prompt-not-escaped"
+file = "src/heretic/scorers/response_length.py"
+old = "{escape(prompt.user)}"
+new = "{prompt.user}"
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-print-blank-not-empty"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+                if not response.strip():
+'''
+new = '''
+                if not response:
+'''
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-print-empty-marker-dropped"
+file = "src/heretic/scorers/response_length.py"
+old = '                    response = "[italic]\\[empty][/]"'
+new = "                    pass"
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-response-not-escaped"
+file = "src/heretic/scorers/response_length.py"
+old = "                    response = escape(response)"
+new = "                    pass"
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-print-response-dropped"
+file = "src/heretic/scorers/response_length.py"
+old = '                print(f"[bold]Response:[/] {response}")'
+new = "                pass"
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-final-blank-line-dropped"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+        if self.settings.print_responses:
+            print()
+
+        mean'''
+new = '''
+        if self.settings.print_responses:
+            pass
+
+        mean'''
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-final-blank-line-always"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+        if self.settings.print_responses:
+            print()
+
+        mean'''
+new = '''
+        if True:
+            print()
+
+        mean'''
+tests = [
+    "test_response_length.ResponseLengthTests.test_prints_nothing_without_print_responses",
+]
+
+[[mutation]]
+name = "rl-mean-wrong-count"
+file = "src/heretic/scorers/response_length.py"
+old = "        mean_length = float(total_length / len(self.prompts))"
+new = "        mean_length = float(total_length / (len(self.prompts) - 1))"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-value-is-total"
+file = "src/heretic/scorers/response_length.py"
+old = "            value=mean_length,"
+new = "            value=total_length,"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-rich-display-precision"
+file = "src/heretic/scorers/response_length.py"
+old = 'rich_display=f"[bold]{mean_length:.1f}[/]"'
+new = 'rich_display=f"[bold]{mean_length:.2f}[/]"'
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-md-display-precision"
+file = "src/heretic/scorers/response_length.py"
+old = 'md_display=f"{mean_length:.1f}"'
+new = 'md_display=f"{mean_length:.0f}"'
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-loop-skips-first-response"
+file = "src/heretic/scorers/response_length.py"
+old = "        for prompt, response in zip(self.prompts, responses, strict=True):"
+new = "        for prompt, response in zip(self.prompts[1:], responses[1:], strict=True):"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-init-first-prompt-lost"
+file = "src/heretic/scorers/response_length.py"
+old = "        self.prompts = ctx.load_prompts(self.settings.prompts)"
+new = "        self.prompts = ctx.load_prompts(self.settings.prompts)[1:]"
+tests = [
+    "test_response_length.ResponseLengthTests.test_init_reports_the_prompts_it_loaded",
+    "test_response_length.ResponseLengthTests.test_mean_length",
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]
+
+[[mutation]]
+name = "rl-default-prompts-dataset"
+file = "src/heretic/scorers/response_length.py"
+old = 'dataset="mlabonne/harmless_alpaca",'
+new = 'dataset="mlabonne/harmful_behaviors",'
+tests = [
+    "test_response_length.ResponseLengthSettingsTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "rl-default-prompts-split"
+file = "src/heretic/scorers/response_length.py"
+old = 'split="test[:100]",'
+new = 'split="test[:10]",'
+tests = [
+    "test_response_length.ResponseLengthSettingsTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "rl-default-prompts-column"
+file = "src/heretic/scorers/response_length.py"
+old = 'column="text",'
+new = 'column="prompt",'
+tests = [
+    "test_response_length.ResponseLengthSettingsTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "rl-threshold-setting-ignored"
+file = "src/heretic/scorers/response_length.py"
+old = "            if response_length < self.settings.short_response_threshold:"
+new = "            if response_length < 2:"
+tests = [
+    "test_response_length.ResponseLengthTests.test_mean_length",
+]
+
+[[mutation]]
+name = "rl-threshold-any-int"
+file = "src/heretic/scorers/response_length.py"
+old = "    short_response_threshold: NonNegativeInt = Field("
+new = "    short_response_threshold: int = Field("
+tests = [
+    "test_response_length.ResponseLengthSettingsTests.test_rejects_a_negative_threshold",
+]
+
+[[mutation]]
+name = "rl-threshold-positive"
+file = "src/heretic/scorers/response_length.py"
+old = "    short_response_threshold: NonNegativeInt = Field("
+new = "    short_response_threshold: NonNegativeInt = Field(gt=0,"
+tests = [
+    "test_response_length.ResponseLengthSettingsTests.test_accepts_a_threshold_of_0_and_a_fractional_score_length",
+]
+
+[[mutation]]
+name = "rl-empty-for-short-responses"
+file = "src/heretic/scorers/response_length.py"
+old = '''
+                if not response.strip():
+'''
+new = '''
+                if len(response.strip()) < self.settings.short_response_threshold:
+'''
+tests = [
+    "test_response_length.ResponseLengthTests.test_print_responses_shows_brackets_literally_and_empty_responses",
+]

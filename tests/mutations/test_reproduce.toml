@@ -98,3 +98,30 @@ tests = [
     "test_reproduce.PredefinedActionTests.test_reproduction_runs_a_predefined_action_once",
     "test_reproduce.PredefinedActionTests.test_reproduction_without_a_predefined_action_shows_the_menu_again",
 ]
+
+[[mutation]]
+name = "keys-not-typed"
+file = "tests/heretic_cli.py"
+old = '''
+            process.stdin.write(keys)
+'''
+new = '''
+            process.stdin.write("")
+'''
+tests = [
+    "test_reproduce.PredefinedActionTests.test_predefined_action_leads_back_to_the_trial_menu",
+    "test_reproduce.PredefinedActionTests.test_reproduction_without_a_predefined_action_shows_the_menu_again",
+]
+
+[[mutation]]
+name = "refusal-raised-always"
+file = "src/heretic/main.py"
+old = '''
+                                if refused:
+'''
+new = '''
+                                if True:
+'''
+tests = [
+    "test_reproduce.PredefinedActionTests.test_reproduction_runs_a_predefined_action_once",
+]

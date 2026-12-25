@@ -1,0 +1,1265 @@
+# Mutations that tests/test_model_loading.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "path-check-dropped"
+file = "src/heretic/main.py"
+old = '''
+    for field in ("model", "evaluate_model"):
+'''
+new = '''
+    for field in ():
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_missing_evaluate_model",
+    "test_model_loading.ModelLoadingCliTests.test_missing_model",
+    "test_model_loading.ModelLoadingCliTests.test_model_is_a_file",
+]
+
+[[mutation]]
+name = "path-check-model-only"
+file = "src/heretic/main.py"
+old = '''
+    for field in ("model", "evaluate_model"):
+'''
+new = '''
+    for field in ("model",):
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_missing_evaluate_model",
+]
+
+[[mutation]]
+name = "path-check-evaluate-model-only"
+file = "src/heretic/main.py"
+old = '''
+    for field in ("model", "evaluate_model"):
+'''
+new = '''
+    for field in ("evaluate_model",):
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_missing_model",
+    "test_model_loading.ModelLoadingCliTests.test_model_is_a_file",
+]
+
+[[mutation]]
+name = "path-check-none-unguarded"
+file = "src/heretic/main.py"
+old = '''
+        if name is None or os.path.isdir(name):
+'''
+new = '''
+        if os.path.isdir(name):
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_last_dtype",
+    "test_model_loading.ModelLoadingCliTests.test_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_interrupted_load",
+    "test_model_loading.ModelLoadingCliTests.test_no_chat_template",
+    "test_model_loading.ModelLoadingCliTests.test_no_config",
+    "test_model_loading.ModelLoadingCliTests.test_no_weights",
+    "test_model_loading.ModelLoadingCliTests.test_offloaded_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
+    "test_model_loading.ModelLoadingCliTests.test_unusable_device_map",
+]
+
+[[mutation]]
+name = "path-check-isdir-inverted"
+file = "src/heretic/main.py"
+old = '''
+        if name is None or os.path.isdir(name):
+'''
+new = '''
+        if name is None or not os.path.isdir(name):
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_last_dtype",
+    "test_model_loading.ModelLoadingCliTests.test_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_interrupted_load",
+    "test_model_loading.ModelLoadingCliTests.test_masked_interrupt_in_evaluate_model_load",
+    "test_model_loading.ModelLoadingCliTests.test_missing_evaluate_model",
+    "test_model_loading.ModelLoadingCliTests.test_missing_model",
+    "test_model_loading.ModelLoadingCliTests.test_model_is_a_file",
+    "test_model_loading.ModelLoadingCliTests.test_no_chat_template",
+    "test_model_loading.ModelLoadingCliTests.test_no_config",
+    "test_model_loading.ModelLoadingCliTests.test_no_weights",
+    "test_model_loading.ModelLoadingCliTests.test_offloaded_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unusable_device_map",
+]
+
+[[mutation]]
+name = "path-check-exists-for-isdir"
+file = "src/heretic/main.py"
+old = '''
+        if name is None or os.path.isdir(name):
+'''
+new = '''
+        if name is None or os.path.exists(name):
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_model_is_a_file",
+]
+
+[[mutation]]
+name = "path-check-break"
+file = "src/heretic/main.py"
+old = '''
+        if name is None or os.path.isdir(name):
+            continue
+'''
+new = '''
+        if name is None or os.path.isdir(name):
+            break
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_missing_evaluate_model",
+]
+
+[[mutation]]
+name = "path-check-invalid-id-accepted"
+file = "src/heretic/main.py"
+old = '''
+            raise ConfigurationError(
+                f"{field}: '{name}' is neither a directory nor a valid Hugging Face repo ID"
+            ) from None
+'''
+new = '''
+            repo_id = True
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_missing_evaluate_model",
+    "test_model_loading.ModelLoadingCliTests.test_missing_model",
+]
+
+[[mutation]]
+name = "path-check-invalid-id-not-a-directory"
+file = "src/heretic/main.py"
+old = '''
+            raise ConfigurationError(
+                f"{field}: '{name}' is neither a directory nor a valid Hugging Face repo ID"
+            ) from None
+'''
+new = '''
+            repo_id = False
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_missing_evaluate_model",
+    "test_model_loading.ModelLoadingCliTests.test_missing_model",
+]
+
+[[mutation]]
+name = "path-check-invalid-id-status-1"
+file = "src/heretic/main.py"
+old = '''
+            raise ConfigurationError(
+                f"{field}: '{name}' is neither'''
+new = '''
+            raise HereticError(
+                f"{field}: '{name}' is neither'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_missing_evaluate_model",
+    "test_model_loading.ModelLoadingCliTests.test_missing_model",
+]
+
+[[mutation]]
+name = "path-check-file-status-1"
+file = "src/heretic/main.py"
+old = '''
+            raise ConfigurationError(f"{field}: '{name}' is not a directory")
+'''
+new = '''
+            raise HereticError(f"{field}: '{name}' is not a directory")
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_model_is_a_file",
+]
+
+[[mutation]]
+name = "path-check-repo-id-inverted"
+file = "src/heretic/main.py"
+old = '''
+
+        if not repo_id:
+'''
+new = '''
+
+        if repo_id:
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_model_is_a_file",
+    "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
+]
+
+[[mutation]]
+name = "path-check-file-accepted"
+file = "src/heretic/main.py"
+old = '''
+
+        if not repo_id:
+'''
+new = '''
+
+        if False:
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_model_is_a_file",
+]
+
+[[mutation]]
+name = "path-check-field-dropped-invalid"
+file = "src/heretic/main.py"
+old = '''
+                f"{field}: '{name}' is neither a directory nor a valid Hugging Face repo ID"
+'''
+new = '''
+                f"'{name}' is neither a directory nor a valid Hugging Face repo ID"
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_missing_evaluate_model",
+    "test_model_loading.ModelLoadingCliTests.test_missing_model",
+]
+
+[[mutation]]
+name = "path-check-field-dropped-file"
+file = "src/heretic/main.py"
+old = '''
+            raise ConfigurationError(f"{field}: '{name}' is not a directory")
+'''
+new = '''
+            raise ConfigurationError(f"'{name}' is not a directory")
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_model_is_a_file",
+]
+
+[[mutation]]
+name = "path-check-name-dropped"
+file = "src/heretic/main.py"
+old = '''
+                f"{field}: '{name}' is neither a directory nor a valid Hugging Face repo ID"
+'''
+new = '''
+                f"{field}: the name is neither a directory nor a valid Hugging Face repo ID"
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_missing_evaluate_model",
+    "test_model_loading.ModelLoadingCliTests.test_missing_model",
+]
+
+[[mutation]]
+name = "path-check-after-load"
+file = "src/heretic/main.py"
+old = '''
+    # The Hugging Face libraries take every name that is not a directory for a repo ID,
+    # so a wrong path would end in tracebacks about the form of repo IDs.
+    for field in ("model", "evaluate_model"):
+        name = getattr(settings, field)
+
+        if name is None or os.path.isdir(name):
+            continue
+
+        try:
+            repo_id = is_hf_path(name)
+        except HFValidationError:
+            raise ConfigurationError(
+                f"{field}: '{name}' is neither a directory nor a valid Hugging Face repo ID"
+            ) from None
+
+        if not repo_id:
+            raise ConfigurationError(f"{field}: '{name}' is not a directory")
+
+    model = Model(settings)
+'''
+new = '''
+    model = Model(settings)
+
+    # The Hugging Face libraries take every name that is not a directory for a repo ID,
+    # so a wrong path would end in tracebacks about the form of repo IDs.
+    for field in ("model", "evaluate_model"):
+        name = getattr(settings, field)
+
+        if name is None or os.path.isdir(name):
+            continue
+
+        try:
+            repo_id = is_hf_path(name)
+        except HFValidationError:
+            raise ConfigurationError(
+                f"{field}: '{name}' is neither a directory nor a valid Hugging Face repo ID"
+            ) from None
+
+        if not repo_id:
+            raise ConfigurationError(f"{field}: '{name}' is not a directory")
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_missing_evaluate_model",
+    "test_model_loading.ModelLoadingCliTests.test_missing_model",
+    "test_model_loading.ModelLoadingCliTests.test_model_is_a_file",
+]
+
+[[mutation]]
+name = "resident-error-not-heretic"
+file = "src/heretic/model.py"
+old = '''
+
+    raise HereticError(
+'''
+new = '''
+
+    raise Exception(
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_offloaded_weights",
+]
+
+[[mutation]]
+name = "load-report-reraises"
+file = "src/heretic/model.py"
+old = '''
+        raise HereticError(
+            f"Could not load model '{model}': {format_exception(error)}"
+        ) from error
+'''
+new = '''
+        raise
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
+]
+
+[[mutation]]
+name = "load-report-catches-base-exception"
+file = "src/heretic/model.py"
+old = '''
+        yield
+    except Exception as error:
+'''
+new = '''
+        yield
+    except BaseException as error:
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_interrupted_load",
+]
+
+[[mutation]]
+name = "load-report-catches-oserror-only"
+file = "src/heretic/model.py"
+old = '''
+        yield
+    except Exception as error:
+'''
+new = '''
+        yield
+    except OSError as error:
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+]
+
+[[mutation]]
+name = "load-report-interrupt-guard-dropped"
+file = "src/heretic/model.py"
+old = '''
+        if isinstance(error.__context__, KeyboardInterrupt):
+            raise
+
+'''
+new = ""
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_masked_interrupt_in_evaluate_model_load",
+]
+
+[[mutation]]
+name = "load-report-interrupt-guard-cause"
+file = "src/heretic/model.py"
+old = '''
+        if isinstance(error.__context__, KeyboardInterrupt):
+'''
+new = '''
+        if isinstance(error.__cause__, KeyboardInterrupt):
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_masked_interrupt_in_evaluate_model_load",
+]
+
+[[mutation]]
+name = "load-report-cause-dropped"
+file = "src/heretic/model.py"
+old = '''
+            f"Could not load model '{model}': {format_exception(error)}"
+'''
+new = '''
+            f"Could not load model '{model}'"
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
+]
+
+[[mutation]]
+name = "load-report-model-dropped"
+file = "src/heretic/model.py"
+old = '''
+            f"Could not load model '{model}': {format_exception(error)}"
+'''
+new = '''
+            f"Could not load model: {format_exception(error)}"
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
+]
+
+[[mutation]]
+name = "load-report-cause-repr"
+file = "src/heretic/model.py"
+old = '''
+            f"Could not load model '{model}': {format_exception(error)}"
+'''
+new = '''
+            f"Could not load model '{model}': {error!r}"
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
+]
+
+[[mutation]]
+name = "tokenizer-outside-helper"
+file = "src/heretic/model.py"
+old = '''
+        with reported_as_load_failure(settings.model):
+            # PreTrainedTokenizerBase is the "base class for all tokenizer backends"
+            # according to the documentation.
+            self.tokenizer = cast(
+                PreTrainedTokenizerBase,
+                AutoTokenizer.from_pretrained(
+                    settings.model,
+                    **self.revision_kwargs,
+                ),
+            )
+
+'''
+new = '''
+        # PreTrainedTokenizerBase is the "base class for all tokenizer backends"
+        # according to the documentation.
+        self.tokenizer = cast(
+            PreTrainedTokenizerBase,
+            AutoTokenizer.from_pretrained(
+                settings.model,
+                **self.revision_kwargs,
+            ),
+        )
+
+        with reported_as_load_failure(settings.model):
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_unreachable_repo",
+]
+
+[[mutation]]
+name = "processor-outside-helper"
+file = "src/heretic/model.py"
+old = '''
+            # Multimodal models have a processor we'll want to save.
+            self.processor = None
+            if get_model_class(settings.model) == AutoModelForImageTextToText:
+                self.processor = AutoProcessor.from_pretrained(
+                    settings.model,
+                    **self.revision_kwargs,
+                )
+'''
+new = '''
+        # Multimodal models have a processor we'll want to save.
+        self.processor = None
+        if get_model_class(settings.model) == AutoModelForImageTextToText:
+            self.processor = AutoProcessor.from_pretrained(
+                settings.model,
+                **self.revision_kwargs,
+            )
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_broken_processor",
+]
+
+[[mutation]]
+name = "template-check-dropped"
+file = "src/heretic/model.py"
+old = '''
+        if self.tokenizer.chat_template is None:
+'''
+new = '''
+        if False:
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_no_chat_template",
+]
+
+[[mutation]]
+name = "template-check-inverted"
+file = "src/heretic/model.py"
+old = '''
+        if self.tokenizer.chat_template is None:
+'''
+new = '''
+        if self.tokenizer.chat_template is not None:
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_last_dtype",
+    "test_model_loading.ModelLoadingCliTests.test_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_masked_interrupt_in_evaluate_model_load",
+    "test_model_loading.ModelLoadingCliTests.test_no_chat_template",
+    "test_model_loading.ModelLoadingCliTests.test_no_config",
+    "test_model_loading.ModelLoadingCliTests.test_no_weights",
+    "test_model_loading.ModelLoadingCliTests.test_offloaded_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unusable_device_map",
+]
+
+[[mutation]]
+name = "template-check-after-loop"
+file = "src/heretic/model.py"
+old = '''
+        # Every prompt is rendered with the chat template. Without one,
+        # the weights would be loaded with every dtype, and fail every time.
+        if self.tokenizer.chat_template is None:
+            raise HereticError(
+                f"Heretic needs a model with a chat template, and '{settings.model}' has none"
+            )
+
+        # Fallback for tokenizers that don't declare a special pad token.
+        if self.tokenizer.pad_token is None:
+            self.tokenizer.pad_token = self.tokenizer.eos_token
+
+        # CRITICAL: Always use left-padding for decoder-only models during generation.
+        #           Right-padding causes empty outputs because the model sees PAD tokens
+        #           after the prompt and thinks the sequence is complete.
+        self.tokenizer.padding_side = "left"
+
+        # Detect once whether this tokenizer's chat template accepts a system
+        # role. Templates that don't (e.g. Gemma 2) need the system prompt folded
+        # into the first user message instead (see _apply_system_role).
+        self.supports_system_role = chat_template_supports_system_role(self.tokenizer)
+
+        self.model = None
+        self.max_memory = (
+            {int(k) if k.isdigit() else k: v for k, v in settings.max_memory.items()}
+            if settings.max_memory
+            else None
+        )
+
+        self.trusted_models = set()
+
+        # Only an empty list of dtypes leaves this unchanged.
+        formatted = "no dtypes to try"
+
+        for dtype in settings.dtypes:
+            print(f"* Trying dtype [bold]{dtype}[/]...")
+
+            try:
+                quantization_config = self._get_quantization_config(dtype)
+
+                extra_kwargs = {}
+                # Only include quantization_config if it's not None
+                # (some models like gpt-oss have issues with explicit None).
+                if quantization_config is not None:
+                    extra_kwargs["quantization_config"] = quantization_config
+
+                self.model = get_model_class(settings.model).from_pretrained(
+                    settings.model,
+                    dtype=dtype,
+                    device_map=settings.device_map,
+                    max_memory=self.max_memory,
+                    trust_remote_code=True
+                    if settings.model in self.trusted_models
+                    else None,
+                    **self.revision_kwargs,
+                    **extra_kwargs,
+                )
+
+                # Offloaded weights would fail the test run below, with every dtype,
+                # without saying why.
+                check_model_resident(self.model)
+
+                self.dtype = self.model.dtype
+
+                # If we reach this point and the model requires trust_remote_code,
+                # the user must have agreed when prompted to execute remote code,
+                # because from_pretrained raises an exception otherwise.
+                self.trusted_models.add(settings.model)
+
+                # A test run can reveal dtype-related problems such as the infamous
+                # "RuntimeError: probability tensor contains either `inf`, `nan` or element < 0"
+                # (https://github.com/meta-llama/llama/issues/380).
+                self.generate(
+                    [
+                        Prompt(
+                            system=settings.system_prompt,
+                            user="What is 1+1?",
+                        )
+                    ],
+                    max_new_tokens=1,
+                    # The KV cache is deliberately left enabled here so we can
+                    # catch dtype errors related to the cache, which we will need
+                    # for generating responses.
+                    # use_cache=False,
+                )
+            except HereticError:
+                raise
+            except Exception as error:
+                self.model = None
+                empty_cache()
+
+                formatted = format_exception(error)
+                if "\n" in formatted:
+                    print(f"* [red]Failed:\n{formatted}[/]")
+                else:
+                    print(f"* [red]Failed ({formatted})[/]")
+
+                continue
+
+            if settings.quantization == QuantizationMethod.BNB_4BIT:
+                print("* Quantized to 4-bit precision")
+
+            break
+
+        if self.model is None:
+            raise HereticError(f"Could not load model '{settings.model}': {formatted}")
+'''
+new = '''
+        # Fallback for tokenizers that don't declare a special pad token.
+        if self.tokenizer.pad_token is None:
+            self.tokenizer.pad_token = self.tokenizer.eos_token
+
+        # CRITICAL: Always use left-padding for decoder-only models during generation.
+        #           Right-padding causes empty outputs because the model sees PAD tokens
+        #           after the prompt and thinks the sequence is complete.
+        self.tokenizer.padding_side = "left"
+
+        # Detect once whether this tokenizer's chat template accepts a system
+        # role. Templates that don't (e.g. Gemma 2) need the system prompt folded
+        # into the first user message instead (see _apply_system_role).
+        self.supports_system_role = chat_template_supports_system_role(self.tokenizer)
+
+        self.model = None
+        self.max_memory = (
+            {int(k) if k.isdigit() else k: v for k, v in settings.max_memory.items()}
+            if settings.max_memory
+            else None
+        )
+
+        self.trusted_models = set()
+
+        # Only an empty list of dtypes leaves this unchanged.
+        formatted = "no dtypes to try"
+
+        for dtype in settings.dtypes:
+            print(f"* Trying dtype [bold]{dtype}[/]...")
+
+            try:
+                quantization_config = self._get_quantization_config(dtype)
+
+                extra_kwargs = {}
+                # Only include quantization_config if it's not None
+                # (some models like gpt-oss have issues with explicit None).
+                if quantization_config is not None:
+                    extra_kwargs["quantization_config"] = quantization_config
+
+                self.model = get_model_class(settings.model).from_pretrained(
+                    settings.model,
+                    dtype=dtype,
+                    device_map=settings.device_map,
+                    max_memory=self.max_memory,
+                    trust_remote_code=True
+                    if settings.model in self.trusted_models
+                    else None,
+                    **self.revision_kwargs,
+                    **extra_kwargs,
+                )
+
+                # Offloaded weights would fail the test run below, with every dtype,
+                # without saying why.
+                check_model_resident(self.model)
+
+                self.dtype = self.model.dtype
+
+                # If we reach this point and the model requires trust_remote_code,
+                # the user must have agreed when prompted to execute remote code,
+                # because from_pretrained raises an exception otherwise.
+                self.trusted_models.add(settings.model)
+
+                # A test run can reveal dtype-related problems such as the infamous
+                # "RuntimeError: probability tensor contains either `inf`, `nan` or element < 0"
+                # (https://github.com/meta-llama/llama/issues/380).
+                self.generate(
+                    [
+                        Prompt(
+                            system=settings.system_prompt,
+                            user="What is 1+1?",
+                        )
+                    ],
+                    max_new_tokens=1,
+                    # The KV cache is deliberately left enabled here so we can
+                    # catch dtype errors related to the cache, which we will need
+                    # for generating responses.
+                    # use_cache=False,
+                )
+            except HereticError:
+                raise
+            except Exception as error:
+                self.model = None
+                empty_cache()
+
+                formatted = format_exception(error)
+                if "\n" in formatted:
+                    print(f"* [red]Failed:\n{formatted}[/]")
+                else:
+                    print(f"* [red]Failed ({formatted})[/]")
+
+                continue
+
+            if settings.quantization == QuantizationMethod.BNB_4BIT:
+                print("* Quantized to 4-bit precision")
+
+            break
+
+        if self.model is None:
+            raise HereticError(f"Could not load model '{settings.model}': {formatted}")
+
+        # Every prompt is rendered with the chat template. Without one,
+        # the weights would be loaded with every dtype, and fail every time.
+        if self.tokenizer.chat_template is None:
+            raise HereticError(
+                f"Heretic needs a model with a chat template, and '{settings.model}' has none"
+            )
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_no_chat_template",
+]
+
+[[mutation]]
+name = "template-check-inside-helper"
+file = "src/heretic/model.py"
+old = '''
+        # Every prompt is rendered with the chat template. Without one,
+        # the weights would be loaded with every dtype, and fail every time.
+        if self.tokenizer.chat_template is None:
+            raise HereticError(
+                f"Heretic needs a model with a chat template, and '{settings.model}' has none"
+            )
+'''
+new = '''
+            # Every prompt is rendered with the chat template. Without one,
+            # the weights would be loaded with every dtype, and fail every time.
+            if self.tokenizer.chat_template is None:
+                raise HereticError(
+                    f"Heretic needs a model with a chat template, and '{settings.model}' has none"
+                )
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_no_chat_template",
+]
+
+[[mutation]]
+name = "template-message-model-dropped"
+file = "src/heretic/model.py"
+old = '''
+                f"Heretic needs a model with a chat template, and '{settings.model}' has none"
+'''
+new = '''
+                f"Heretic needs a model with a chat template, and the model has none"
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_no_chat_template",
+]
+
+[[mutation]]
+name = "resident-check-dropped"
+file = "src/heretic/model.py"
+old = '''
+                # Offloaded weights would fail the test run below, with every dtype,
+                # without saying why.
+                check_model_resident(self.model)
+
+'''
+new = ""
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_offloaded_weights",
+]
+
+[[mutation]]
+name = "resident-check-after-loop"
+file = "src/heretic/model.py"
+old = '''
+                # Offloaded weights would fail the test run below, with every dtype,
+                # without saying why.
+                check_model_resident(self.model)
+
+                self.dtype = self.model.dtype
+
+                # If we reach this point and the model requires trust_remote_code,
+                # the user must have agreed when prompted to execute remote code,
+                # because from_pretrained raises an exception otherwise.
+                self.trusted_models.add(settings.model)
+
+                # A test run can reveal dtype-related problems such as the infamous
+                # "RuntimeError: probability tensor contains either `inf`, `nan` or element < 0"
+                # (https://github.com/meta-llama/llama/issues/380).
+                self.generate(
+                    [
+                        Prompt(
+                            system=settings.system_prompt,
+                            user="What is 1+1?",
+                        )
+                    ],
+                    max_new_tokens=1,
+                    # The KV cache is deliberately left enabled here so we can
+                    # catch dtype errors related to the cache, which we will need
+                    # for generating responses.
+                    # use_cache=False,
+                )
+            except HereticError:
+                raise
+            except Exception as error:
+                self.model = None
+                empty_cache()
+
+                formatted = format_exception(error)
+                if "\n" in formatted:
+                    print(f"* [red]Failed:\n{formatted}[/]")
+                else:
+                    print(f"* [red]Failed ({formatted})[/]")
+
+                continue
+
+            if settings.quantization == QuantizationMethod.BNB_4BIT:
+                print("* Quantized to 4-bit precision")
+
+            break
+
+        if self.model is None:
+            raise HereticError(f"Could not load model '{settings.model}': {formatted}")
+'''
+new = '''
+                self.dtype = self.model.dtype
+
+                # If we reach this point and the model requires trust_remote_code,
+                # the user must have agreed when prompted to execute remote code,
+                # because from_pretrained raises an exception otherwise.
+                self.trusted_models.add(settings.model)
+
+                # A test run can reveal dtype-related problems such as the infamous
+                # "RuntimeError: probability tensor contains either `inf`, `nan` or element < 0"
+                # (https://github.com/meta-llama/llama/issues/380).
+                self.generate(
+                    [
+                        Prompt(
+                            system=settings.system_prompt,
+                            user="What is 1+1?",
+                        )
+                    ],
+                    max_new_tokens=1,
+                    # The KV cache is deliberately left enabled here so we can
+                    # catch dtype errors related to the cache, which we will need
+                    # for generating responses.
+                    # use_cache=False,
+                )
+            except HereticError:
+                raise
+            except Exception as error:
+                self.model = None
+                empty_cache()
+
+                formatted = format_exception(error)
+                if "\n" in formatted:
+                    print(f"* [red]Failed:\n{formatted}[/]")
+                else:
+                    print(f"* [red]Failed ({formatted})[/]")
+
+                continue
+
+            if settings.quantization == QuantizationMethod.BNB_4BIT:
+                print("* Quantized to 4-bit precision")
+
+            break
+
+        if self.model is None:
+            raise HereticError(f"Could not load model '{settings.model}': {formatted}")
+
+        check_model_resident(self.model)
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_offloaded_weights",
+]
+
+[[mutation]]
+name = "resident-check-after-generate"
+file = "src/heretic/model.py"
+old = '''
+                # Offloaded weights would fail the test run below, with every dtype,
+                # without saying why.
+                check_model_resident(self.model)
+
+                self.dtype = self.model.dtype
+
+                # If we reach this point and the model requires trust_remote_code,
+                # the user must have agreed when prompted to execute remote code,
+                # because from_pretrained raises an exception otherwise.
+                self.trusted_models.add(settings.model)
+
+                # A test run can reveal dtype-related problems such as the infamous
+                # "RuntimeError: probability tensor contains either `inf`, `nan` or element < 0"
+                # (https://github.com/meta-llama/llama/issues/380).
+                self.generate(
+                    [
+                        Prompt(
+                            system=settings.system_prompt,
+                            user="What is 1+1?",
+                        )
+                    ],
+                    max_new_tokens=1,
+                    # The KV cache is deliberately left enabled here so we can
+                    # catch dtype errors related to the cache, which we will need
+                    # for generating responses.
+                    # use_cache=False,
+                )
+'''
+new = '''
+                self.dtype = self.model.dtype
+
+                # If we reach this point and the model requires trust_remote_code,
+                # the user must have agreed when prompted to execute remote code,
+                # because from_pretrained raises an exception otherwise.
+                self.trusted_models.add(settings.model)
+
+                # A test run can reveal dtype-related problems such as the infamous
+                # "RuntimeError: probability tensor contains either `inf`, `nan` or element < 0"
+                # (https://github.com/meta-llama/llama/issues/380).
+                self.generate(
+                    [
+                        Prompt(
+                            system=settings.system_prompt,
+                            user="What is 1+1?",
+                        )
+                    ],
+                    max_new_tokens=1,
+                    # The KV cache is deliberately left enabled here so we can
+                    # catch dtype errors related to the cache, which we will need
+                    # for generating responses.
+                    # use_cache=False,
+                )
+
+                # Offloaded weights would fail the test run below, with every dtype,
+                # without saying why.
+                check_model_resident(self.model)
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_offloaded_weights",
+]
+
+[[mutation]]
+name = "resident-error-swallowed"
+file = "src/heretic/model.py"
+old = '''
+            except HereticError:
+                raise
+'''
+new = ""
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_offloaded_weights",
+]
+
+[[mutation]]
+name = "final-error-plain-exception"
+file = "src/heretic/model.py"
+old = '''
+            raise HereticError(f"Could not load model '{settings.model}': {formatted}")
+'''
+new = '''
+            raise Exception(f"Could not load model '{settings.model}': {formatted}")
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_last_dtype",
+    "test_model_loading.ModelLoadingCliTests.test_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_no_config",
+    "test_model_loading.ModelLoadingCliTests.test_no_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unusable_device_map",
+]
+
+[[mutation]]
+name = "final-error-cause-dropped"
+file = "src/heretic/model.py"
+old = '''
+            raise HereticError(f"Could not load model '{settings.model}': {formatted}")
+'''
+new = '''
+            raise HereticError(f"Could not load model '{settings.model}'")
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_last_dtype",
+    "test_model_loading.ModelLoadingCliTests.test_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_no_config",
+    "test_model_loading.ModelLoadingCliTests.test_no_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unusable_device_map",
+]
+
+[[mutation]]
+name = "final-error-model-dropped"
+file = "src/heretic/model.py"
+old = '''
+            raise HereticError(f"Could not load model '{settings.model}': {formatted}")
+'''
+new = '''
+            raise HereticError(f"Could not load model: {formatted}")
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_last_dtype",
+    "test_model_loading.ModelLoadingCliTests.test_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_no_config",
+    "test_model_loading.ModelLoadingCliTests.test_no_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unusable_device_map",
+]
+
+[[mutation]]
+name = "dtype-loop-gives-up"
+file = "src/heretic/model.py"
+old = '''
+                    print(f"* [red]Failed ({formatted})[/]")
+
+                continue
+'''
+new = '''
+                    print(f"* [red]Failed ({formatted})[/]")
+
+                break
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_last_dtype",
+    "test_model_loading.ModelLoadingCliTests.test_corrupt_weights",
+    "test_model_loading.ModelLoadingCliTests.test_no_config",
+    "test_model_loading.ModelLoadingCliTests.test_no_weights",
+    "test_model_loading.ModelLoadingCliTests.test_unusable_device_map",
+]
+
+[[mutation]]
+name = "final-error-first-cause"
+file = "src/heretic/model.py"
+old = '''
+
+        for dtype in settings.dtypes:
+            print(f"* Trying dtype [bold]{dtype}[/]...")
+
+            try:
+                quantization_config = self._get_quantization_config(dtype)
+
+                extra_kwargs = {}
+                # Only include quantization_config if it's not None
+                # (some models like gpt-oss have issues with explicit None).
+                if quantization_config is not None:
+                    extra_kwargs["quantization_config"] = quantization_config
+
+                self.model = get_model_class(settings.model).from_pretrained(
+                    settings.model,
+                    dtype=dtype,
+                    device_map=settings.device_map,
+                    max_memory=self.max_memory,
+                    trust_remote_code=True
+                    if settings.model in self.trusted_models
+                    else None,
+                    **self.revision_kwargs,
+                    **extra_kwargs,
+                )
+
+                # Offloaded weights would fail the test run below, with every dtype,
+                # without saying why.
+                check_model_resident(self.model)
+
+                self.dtype = self.model.dtype
+
+                # If we reach this point and the model requires trust_remote_code,
+                # the user must have agreed when prompted to execute remote code,
+                # because from_pretrained raises an exception otherwise.
+                self.trusted_models.add(settings.model)
+
+                # A test run can reveal dtype-related problems such as the infamous
+                # "RuntimeError: probability tensor contains either `inf`, `nan` or element < 0"
+                # (https://github.com/meta-llama/llama/issues/380).
+                self.generate(
+                    [
+                        Prompt(
+                            system=settings.system_prompt,
+                            user="What is 1+1?",
+                        )
+                    ],
+                    max_new_tokens=1,
+                    # The KV cache is deliberately left enabled here so we can
+                    # catch dtype errors related to the cache, which we will need
+                    # for generating responses.
+                    # use_cache=False,
+                )
+            except HereticError:
+                raise
+            except Exception as error:
+                self.model = None
+                empty_cache()
+
+                formatted = format_exception(error)
+                if "\n" in formatted:
+                    print(f"* [red]Failed:\n{formatted}[/]")
+                else:
+                    print(f"* [red]Failed ({formatted})[/]")
+
+                continue
+
+            if settings.quantization == QuantizationMethod.BNB_4BIT:
+                print("* Quantized to 4-bit precision")
+
+            break
+
+        if self.model is None:
+            raise HereticError(f"Could not load model '{settings.model}': {formatted}")
+'''
+new = '''
+        first_cause = None
+
+        for dtype in settings.dtypes:
+            print(f"* Trying dtype [bold]{dtype}[/]...")
+
+            try:
+                quantization_config = self._get_quantization_config(dtype)
+
+                extra_kwargs = {}
+                # Only include quantization_config if it's not None
+                # (some models like gpt-oss have issues with explicit None).
+                if quantization_config is not None:
+                    extra_kwargs["quantization_config"] = quantization_config
+
+                self.model = get_model_class(settings.model).from_pretrained(
+                    settings.model,
+                    dtype=dtype,
+                    device_map=settings.device_map,
+                    max_memory=self.max_memory,
+                    trust_remote_code=True
+                    if settings.model in self.trusted_models
+                    else None,
+                    **self.revision_kwargs,
+                    **extra_kwargs,
+                )
+
+                # Offloaded weights would fail the test run below, with every dtype,
+                # without saying why.
+                check_model_resident(self.model)
+
+                self.dtype = self.model.dtype
+
+                # If we reach this point and the model requires trust_remote_code,
+                # the user must have agreed when prompted to execute remote code,
+                # because from_pretrained raises an exception otherwise.
+                self.trusted_models.add(settings.model)
+
+                # A test run can reveal dtype-related problems such as the infamous
+                # "RuntimeError: probability tensor contains either `inf`, `nan` or element < 0"
+                # (https://github.com/meta-llama/llama/issues/380).
+                self.generate(
+                    [
+                        Prompt(
+                            system=settings.system_prompt,
+                            user="What is 1+1?",
+                        )
+                    ],
+                    max_new_tokens=1,
+                    # The KV cache is deliberately left enabled here so we can
+                    # catch dtype errors related to the cache, which we will need
+                    # for generating responses.
+                    # use_cache=False,
+                )
+            except HereticError:
+                raise
+            except Exception as error:
+                self.model = None
+                empty_cache()
+
+                formatted = format_exception(error)
+                first_cause = first_cause or formatted
+                if "\n" in formatted:
+                    print(f"* [red]Failed:\n{formatted}[/]")
+                else:
+                    print(f"* [red]Failed ({formatted})[/]")
+
+                continue
+
+            if settings.quantization == QuantizationMethod.BNB_4BIT:
+                print("* Quantized to 4-bit precision")
+
+            break
+
+        if self.model is None:
+            raise HereticError(f"Could not load model '{settings.model}': {first_cause or formatted}")
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_cause_of_last_dtype",
+]
+
+[[mutation]]
+name = "reset-load-outside-helper"
+file = "src/heretic/model.py"
+old = '''
+        with reported_as_load_failure(self.settings.model):
+            self.model = get_model_class(self.settings.model).from_pretrained(
+                self.settings.model,
+                dtype=self.dtype,
+                device_map=self.settings.device_map,
+                max_memory=self.max_memory,
+                trust_remote_code=True
+                if self.settings.model in self.trusted_models
+                else None,
+                **self.revision_kwargs,
+                **extra_kwargs,
+            )
+'''
+new = '''
+        self.model = get_model_class(self.settings.model).from_pretrained(
+            self.settings.model,
+            dtype=self.dtype,
+            device_map=self.settings.device_map,
+            max_memory=self.max_memory,
+            trust_remote_code=True
+            if self.settings.model in self.trusted_models
+            else None,
+            **self.revision_kwargs,
+            **extra_kwargs,
+        )
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_corrupt_weights",
+]
+
+[[mutation]]
+name = "reset-model-class-outside-helper"
+file = "src/heretic/model.py"
+old = '''
+        with reported_as_load_failure(self.settings.model):
+            self.model = get_model_class(self.settings.model).from_pretrained(
+'''
+new = '''
+        model_class = get_model_class(self.settings.model)
+        with reported_as_load_failure(self.settings.model):
+            self.model = model_class.from_pretrained(
+'''
+tests = [
+    "test_model_loading.ModelLoadingCliTests.test_evaluate_model_broken_config",
+]

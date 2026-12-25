@@ -1,0 +1,994 @@
+# Mutations that tests/test_system_info.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "version-reader-without-direct-url"
+file = "src/heretic/system.py"
+old = "return parse_heretic_version_info(distribution.version, direct_url_content)"
+new = "return parse_heretic_version_info(distribution.version, None)"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_source_installation_is_read",
+]
+
+[[mutation]]
+name = "version-reader-wrong-file"
+file = "src/heretic/system.py"
+old = 'distribution.read_text("direct_url.json")'
+new = 'distribution.read_text("direct-url.json")'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_source_installation_is_read",
+]
+
+[[mutation]]
+name = "version-lstrip-dropped"
+file = "src/heretic/system.py"
+old = 'base_version = version.lstrip("v")'
+new = "base_version = version"
+tests = [
+    "test_system_info.VersionInfoTests.test_a_leading_v_is_removed_from_the_version",
+]
+
+[[mutation]]
+name = "version-unknown-type-default"
+file = "src/heretic/system.py"
+old = 'origin_metadata: dict[str, Any] = {"type": "unknown"}'
+new = "origin_metadata: dict[str, Any] = {}"
+tests = [
+    "test_system_info.VersionInfoTests.test_an_archive_url_is_neither_pypi_nor_git_nor_local",
+]
+
+[[mutation]]
+name = "pypi-type-dropped"
+file = "src/heretic/system.py"
+old = 'origin_metadata["type"] = "pypi"'
+new = "pass"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_an_unreadable_direct_url_is_treated_as_missing",
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_pypi_installation_is_read",
+    "test_system_info.VersionInfoTests.test_an_installation_without_direct_url_is_from_pypi",
+]
+
+[[mutation]]
+name = "pypi-not-standard"
+file = "src/heretic/system.py"
+old = "is_standard_pypi=True,"
+new = "is_standard_pypi=False,"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_an_unreadable_direct_url_is_treated_as_missing",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_pypi_installation_is_read",
+    "test_system_info.VersionInfoTests.test_an_installation_without_direct_url_is_from_pypi",
+]
+
+[[mutation]]
+name = "pypi-origin"
+file = "src/heretic/system.py"
+old = 'origin="PyPI",'
+new = 'origin="pypi",'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_an_unreadable_direct_url_is_treated_as_missing",
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_pypi_installation_is_read",
+    "test_system_info.VersionInfoTests.test_an_installation_without_direct_url_is_from_pypi",
+]
+
+[[mutation]]
+name = "git-vcs-check-dropped"
+file = "src/heretic/system.py"
+old = 'if "vcs_info" in data and data["vcs_info"].get("vcs") == "git":'
+new = 'if "vcs_info" in data:'
+tests = [
+    "test_system_info.VersionInfoTests.test_a_directory_is_local",
+]
+
+[[mutation]]
+name = "git-revision-check-inverted"
+file = "src/heretic/system.py"
+old = "if requested_revision:"
+new = "if not requested_revision:"
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+    "test_system_info.VersionInfoTests.test_a_git_repository_on_disk_is_git_not_local",
+]
+
+[[mutation]]
+name = "git-revision-format"
+file = "src/heretic/system.py"
+old = 'f"Git ({repo_url}@{requested_revision} - commit: {commit_hash})"'
+new = 'f"Git ({repo_url} @ {commit_hash})"'
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+]
+
+[[mutation]]
+name = "git-prefix"
+file = "src/heretic/system.py"
+old = 'f"Git ({repo_url}@{requested_revision}'
+new = 'f"git ({repo_url}@{requested_revision}'
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+]
+
+[[mutation]]
+name = "git-plain-format"
+file = "src/heretic/system.py"
+old = 'origin_str = f"Git ({repo_url} @ {commit_hash})"'
+new = 'origin_str = f"Git ({repo_url}@{commit_hash})"'
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+    "test_system_info.VersionInfoTests.test_a_git_repository_on_disk_is_git_not_local",
+]
+
+[[mutation]]
+name = "git-metadata-type"
+file = "src/heretic/system.py"
+old = '"type": "git",'
+new = '"type": "local",'
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+]
+
+[[mutation]]
+name = "git-metadata-url"
+file = "src/heretic/system.py"
+old = '"url": repo_url,'
+new = '"url": commit_hash,'
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+]
+
+[[mutation]]
+name = "git-metadata-commit"
+file = "src/heretic/system.py"
+old = '"commit_hash": commit_hash,'
+new = '"commit_hash": commit_hash[:7],'
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+]
+
+[[mutation]]
+name = "git-metadata-revision"
+file = "src/heretic/system.py"
+old = '"requested_revision": requested_revision,'
+new = '"requested_revision": requested_revision or "",'
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+]
+
+[[mutation]]
+name = "git-standard"
+file = "src/heretic/system.py"
+old = '''
+            origin=origin_str,
+            is_standard_pypi=False,'''
+new = '''
+            origin=origin_str,
+            is_standard_pypi=True,'''
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+]
+
+[[mutation]]
+name = "local-file-check-dropped"
+file = "src/heretic/system.py"
+old = 'if "url" in data and data["url"].startswith("file://"):'
+new = 'if "url" in data:'
+tests = [
+    "test_system_info.VersionInfoTests.test_an_archive_url_is_neither_pypi_nor_git_nor_local",
+]
+
+[[mutation]]
+name = "local-check-inverted"
+file = "src/heretic/system.py"
+old = 'if "url" in data and data["url"].startswith("file://"):'
+new = 'if not ("url" in data and data["url"].startswith("file://")):'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_source_installation_is_read",
+    "test_system_info.VersionInfoTests.test_a_directory_is_local",
+    "test_system_info.VersionInfoTests.test_an_archive_url_is_neither_pypi_nor_git_nor_local",
+]
+
+[[mutation]]
+name = "local-type-dropped"
+file = "src/heretic/system.py"
+old = 'origin_metadata["type"] = "local"'
+new = "pass"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_source_installation_is_read",
+    "test_system_info.VersionInfoTests.test_a_directory_is_local",
+]
+
+[[mutation]]
+name = "local-origin"
+file = "src/heretic/system.py"
+old = 'origin="Local",'
+new = "origin=None,"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_source_installation_is_read",
+    "test_system_info.VersionInfoTests.test_a_directory_is_local",
+]
+
+[[mutation]]
+name = "local-standard"
+file = "src/heretic/system.py"
+old = '''
+            origin="Local",
+            is_standard_pypi=False,'''
+new = '''
+            origin="Local",
+            is_standard_pypi=True,'''
+tests = [
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_source_installation_is_read",
+    "test_system_info.VersionInfoTests.test_a_directory_is_local",
+]
+
+[[mutation]]
+name = "unknown-origin"
+file = "src/heretic/system.py"
+old = "        origin=None,"
+new = '        origin="Unknown",'
+tests = [
+    "test_system_info.VersionInfoTests.test_an_archive_url_is_neither_pypi_nor_git_nor_local",
+]
+
+[[mutation]]
+name = "unknown-standard"
+file = "src/heretic/system.py"
+old = '''
+        is_standard_pypi=False,
+        metadata=origin_metadata,
+    )'''
+new = '''
+        is_standard_pypi=True,
+        metadata=origin_metadata,
+    )'''
+tests = [
+    "test_system_info.VersionInfoTests.test_an_archive_url_is_neither_pypi_nor_git_nor_local",
+]
+
+[[mutation]]
+name = "env-conda-check-inverted"
+file = "src/heretic/system.py"
+old = 'if "CONDA_PREFIX" in environ:'
+new = 'if "CONDA_PREFIX" not in environ:'
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_a_venv_is_recognized_by_its_prefix",
+    "test_system_info.PythonEnvironmentTests.test_conda_is_recognized_also_with_a_venv_on_top",
+    "test_system_info.PythonEnvironmentTests.test_otherwise_the_system_python_is_used",
+    "test_system_info.PythonEnvironmentTests.test_the_running_python_is_described_by_default",
+]
+
+[[mutation]]
+name = "env-conda-from-os-environ"
+file = "src/heretic/system.py"
+old = 'if "CONDA_PREFIX" in environ:'
+new = 'if "CONDA_PREFIX" in os.environ:'
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_conda_is_recognized_also_with_a_venv_on_top",
+]
+
+[[mutation]]
+name = "env-venv-before-conda"
+file = "src/heretic/system.py"
+old = '''
+    if "CONDA_PREFIX" in environ:
+        env_type = "Conda"
+    # Check for Virtualenv/Venv.
+    elif base_prefix != prefix:
+        env_type = "Virtualenv/Venv"
+'''
+new = '''
+    if base_prefix != prefix:
+        env_type = "Virtualenv/Venv"
+    elif "CONDA_PREFIX" in environ:
+        env_type = "Conda"
+'''
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_conda_is_recognized_also_with_a_venv_on_top",
+    "test_system_info.PythonEnvironmentTests.test_the_running_python_is_described_by_default",
+]
+
+[[mutation]]
+name = "env-venv-check-inverted"
+file = "src/heretic/system.py"
+old = "elif base_prefix != prefix:"
+new = "elif base_prefix == prefix:"
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_a_venv_is_recognized_by_its_prefix",
+    "test_system_info.PythonEnvironmentTests.test_otherwise_the_system_python_is_used",
+]
+
+[[mutation]]
+name = "env-venv-from-sys"
+file = "src/heretic/system.py"
+old = "elif base_prefix != prefix:"
+new = "elif sys.base_prefix != sys.prefix:"
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_otherwise_the_system_python_is_used",
+]
+
+[[mutation]]
+name = "env-default-environ"
+file = "src/heretic/system.py"
+old = "environ: Mapping[str, str] = os.environ,"
+new = "environ: Mapping[str, str] = {},"
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_the_running_python_is_described_by_default",
+]
+
+[[mutation]]
+name = "env-default-prefix"
+file = "src/heretic/system.py"
+old = "prefix: str = sys.prefix,"
+new = "prefix: str = sys.base_prefix,"
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_the_running_python_is_described_by_default",
+]
+
+[[mutation]]
+name = "env-system-label"
+file = "src/heretic/system.py"
+old = 'env_type = "System"'
+new = 'env_type = "Unknown"'
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_otherwise_the_system_python_is_used",
+]
+
+[[mutation]]
+name = "env-compiler"
+file = "src/heretic/system.py"
+old = '"compiler": compiler,'
+new = '"compiler": implementation,'
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_otherwise_the_system_python_is_used",
+]
+
+[[mutation]]
+name = "version-local-suffix-kept"
+file = "src/heretic/system.py"
+old = 'return version_str.split("+")[0] if "+" in version_str else version_str'
+new = "return version_str"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_local_version_suffix_is_removed",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "version-suffix-instead"
+file = "src/heretic/system.py"
+old = 'return version_str.split("+")[0] if "+" in version_str else version_str'
+new = 'return version_str.split("+")[-1] if "+" in version_str else version_str'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_local_version_suffix_is_removed",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-root-dropped"
+file = "src/heretic/system.py"
+old = 'packages_to_check = ["heretic-llm", "torch", "torchaudio", "torchvision"]'
+new = 'packages_to_check = ["heretic-llm", "torch", "torchvision"]'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-visited-check-inverted"
+file = "src/heretic/system.py"
+old = "if normalized_package in visited:"
+new = "if normalized_package not in visited:"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-visited-not-recorded"
+file = "src/heretic/system.py"
+old = "visited.add(normalized_package)"
+new = "pass"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+]
+
+[[mutation]]
+name = "req-not-recorded"
+file = "src/heretic/system.py"
+old = "required_packages.add(normalized_package)"
+new = "pass"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-extras-kept"
+file = "src/heretic/system.py"
+old = '''
+if ";" in requirement and "extra ==" in requirement:
+                        continue'''
+new = '''
+if ";" in requirement and "extra ==" in requirement:
+                        pass'''
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_dependency_needed_only_for_an_extra_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-extras-or"
+file = "src/heretic/system.py"
+old = 'if ";" in requirement and "extra ==" in requirement:'
+new = 'if ";" in requirement or "extra ==" in requirement:'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-extras-any-marker"
+file = "src/heretic/system.py"
+old = 'if ";" in requirement and "extra ==" in requirement:'
+new = 'if ";" in requirement:'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-name-regex-no-underscore"
+file = "src/heretic/system.py"
+old = 'r"^([a-zA-Z0-9_\-]+)"'
+new = 'r"^([a-zA-Z0-9\-]+)"'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-name-regex-lowercase-only"
+file = "src/heretic/system.py"
+old = 'r"^([a-zA-Z0-9_\-]+)"'
+new = 'r"^([a-z0-9_\-]+)"'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-match-guard-inverted"
+file = "src/heretic/system.py"
+old = '''
+                    if match:
+'''
+new = '''
+                    if not match:
+'''
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-both-not-normalized"
+file = "src/heretic/system.py"
+old = '''
+        normalized_package = package.lower().replace("_", "-")
+        if normalized_package in visited:
+            continue
+        visited.add(normalized_package)
+
+        try:
+            distribution = importlib.metadata.distribution(normalized_package)
+            required_packages.add(normalized_package)
+            if distribution.requires:
+                for requirement in distribution.requires:
+                    # Requirements can include environment markers like '; extra == "hf"'
+                    # or version constraints. We should ignore optional 'extra' dependencies
+                    # to keep the reproduction environment clean and relevant.
+                    if ";" in requirement and "extra ==" in requirement:
+                        continue
+
+                    # We just want the base package name.
+                    match = re.match(r"^([a-zA-Z0-9_\-]+)", requirement)
+                    if match:
+                        dep_name = match.group(0).lower().replace("_", "-")'''
+new = '''
+        normalized_package = package
+        if normalized_package in visited:
+            continue
+        visited.add(normalized_package)
+
+        try:
+            distribution = importlib.metadata.distribution(normalized_package)
+            required_packages.add(normalized_package)
+            if distribution.requires:
+                for requirement in distribution.requires:
+                    # Requirements can include environment markers like '; extra == "hf"'
+                    # or version constraints. We should ignore optional 'extra' dependencies
+                    # to keep the reproduction environment clean and relevant.
+                    if ";" in requirement and "extra ==" in requirement:
+                        continue
+
+                    # We just want the base package name.
+                    match = re.match(r"^([a-zA-Z0-9_\-]+)", requirement)
+                    if match:
+                        dep_name = match.group(0)'''
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-dep-visited-check-inverted"
+file = "src/heretic/system.py"
+old = "if dep_name not in visited:"
+new = "if dep_name in visited:"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-both-visited-checks-dropped"
+file = "src/heretic/system.py"
+old = '''
+        if normalized_package in visited:
+            continue
+        visited.add(normalized_package)
+
+        try:
+            distribution = importlib.metadata.distribution(normalized_package)
+            required_packages.add(normalized_package)
+            if distribution.requires:
+                for requirement in distribution.requires:
+                    # Requirements can include environment markers like '; extra == "hf"'
+                    # or version constraints. We should ignore optional 'extra' dependencies
+                    # to keep the reproduction environment clean and relevant.
+                    if ";" in requirement and "extra ==" in requirement:
+                        continue
+
+                    # We just want the base package name.
+                    match = re.match(r"^([a-zA-Z0-9_\-]+)", requirement)
+                    if match:
+                        dep_name = match.group(0).lower().replace("_", "-")
+                        if dep_name not in visited:'''
+new = '''
+        if False:
+            continue
+        visited.add(normalized_package)
+
+        try:
+            distribution = importlib.metadata.distribution(normalized_package)
+            required_packages.add(normalized_package)
+            if distribution.requires:
+                for requirement in distribution.requires:
+                    # Requirements can include environment markers like '; extra == "hf"'
+                    # or version constraints. We should ignore optional 'extra' dependencies
+                    # to keep the reproduction environment clean and relevant.
+                    if ";" in requirement and "extra ==" in requirement:
+                        continue
+
+                    # We just want the base package name.
+                    match = re.match(r"^([a-zA-Z0-9_\-]+)", requirement)
+                    if match:
+                        dep_name = match.group(0).lower().replace("_", "-")
+                        if True:'''
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+]
+
+[[mutation]]
+name = "req-sorted-reverse"
+file = "src/heretic/system.py"
+old = "required_packages_sorted = sorted(required_packages)"
+new = "required_packages_sorted = sorted(required_packages, reverse=True)"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-heretic-from-source-kept"
+file = "src/heretic/system.py"
+old = 'if package == "heretic-llm" and not version_info.is_standard_pypi:'
+new = 'if package == "heretic-llm" and version_info.is_standard_pypi:'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-heretic-always-excluded"
+file = "src/heretic/system.py"
+old = 'if package == "heretic-llm" and not version_info.is_standard_pypi:'
+new = 'if package == "heretic-llm":'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-everything-excluded-from-source"
+file = "src/heretic/system.py"
+old = 'if package == "heretic-llm" and not version_info.is_standard_pypi:'
+new = "if not version_info.is_standard_pypi:"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+]
+
+[[mutation]]
+name = "req-exclusion-continue-dropped"
+file = "src/heretic/system.py"
+old = '''
+            continue
+
+        dependencies[package]'''
+new = '''
+            pass
+
+        dependencies[package]'''
+tests = [
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+]
+
+[[mutation]]
+name = "req-version-raw"
+file = "src/heretic/system.py"
+old = "dependencies[package] = get_package_version(package)"
+new = "dependencies[package] = importlib.metadata.version(package)"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "version-reader-wrong-package"
+file = "src/heretic/system.py"
+old = 'distribution = importlib.metadata.distribution("heretic-llm")'
+new = 'distribution = importlib.metadata.distribution("heretic-fixture-dep")'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_an_unreadable_direct_url_is_treated_as_missing",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_pypi_installation_is_read",
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_source_installation_is_read",
+]
+
+[[mutation]]
+name = "version-data-not-parsed"
+file = "src/heretic/system.py"
+old = "data = json.loads(direct_url_content)"
+new = "data = {}"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_the_version_info_of_a_source_installation_is_read",
+    "test_system_info.VersionInfoTests.test_a_directory_is_local",
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+    "test_system_info.VersionInfoTests.test_a_git_repository_on_disk_is_git_not_local",
+]
+
+[[mutation]]
+name = "git-vcs-info-empty"
+file = "src/heretic/system.py"
+old = 'vcs_info = data["vcs_info"]'
+new = "vcs_info = {}"
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+    "test_system_info.VersionInfoTests.test_a_git_repository_on_disk_is_git_not_local",
+]
+
+[[mutation]]
+name = "git-revision-not-read"
+file = "src/heretic/system.py"
+old = 'requested_revision = vcs_info.get("requested_revision")'
+new = "requested_revision = None"
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+]
+
+[[mutation]]
+name = "git-metadata-not-updated"
+file = "src/heretic/system.py"
+old = '''
+        origin_metadata.update(
+'''
+new = '''
+        dict(
+'''
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+]
+
+[[mutation]]
+name = "env-implementation"
+file = "src/heretic/system.py"
+old = "implementation = platform.python_implementation()"
+new = "implementation = platform.python_compiler()"
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_otherwise_the_system_python_is_used",
+]
+
+[[mutation]]
+name = "env-version"
+file = "src/heretic/system.py"
+old = '"version": platform.python_version(),'
+new = '"version": platform.python_version().rsplit(".", 1)[0],'
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_otherwise_the_system_python_is_used",
+]
+
+[[mutation]]
+name = "req-walk-stops-early"
+file = "src/heretic/system.py"
+old = "while packages_to_check:"
+new = "while packages_to_check[1:]:"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-version-info-not-read"
+file = "src/heretic/system.py"
+old = '''
+version_info = get_heretic_version_info()
+
+    for package'''
+new = '''
+version_info = parse_heretic_version_info("0", None)
+
+    for package'''
+tests = [
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+]
+
+[[mutation]]
+name = "req-first-package-skipped"
+file = "src/heretic/system.py"
+old = "for package in required_packages_sorted:"
+new = "for package in required_packages_sorted[1:]:"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-first-requirement-only"
+file = "src/heretic/system.py"
+old = "for requirement in distribution.requires:"
+new = "for requirement in distribution.requires[:1]:"
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "version-of-another-package"
+file = "src/heretic/system.py"
+old = "version_str = importlib.metadata.version(normalized_name)"
+new = 'version_str = importlib.metadata.version("torch")'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_a_local_version_suffix_is_removed",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "git-commit-key"
+file = "src/heretic/system.py"
+old = 'vcs_info.get("commit_id", "unknown")'
+new = 'vcs_info.get("commit", "unknown")'
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+    "test_system_info.VersionInfoTests.test_a_git_repository_on_disk_is_git_not_local",
+]
+
+[[mutation]]
+name = "git-url-key"
+file = "src/heretic/system.py"
+old = 'data.get("url", "unknown_repo")'
+new = 'data.get("repository", "unknown_repo")'
+tests = [
+    "test_system_info.VersionInfoTests.test_a_git_installation_names_the_revision_and_the_commit",
+    "test_system_info.VersionInfoTests.test_a_git_repository_on_disk_is_git_not_local",
+]
+
+[[mutation]]
+name = "env-compiler-not-read"
+file = "src/heretic/system.py"
+old = "compiler = platform.python_compiler()"
+new = 'compiler = ""'
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_otherwise_the_system_python_is_used",
+]
+
+[[mutation]]
+name = "env-conda-label"
+file = "src/heretic/system.py"
+old = 'env_type = "Conda"'
+new = 'env_type = "conda"'
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_conda_is_recognized_also_with_a_venv_on_top",
+    "test_system_info.PythonEnvironmentTests.test_the_running_python_is_described_by_default",
+]
+
+[[mutation]]
+name = "env-venv-label"
+file = "src/heretic/system.py"
+old = 'env_type = "Virtualenv/Venv"'
+new = 'env_type = "Venv"'
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_a_venv_is_recognized_by_its_prefix",
+]
+
+[[mutation]]
+name = "version-local-v-kept"
+file = "src/heretic/system.py"
+old = '''
+version=base_version,
+            origin="Local",'''
+new = '''
+version=version,
+            origin="Local",'''
+tests = [
+    "test_system_info.VersionInfoTests.test_a_leading_v_is_removed_from_the_version",
+]
+
+[[mutation]]
+name = "version-unknown-v-kept"
+file = "src/heretic/system.py"
+old = '''
+version=base_version,
+        origin=None,'''
+new = '''
+version=version,
+        origin=None,'''
+tests = [
+    "test_system_info.VersionInfoTests.test_a_leading_v_is_removed_from_the_version",
+]
+
+[[mutation]]
+name = "req-name-without-digits"
+file = "src/heretic/system.py"
+old = 'r"^([a-zA-Z0-9_\-]+)"'
+new = 'r"^([a-zA-Z_\-]+)"'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "req-extra-loosened"
+file = "src/heretic/system.py"
+old = 'if ";" in requirement and "extra ==" in requirement:'
+new = 'if ";" in requirement and "extra" in requirement:'
+tests = [
+    "test_system_info.InstalledPackagesTests.test_a_dependency_cycle_ends_the_walk",
+    "test_system_info.InstalledPackagesTests.test_heretic_installed_from_source_is_left_out",
+    "test_system_info.InstalledPackagesTests.test_the_requirements_are_every_installed_dependency_sorted",
+]
+
+[[mutation]]
+name = "env-base-prefix-from-sys"
+file = "src/heretic/system.py"
+old = "elif base_prefix != prefix:"
+new = "elif sys.base_prefix != prefix:"
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_otherwise_the_system_python_is_used",
+]
+
+[[mutation]]
+name = "env-prefix-from-sys"
+file = "src/heretic/system.py"
+old = "elif base_prefix != prefix:"
+new = "elif base_prefix != sys.prefix:"
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_otherwise_the_system_python_is_used",
+]
+
+[[mutation]]
+name = "env-default-base-prefix"
+file = "src/heretic/system.py"
+old = "base_prefix: str = sys.base_prefix,"
+new = "base_prefix: str = sys.prefix,"
+tests = [
+    "test_system_info.PythonEnvironmentTests.test_the_running_python_is_described_by_default",
+]
+
+[[mutation]]
+name = "cpu-details-dropped"
+file = "src/heretic/system.py"
+old = 'return f"{brand} ({details})"'
+new = 'return f"{brand}"'
+tests = [
+    "test_system_info.CpuInfoTests.test_the_cpu_is_described_by_its_brand_and_identifiers",
+]
+
+[[mutation]]
+name = "cpu-family-from-model"
+file = "src/heretic/system.py"
+old = "Family {info['family']}"
+new = "Family {info['model']}"
+tests = [
+    "test_system_info.CpuInfoTests.test_the_cpu_is_described_by_its_brand_and_identifiers",
+]
+
+[[mutation]]
+name = "cpu-stepping-from-model"
+file = "src/heretic/system.py"
+old = "Stepping {info['stepping']}"
+new = "Stepping {info['model']}"
+tests = [
+    "test_system_info.CpuInfoTests.test_the_cpu_is_described_by_its_brand_and_identifiers",
+]
+
+[[mutation]]
+name = "cpu-brand-always-unknown"
+file = "src/heretic/system.py"
+old = 'brand = info["brand"] or "Unknown CPU"'
+new = 'brand = "Unknown CPU"'
+tests = [
+    "test_system_info.CpuInfoTests.test_the_cpu_is_described_by_its_brand_and_identifiers",
+]
+
+[[mutation]]
+name = "cpu-brand-from-vendor"
+file = "src/heretic/system.py"
+old = 'brand = info["brand"] or "Unknown CPU"'
+new = 'brand = info["vendor"] or "Unknown CPU"'
+tests = [
+    "test_system_info.CpuInfoTests.test_the_cpu_is_described_by_its_brand_and_identifiers",
+]
+
+[[mutation]]
+name = "vendor-backend-none-for-a-missing-backend"
+file = "src/heretic/system.py"
+old = '''
+    return getattr(torch, name)
+'''
+new = '''
+    return getattr(torch, name, None)
+'''
+tests = [
+    "test_system_info.VendorBackendTests.test_a_backend_that_is_not_installed_raises_attribute_error",
+]
+
+[[mutation]]
+name = "vendor-backend-ignores-the-name"
+file = "src/heretic/system.py"
+old = '''
+    return getattr(torch, name)
+'''
+new = '''
+    return torch
+'''
+tests = [
+    "test_system_info.VendorBackendTests.test_a_backend_that_is_not_installed_raises_attribute_error",
+    "test_system_info.VendorBackendTests.test_the_module_of_torch_by_that_name_is_returned",
+]

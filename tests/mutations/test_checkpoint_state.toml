@@ -1,0 +1,794 @@
+# Mutations that tests/test_checkpoint_state.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "line-numbers-from-zero"
+file = "src/heretic/main.py"
+old = "enumerate(file, 1)"
+new = "enumerate(file)"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+    "test_checkpoint_state.JournalProblemTests.test_journal_problems",
+]
+
+[[mutation]]
+name = "only-last-line-checked"
+file = "src/heretic/main.py"
+old = "for number, line in enumerate(file, 1):"
+new = "for number, line in list(enumerate(file, 1))[-1:]:"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+    "test_checkpoint_state.JournalProblemTests.test_journal_problems",
+]
+
+[[mutation]]
+name = "cut-off-line-not-detected"
+file = "src/heretic/main.py"
+old = '''
+            if not line.endswith(b"\n"):
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.JournalProblemTests.test_journal_problems",
+]
+
+[[mutation]]
+name = "complete-lines-taken-for-cut-off"
+file = "src/heretic/main.py"
+old = 'if not line.endswith(b"\n"):'
+new = 'if line.endswith(b"\n"):'
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_failed_trial_does_not_count",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_run_can_be_continued",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_trial_is_run_again",
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_resuming_a_study_without_completed_trials",
+    "test_checkpoint_state.JournalProblemTests.test_journal_problems",
+]
+
+[[mutation]]
+name = "cut-off-line-checked-after-parsing"
+file = "src/heretic/main.py"
+old = '''
+            if not line.endswith(b"\n"):
+                return f"line {number}, the last one, is cut off."
+
+            try:
+                json.loads(line)
+            except ValueError:
+                return f"line {number} is not valid JSON."
+'''
+new = '''
+            try:
+                json.loads(line)
+            except ValueError:
+                return f"line {number} is not valid JSON."
+
+            if not line.endswith(b"\n"):
+                return f"line {number}, the last one, is cut off."
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.JournalProblemTests.test_journal_problems",
+]
+
+[[mutation]]
+name = "cut-off-line-checked-only-if-not-json"
+file = "src/heretic/main.py"
+old = '''
+            if not line.endswith(b"\n"):
+                return f"line {number}, the last one, is cut off."
+
+            try:
+                json.loads(line)
+            except ValueError:
+                return f"line {number} is not valid JSON."
+'''
+new = '''
+            try:
+                json.loads(line)
+            except ValueError:
+                if not line.endswith(b"\n"):
+                    return f"line {number}, the last one, is cut off."
+
+                return f"line {number} is not valid JSON."
+'''
+tests = [
+    "test_checkpoint_state.JournalProblemTests.test_journal_problems",
+]
+
+[[mutation]]
+name = "junk-line-not-detected"
+file = "src/heretic/main.py"
+old = '''
+                json.loads(line)
+'''
+new = '''
+                pass
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_reproducing_a_model_leaves_the_checkpoint_alone",
+    "test_checkpoint_state.CheckpointStateTests.test_restart_replaces_an_unusable_checkpoint",
+    "test_checkpoint_state.JournalProblemTests.test_journal_problems",
+]
+
+[[mutation]]
+name = "intact-journal-reported"
+file = "src/heretic/main.py"
+old = '''
+                return f"line {number} is not valid JSON."
+
+    return None
+'''
+new = '''
+                return f"line {number} is not valid JSON."
+
+    return "broken."
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_failed_trial_does_not_count",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_run_can_be_continued",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_trial_is_run_again",
+    "test_checkpoint_state.CheckpointStateTests.test_resuming_a_study_without_completed_trials",
+    "test_checkpoint_state.JournalProblemTests.test_journal_problems",
+]
+
+[[mutation]]
+name = "directory-error-not-caught"
+file = "src/heretic/main.py"
+old = '''
+        except OSError as error:
+'''
+new = '''
+        except PermissionError as error:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_below_a_file",
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_that_is_a_file",
+]
+
+[[mutation]]
+name = "only-file-in-place-of-directory-caught"
+file = "src/heretic/main.py"
+old = '''
+        except OSError as error:
+'''
+new = '''
+        except FileExistsError as error:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_below_a_file",
+]
+
+[[mutation]]
+name = "directory-error-status-2"
+file = "src/heretic/main.py"
+old = '''
+            raise SystemExit(1) from None
+'''
+new = '''
+            raise SystemExit(2) from None
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_below_a_file",
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_that_is_a_file",
+]
+
+[[mutation]]
+name = "directory-error-goes-on"
+file = "src/heretic/main.py"
+old = '''
+            raise SystemExit(1) from None
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_below_a_file",
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_that_is_a_file",
+]
+
+[[mutation]]
+name = "directory-error-not-printed"
+file = "src/heretic/main.py"
+old = '''
+            print(
+                f"[red]Can't create the checkpoint directory [bold]{escape(settings.study_checkpoint_dir)}[/]:[/] {escape(str(error))}"
+            )
+'''
+new = ""
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_below_a_file",
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_that_is_a_file",
+]
+
+[[mutation]]
+name = "directory-name-not-escaped"
+file = "src/heretic/main.py"
+old = "{escape(settings.study_checkpoint_dir)}"
+new = "{settings.study_checkpoint_dir}"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_that_is_a_file",
+]
+
+[[mutation]]
+name = "directory-error-not-escaped"
+file = "src/heretic/main.py"
+old = "{escape(str(error))}"
+new = "{error}"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_that_is_a_file",
+]
+
+[[mutation]]
+name = "model-loaded-before-directory-check"
+file = "src/heretic/main.py"
+old = '''
+        try:
+            os.makedirs(settings.study_checkpoint_dir, exist_ok=True)
+        except OSError as error:
+            print(
+                f"[red]Can't create the checkpoint directory [bold]{escape(settings.study_checkpoint_dir)}[/]:[/] {escape(str(error))}"
+            )
+            raise SystemExit(1) from None
+
+'''
+new = '''
+        Model(settings)
+        try:
+            os.makedirs(settings.study_checkpoint_dir, exist_ok=True)
+        except OSError as error:
+            print(
+                f"[red]Can't create the checkpoint directory [bold]{escape(settings.study_checkpoint_dir)}[/]:[/] {escape(str(error))}"
+            )
+            raise SystemExit(1) from None
+
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_below_a_file",
+    "test_checkpoint_state.CheckpointStateTests.test_checkpoint_directory_that_is_a_file",
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+]
+
+[[mutation]]
+name = "directory-created-in-every-mode"
+file = "src/heretic/main.py"
+old = '''
+    if settings.evaluate_model is None and not reproduction_mode:
+        try:
+            os.makedirs(settings.study_checkpoint_dir, exist_ok=True)
+        except OSError as error:
+            print(
+                f"[red]Can't create the checkpoint directory [bold]{escape(settings.study_checkpoint_dir)}[/]:[/] {escape(str(error))}"
+            )
+            raise SystemExit(1) from None
+
+'''
+new = '''
+    try:
+        os.makedirs(settings.study_checkpoint_dir, exist_ok=True)
+    except OSError as error:
+        print(
+            f"[red]Can't create the checkpoint directory [bold]{escape(settings.study_checkpoint_dir)}[/]:[/] {escape(str(error))}"
+        )
+        raise SystemExit(1) from None
+
+    if settings.evaluate_model is None and not reproduction_mode:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_evaluating_a_model_leaves_the_checkpoint_alone",
+]
+
+[[mutation]]
+name = "checkpoint-opened-when-evaluating"
+file = "src/heretic/main.py"
+old = '''
+    if settings.evaluate_model is None and not reproduction_mode:
+'''
+new = '''
+    if not reproduction_mode:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_evaluating_a_model_leaves_the_checkpoint_alone",
+]
+
+[[mutation]]
+name = "checkpoint-opened-when-reproducing"
+file = "src/heretic/main.py"
+old = '''
+    if settings.evaluate_model is None and not reproduction_mode:
+'''
+new = '''
+    if settings.evaluate_model is None:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_reproducing_a_model_leaves_the_checkpoint_alone",
+]
+
+[[mutation]]
+name = "checkpoint-opened-in-every-mode"
+file = "src/heretic/main.py"
+old = '''
+    if settings.evaluate_model is None and not reproduction_mode:
+        try:
+            os.makedirs(settings.study_checkpoint_dir, exist_ok=True)
+        except OSError as error:
+            print(
+                f"[red]Can't create the checkpoint directory [bold]{escape(settings.study_checkpoint_dir)}[/]:[/] {escape(str(error))}"
+            )
+            raise SystemExit(1) from None
+
+        backend = JournalFileBackend(study_checkpoint_file, lock_obj=lock_obj)
+        problem = get_journal_problem(study_checkpoint_file)
+
+        if problem is not None:
+            if settings.checkpoint_action != "restart":
+                print(
+                    f"[red]The checkpoint file [bold]{escape(study_checkpoint_file)}[/] can't be used:[/] {problem} "
+                    'To delete the file and start from scratch, set [bold]checkpoint_action[/] to "restart".'
+                )
+                raise SystemExit(1)
+
+            # Starting from scratch doesn't need the previous run.
+            os.truncate(study_checkpoint_file, 0)
+
+        storage = JournalStorage(backend)
+
+        try:
+            existing_study = storage.get_all_studies()[0]
+        except IndexError:
+            pass
+
+    if existing_study is not None:
+'''
+new = '''
+    try:
+        os.makedirs(settings.study_checkpoint_dir, exist_ok=True)
+    except OSError as error:
+        print(
+            f"[red]Can't create the checkpoint directory [bold]{escape(settings.study_checkpoint_dir)}[/]:[/] {escape(str(error))}"
+        )
+        raise SystemExit(1) from None
+
+    backend = JournalFileBackend(study_checkpoint_file, lock_obj=lock_obj)
+    if settings.evaluate_model is None and not reproduction_mode:
+        problem = get_journal_problem(study_checkpoint_file)
+
+        if problem is not None:
+            if settings.checkpoint_action != "restart":
+                print(
+                    f"[red]The checkpoint file [bold]{escape(study_checkpoint_file)}[/] can't be used:[/] {problem} "
+                    'To delete the file and start from scratch, set [bold]checkpoint_action[/] to "restart".'
+                )
+                raise SystemExit(1)
+
+            # Starting from scratch doesn't need the previous run.
+            os.truncate(study_checkpoint_file, 0)
+
+    storage = JournalStorage(backend)
+
+    try:
+        existing_study = storage.get_all_studies()[0]
+    except IndexError:
+        pass
+
+    if (
+        existing_study is not None
+        and settings.evaluate_model is None
+        and not reproduction_mode
+    ):
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_evaluating_a_model_leaves_the_checkpoint_alone",
+    "test_checkpoint_state.CheckpointStateTests.test_reproducing_a_model_leaves_the_checkpoint_alone",
+]
+
+[[mutation]]
+name = "checkpoint-never-checked"
+file = "src/heretic/main.py"
+old = '''
+        problem = get_journal_problem(study_checkpoint_file)
+'''
+new = '''
+        problem = None
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_reproducing_a_model_leaves_the_checkpoint_alone",
+    "test_checkpoint_state.CheckpointStateTests.test_restart_replaces_an_unusable_checkpoint",
+]
+
+[[mutation]]
+name = "unusable-checkpoint-always-refused"
+file = "src/heretic/main.py"
+old = '''
+            if settings.checkpoint_action != "restart":
+'''
+new = '''
+            if True:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_reproducing_a_model_leaves_the_checkpoint_alone",
+    "test_checkpoint_state.CheckpointStateTests.test_restart_replaces_an_unusable_checkpoint",
+]
+
+[[mutation]]
+name = "unusable-checkpoint-refused-only-on-continue"
+file = "src/heretic/main.py"
+old = '''
+            if settings.checkpoint_action != "restart":
+'''
+new = '''
+            if settings.checkpoint_action == "continue":
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+]
+
+[[mutation]]
+name = "unusable-checkpoint-refused-only-without-action"
+file = "src/heretic/main.py"
+old = '''
+            if settings.checkpoint_action != "restart":
+'''
+new = '''
+            if settings.checkpoint_action is None:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+]
+
+[[mutation]]
+name = "unusable-checkpoint-never-refused"
+file = "src/heretic/main.py"
+old = '''
+            if settings.checkpoint_action != "restart":
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+]
+
+[[mutation]]
+name = "refusal-not-printed"
+file = "src/heretic/main.py"
+old = '''
+                print(
+                    f"[red]The checkpoint file [bold]{escape(study_checkpoint_file)}[/] can't be used:[/] {problem} "
+                    'To delete the file and start from scratch, set [bold]checkpoint_action[/] to "restart".'
+                )
+'''
+new = ""
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+]
+
+[[mutation]]
+name = "restart-hint-dropped"
+file = "src/heretic/main.py"
+old = "{problem} \"\n                    'To delete the file and start from scratch, set [bold]checkpoint_action[/] to \"restart\".'"
+new = '{problem}"'
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+]
+
+[[mutation]]
+name = "checkpoint-file-name-not-escaped"
+file = "src/heretic/main.py"
+old = "{escape(study_checkpoint_file)}"
+new = "{study_checkpoint_file}"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+]
+
+[[mutation]]
+name = "refusal-status-2"
+file = "src/heretic/main.py"
+old = '''
+                raise SystemExit(1)
+
+            # Starting from scratch'''
+new = '''
+                raise SystemExit(2)
+
+            # Starting from scratch'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+]
+
+[[mutation]]
+name = "refusal-goes-on"
+file = "src/heretic/main.py"
+old = '''
+                raise SystemExit(1)
+
+            # Starting from scratch'''
+new = '''
+                pass
+
+            # Starting from scratch'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+]
+
+[[mutation]]
+name = "unusable-checkpoint-kept-on-restart"
+file = "src/heretic/main.py"
+old = '''
+            os.truncate(study_checkpoint_file, 0)
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_reproducing_a_model_leaves_the_checkpoint_alone",
+    "test_checkpoint_state.CheckpointStateTests.test_restart_replaces_an_unusable_checkpoint",
+]
+
+[[mutation]]
+name = "model-loaded-before-checkpoint-check"
+file = "src/heretic/main.py"
+old = '''
+        problem = get_journal_problem(study_checkpoint_file)
+'''
+new = '''
+        Model(settings)
+        problem = get_journal_problem(study_checkpoint_file)
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_cut_off_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+]
+
+[[mutation]]
+name = "storage-opened-before-checkpoint-check"
+file = "src/heretic/main.py"
+old = '''
+        backend = JournalFileBackend(study_checkpoint_file, lock_obj=lock_obj)
+        problem = get_journal_problem(study_checkpoint_file)
+'''
+new = '''
+        backend = JournalFileBackend(study_checkpoint_file, lock_obj=lock_obj)
+        storage = JournalStorage(backend)
+        problem = get_journal_problem(study_checkpoint_file)
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_junk_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_reproducing_a_model_leaves_the_checkpoint_alone",
+    "test_checkpoint_state.CheckpointStateTests.test_restart_replaces_an_unusable_checkpoint",
+]
+
+[[mutation]]
+name = "every-trial-counted"
+file = "src/heretic/main.py"
+old = "states=(TrialState.COMPLETE,)"
+new = "states=None"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_failed_trial_does_not_count",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_last_trial_does_not_finish_the_study",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_run_can_be_continued",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_trial_is_run_again",
+    "test_checkpoint_state.CheckpointStateTests.test_resuming_a_study_without_completed_trials",
+]
+
+[[mutation]]
+name = "pruned-trials-counted"
+file = "src/heretic/main.py"
+old = "states=(TrialState.COMPLETE,)"
+new = "states=(TrialState.COMPLETE, TrialState.PRUNED)"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_failed_trial_does_not_count",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_last_trial_does_not_finish_the_study",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_run_can_be_continued",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_trial_is_run_again",
+    "test_checkpoint_state.CheckpointStateTests.test_resuming_a_study_without_completed_trials",
+]
+
+[[mutation]]
+name = "failed-trials-counted"
+file = "src/heretic/main.py"
+old = "states=(TrialState.COMPLETE,)"
+new = "states=(TrialState.COMPLETE, TrialState.FAIL)"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_failed_trial_does_not_count",
+]
+
+[[mutation]]
+name = "trial-numbers-from-zero"
+file = "src/heretic/main.py"
+old = "trial_index = count_complete_trials(trial.study) + 1"
+new = "trial_index = count_complete_trials(trial.study)"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_failed_trial_does_not_count",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_last_trial_does_not_finish_the_study",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_run_can_be_continued",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_trial_is_run_again",
+    "test_checkpoint_state.CheckpointStateTests.test_reproducing_a_model_leaves_the_checkpoint_alone",
+    "test_checkpoint_state.CheckpointStateTests.test_restart_replaces_an_unusable_checkpoint",
+    "test_checkpoint_state.CheckpointStateTests.test_resuming_a_study_without_completed_trials",
+]
+
+[[mutation]]
+name = "trial-number-counts-every-trial"
+file = "src/heretic/main.py"
+old = "trial_index = count_complete_trials(trial.study) + 1"
+new = "trial_index = len(trial.study.trials)"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_failed_trial_does_not_count",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_trial_is_run_again",
+]
+
+[[mutation]]
+name = "resumed-after-every-trial"
+file = "src/heretic/main.py"
+old = '''
+        start_index = count_complete_trials(study)
+'''
+new = '''
+        start_index = len(study.trials)
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_failed_trial_does_not_count",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_run_can_be_continued",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_trial_is_run_again",
+    "test_checkpoint_state.CheckpointStateTests.test_resuming_a_study_without_completed_trials",
+]
+
+[[mutation]]
+name = "resumed-from-the-start"
+file = "src/heretic/main.py"
+old = '''
+        run_trials(settings.n_trials - start_index)
+'''
+new = '''
+        run_trials(settings.n_trials)
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_trial_is_run_again",
+]
+
+[[mutation]]
+name = "number-of-trials-to-run-ignored"
+file = "src/heretic/main.py"
+old = '''
+                study.optimize(objective_wrapper, n_trials=n_trials)
+'''
+new = '''
+                study.optimize(objective_wrapper, n_trials=settings.n_trials)
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_trial_is_run_again",
+]
+
+[[mutation]]
+name = "resuming-only-after-a-completed-trial"
+file = "src/heretic/main.py"
+old = '''
+        if len(study.trials) > 0:
+'''
+new = '''
+        if start_index > 0:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_resuming_a_study_without_completed_trials",
+]
+
+[[mutation]]
+name = "resuming-not-printed"
+file = "src/heretic/main.py"
+old = '''
+        if len(study.trials) > 0:
+            print()
+            print("Resuming existing study.")
+'''
+new = '''
+        if len(study.trials) > 0:
+            pass
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_resuming_a_study_without_completed_trials",
+]
+
+[[mutation]]
+name = "finished-compares-every-trial"
+file = "src/heretic/main.py"
+old = '''
+            if count_complete_trials(study) == settings.n_trials:
+'''
+new = '''
+            if len(study.trials) == settings.n_trials:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_last_trial_does_not_finish_the_study",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_run_can_be_continued",
+]
+
+[[mutation]]
+name = "finished-unconditionally"
+file = "src/heretic/main.py"
+old = '''
+            if count_complete_trials(study) == settings.n_trials:
+'''
+new = '''
+            if True:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_failed_trial_does_not_count",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_last_trial_does_not_finish_the_study",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_run_can_be_continued",
+]
+
+[[mutation]]
+name = "finished-never"
+file = "src/heretic/main.py"
+old = '''
+            if count_complete_trials(study) == settings.n_trials:
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+]
+
+[[mutation]]
+name = "finished-inverted"
+file = "src/heretic/main.py"
+old = '''
+            if count_complete_trials(study) == settings.n_trials:
+'''
+new = '''
+            if count_complete_trials(study) != settings.n_trials:
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+    "test_checkpoint_state.CheckpointStateTests.test_failed_trial_does_not_count",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_last_trial_does_not_finish_the_study",
+    "test_checkpoint_state.CheckpointStateTests.test_interrupted_run_can_be_continued",
+]
+
+[[mutation]]
+name = "additional-trials-added-to-every-trial"
+file = "src/heretic/main.py"
+old = "count_complete_trials(study) + n_additional_trials"
+new = "len(study.trials) + n_additional_trials"
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+]
+
+[[mutation]]
+name = "additional-trials-less-every-trial"
+file = "src/heretic/main.py"
+old = '''
+                    run_trials(n_additional_trials)
+'''
+new = '''
+                    run_trials(settings.n_trials - len(study.trials))
+'''
+tests = [
+    "test_checkpoint_state.CheckpointStateTests.test_additional_trials_are_added_to_the_completed_ones",
+]

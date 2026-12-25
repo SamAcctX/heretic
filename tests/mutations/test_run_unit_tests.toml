@@ -1,6 +1,1338 @@
 # Mutations that tests/test_run_unit_tests.py catches. See tests/replay_mutations.py.
 
 [[mutation]]
+name = "summary-of-one-test-not-read"
+file = "tests/run_unit_tests.py"
+old = 'r"^Ran (\d+) tests? in .*\n\n"'
+new = 'r"^Ran (\d+) tests in .*\n\n"'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "failures-and-errors-not-found"
+file = "tests/run_unit_tests.py"
+old = 'r"^Ran (\d+) tests? in .*\n\n"'
+new = 'r"^Ran (\d+) tests? in .*\n"'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "failures-not-read"
+file = "tests/run_unit_tests.py"
+old = '(?:failures=(\d+))?'
+new = '(?:failures=\d+)?()'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "errors-not-read"
+file = "tests/run_unit_tests.py"
+old = '(?:errors=(\d+))?)?'
+new = '(?:errors=\d+)?())?'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "failures-read-only-before-errors"
+file = "tests/run_unit_tests.py"
+old = '(?:failures=(\d+))?(?:, )?'
+new = '(?:failures=(\d+))?(?:, )'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "passed-inverted"
+file = "tests/run_unit_tests.py"
+old = 'return self.verdict == "PASS"'
+new = 'return self.verdict != "PASS"'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "verdict-not-padded"
+file = "tests/run_unit_tests.py"
+old = "{self.verdict:<7}"
+new = "{self.verdict}"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "failures-and-errors-swapped"
+file = "tests/run_unit_tests.py"
+old = "{self.failures} failures, {self.errors} errors, "
+new = "{self.errors} failures, {self.failures} errors, "
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "seconds-since-runner-start"
+file = "tests/run_unit_tests.py"
+old = '''
+def run_file(
+    file: Path,
+    directory: Path,
+    environment: dict[str, str],
+    time_limit: float,
+) -> Result:
+    started = time.monotonic()
+'''
+new = '''
+STARTED = time.monotonic()
+
+
+def run_file(
+    file: Path,
+    directory: Path,
+    environment: dict[str, str],
+    time_limit: float,
+) -> Result:
+    started = STARTED
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_seconds_of_a_file_are_its_own",
+]
+
+[[mutation]]
+name = "python-from-path"
+file = "tests/run_unit_tests.py"
+old = '*(sys.executable, "-m", "unittest", "discover", "-v"),'
+new = '*("python", "-m", "unittest", "discover", "-v"),'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_stopped_file_takes_its_processes_with_it",
+]
+
+[[mutation]]
+name = "test-names-not-printed"
+file = "tests/run_unit_tests.py"
+old = '*(sys.executable, "-m", "unittest", "discover", "-v"),'
+new = '*(sys.executable, "-m", "unittest", "discover"),'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+]
+
+[[mutation]]
+name = "every-file-in-every-process"
+file = "tests/run_unit_tests.py"
+old = '*("-s", directory, "-p", file.name),'
+new = '*("-s", directory, "-p", "test_*.py"),'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_stopped_file_takes_its_processes_with_it",
+]
+
+[[mutation]]
+name = "start-folder-not-given"
+file = "tests/run_unit_tests.py"
+old = '*("-s", directory, "-p", file.name),'
+new = '*("-p", file.name),'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_stopped_file_takes_its_processes_with_it",
+]
+
+[[mutation]]
+name = "environment-not-passed"
+file = "tests/run_unit_tests.py"
+old = '''
+        env=environment,
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+]
+
+[[mutation]]
+name = "standard-input-inherited"
+file = "tests/run_unit_tests.py"
+old = '''
+        stdin=subprocess.DEVNULL,
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "standard-error-not-captured-in-run-unit-tests"
+file = "tests/run_unit_tests.py"
+old = '''
+        stderr=subprocess.STDOUT,
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+]
+
+[[mutation]]
+name = "undecodable-output-crashes"
+file = "tests/run_unit_tests.py"
+old = '''
+        errors="replace",
+'''
+new = '''
+        text=True,
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "no-process-group"
+file = "tests/run_unit_tests.py"
+old = '''
+        start_new_session=True,
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_stopped_file_takes_its_processes_with_it",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "output-of-a-stopped-file-lost"
+file = "tests/run_unit_tests.py"
+old = '''
+        os.killpg(process.pid, signal.SIGKILL)
+        output, _ = process.communicate()
+'''
+new = '''
+        os.killpg(process.pid, signal.SIGKILL)
+        output = ""
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "only-the-file-stopped"
+file = "tests/run_unit_tests.py"
+old = "os.killpg(process.pid, signal.SIGKILL)"
+new = "process.kill()"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_stopped_file_takes_its_processes_with_it",
+]
+
+[[mutation]]
+name = "stopped-with-sigterm"
+file = "tests/run_unit_tests.py"
+old = "signal.SIGKILL"
+new = "signal.SIGTERM"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "timeout-not-recorded"
+file = "tests/run_unit_tests.py"
+old = '''
+        timed_out = True
+'''
+new = '''
+        timed_out = False
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "first-summary-read"
+file = "tests/run_unit_tests.py"
+old = '[("", "", "")])[-1]'
+new = '[("", "", "")])[0]'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "output-without-summary-crashes"
+file = "tests/run_unit_tests.py"
+old = '(summaries or [("", "", "")])[-1]'
+new = "summaries[-1]"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "timeout-verdict-dropped"
+file = "tests/run_unit_tests.py"
+old = '''
+    if timed_out:
+'''
+new = '''
+    if False:
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "exit-status-not-counted"
+file = "tests/run_unit_tests.py"
+old = '''
+    elif process.returncode != 0 or tests == 0:
+'''
+new = '''
+    elif tests == 0:
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "negative-status-passes"
+file = "tests/run_unit_tests.py"
+old = '''
+    elif process.returncode != 0 or tests == 0:
+'''
+new = '''
+    elif process.returncode > 0 or tests == 0:
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "one-test-counts-as-none"
+file = "tests/run_unit_tests.py"
+old = '''
+    elif process.returncode != 0 or tests == 0:
+'''
+new = '''
+    elif process.returncode != 0 or tests <= 1:
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "no-tests-counted-as-passed"
+file = "tests/run_unit_tests.py"
+old = '''
+    elif process.returncode != 0 or tests == 0:
+'''
+new = '''
+    elif process.returncode != 0:
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "fails-only-without-tests-and-with-a-status"
+file = "tests/run_unit_tests.py"
+old = "process.returncode != 0 or tests == 0"
+new = "process.returncode != 0 and tests == 0"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "path-from-the-tests-folder"
+file = "tests/run_unit_tests.py"
+old = "str(file.relative_to(directory.parent))"
+new = "str(file.relative_to(directory))"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "exit-status-not-reported"
+file = "tests/run_unit_tests.py"
+old = '''
+        process.returncode,
+'''
+new = '''
+        0,
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "seconds-not-measured"
+file = "tests/run_unit_tests.py"
+old = '''
+        time.monotonic() - started,
+'''
+new = '''
+        0.0,
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+]
+
+[[mutation]]
+name = "folder-required"
+file = "tests/run_unit_tests.py"
+old = '''
+        nargs="?",
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "folder-not-a-path"
+file = "tests/run_unit_tests.py"
+old = '''
+        type=Path,
+        default=Path(__file__).parent,
+'''
+new = '''
+        default=Path(__file__).parent,
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_stopped_file_takes_its_processes_with_it",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "default-folder-wrong"
+file = "tests/run_unit_tests.py"
+old = "default=Path(__file__).parent,"
+new = "default=Path(__file__).parent.parent,"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "jobs-taken-as-text"
+file = "tests/run_unit_tests.py"
+old = '''
+        type=int,
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_stopped_file_takes_its_processes_with_it",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "default-jobs-constant"
+file = "tests/run_unit_tests.py"
+old = "default=os.cpu_count(),"
+new = "default=2,"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+]
+
+[[mutation]]
+name = "time-limit-taken-as-text"
+file = "tests/run_unit_tests.py"
+old = '''
+        type=float,
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_stopped_file_takes_its_processes_with_it",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "default-time-limit-changed"
+file = "tests/run_unit_tests.py"
+old = "default=1200,"
+new = "default=12000,"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_default_time_limit",
+]
+
+[[mutation]]
+name = "jobs-0-accepted"
+file = "tests/run_unit_tests.py"
+old = "if arguments.jobs < 1:"
+new = "if arguments.jobs < 0:"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "jobs-negative-accepted"
+file = "tests/run_unit_tests.py"
+old = "if arguments.jobs < 1:"
+new = "if arguments.jobs == 0:"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "time-limit-0-accepted"
+file = "tests/run_unit_tests.py"
+old = "if not 0 < arguments.time_limit <= 86400:"
+new = "if not 0 <= arguments.time_limit <= 86400:"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "time-limit-nan-accepted"
+file = "tests/run_unit_tests.py"
+old = "if not 0 < arguments.time_limit <= 86400:"
+new = "if arguments.time_limit <= 0 or arguments.time_limit > 86400:"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "time-limit-negative-accepted"
+file = "tests/run_unit_tests.py"
+old = "if not 0 < arguments.time_limit <= 86400:"
+new = "if arguments.time_limit == 0 or not arguments.time_limit <= 86400:"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "time-limit-unbounded"
+file = "tests/run_unit_tests.py"
+old = "if not 0 < arguments.time_limit <= 86400:"
+new = "if not 0 < arguments.time_limit:"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "time-limit-above-a-day-accepted"
+file = "tests/run_unit_tests.py"
+old = "if not 0 < arguments.time_limit <= 86400:"
+new = "if not 0 < arguments.time_limit <= 86401:"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "time-limit-of-a-day-refused"
+file = "tests/run_unit_tests.py"
+old = "if not 0 < arguments.time_limit <= 86400:"
+new = "if not 0 < arguments.time_limit < 86400:"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "folder-not-resolved"
+file = "tests/run_unit_tests.py"
+old = "directory = arguments.directory.resolve()"
+new = "directory = arguments.directory"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "subfolders-not-searched"
+file = "tests/run_unit_tests.py"
+old = 'directory.rglob("test_*.py")'
+new = 'directory.glob("test_*.py")'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "every-python-file-run"
+file = "tests/run_unit_tests.py"
+old = 'directory.rglob("test_*.py")'
+new = 'directory.rglob("*.py")'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+]
+
+[[mutation]]
+name = "process-starting-files-last"
+file = "tests/run_unit_tests.py"
+old = 'not re.search(b"run_heretic|subprocess", file.read_bytes()),'
+new = 'bool(re.search(b"run_heretic|subprocess", file.read_bytes())),'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+]
+
+[[mutation]]
+name = "run-heretic-files-not-first"
+file = "tests/run_unit_tests.py"
+old = 'b"run_heretic|subprocess"'
+new = 'b"subprocess"'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+]
+
+[[mutation]]
+name = "subprocess-files-not-first"
+file = "tests/run_unit_tests.py"
+old = 'b"run_heretic|subprocess"'
+new = 'b"run_heretic"'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+]
+
+[[mutation]]
+name = "smallest-first"
+file = "tests/run_unit_tests.py"
+old = '''
+            -file.stat().st_size,
+'''
+new = '''
+            file.stat().st_size,
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "size-ignored"
+file = "tests/run_unit_tests.py"
+old = '''
+            -file.stat().st_size,
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+]
+
+[[mutation]]
+name = "same-size-in-listing-order"
+file = "tests/run_unit_tests.py"
+old = '''
+            -file.stat().st_size,
+            file,
+'''
+new = '''
+            -file.stat().st_size,
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "same-names-without-their-folders"
+file = "tests/run_unit_tests.py"
+old = "str(file.relative_to(directory)) for file in files if names.count(file.name) > 1"
+new = "file.name for file in files if names.count(file.name) > 1"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "pairs-of-names-accepted"
+file = "tests/run_unit_tests.py"
+old = "if names.count(file.name) > 1"
+new = "if names.count(file.name) > 2"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "unique-names-refused"
+file = "tests/run_unit_tests.py"
+old = "if names.count(file.name) > 1"
+new = "if names.count(file.name) > 0"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_stopped_file_takes_its_processes_with_it",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "no-test-file-accepted"
+file = "tests/run_unit_tests.py"
+old = '''
+    if not files:
+        sys.exit(f"No test file (test_*.py) was found in {directory}.")
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "same-names-accepted"
+file = "tests/run_unit_tests.py"
+old = '''
+    if same_name:
+'''
+new = '''
+    if False:
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_refused_runs",
+]
+
+[[mutation]]
+name = "jobs-ignored"
+file = "tests/run_unit_tests.py"
+old = "ThreadPoolExecutor(max_workers=arguments.jobs)"
+new = "ThreadPoolExecutor()"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+]
+
+[[mutation]]
+name = "one-file-at-a-time"
+file = "tests/run_unit_tests.py"
+old = "ThreadPoolExecutor(max_workers=arguments.jobs)"
+new = "ThreadPoolExecutor(max_workers=1)"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "slot-files-not-created"
+file = "tests/run_unit_tests.py"
+old = '''
+        for number in range(arguments.jobs):
+            Path(slots, str(number)).touch()
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "one-slot-only"
+file = "tests/run_unit_tests.py"
+old = "range(arguments.jobs)"
+new = "range(1)"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "environment-replaced"
+file = "tests/run_unit_tests.py"
+old = "os.environ | {SLOTS_VARIABLE: slots}"
+new = "{SLOTS_VARIABLE: slots}"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "outer-slots-win"
+file = "tests/run_unit_tests.py"
+old = "environment = os.environ | {SLOTS_VARIABLE: slots}"
+new = "environment = {SLOTS_VARIABLE: slots} | os.environ"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+]
+
+[[mutation]]
+name = "lines-in-starting-order"
+file = "tests/run_unit_tests.py"
+old = '''
+        for run in as_completed(
+            [
+                pool.submit(
+                    run_file, file, directory, environment, arguments.time_limit
+                )
+                for file in files
+            ]
+        ):
+'''
+new = '''
+        for run in iter(
+            [
+                pool.submit(
+                    run_file, file, directory, environment, arguments.time_limit
+                )
+                for file in files
+            ]
+        ):
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "lines-not-flushed"
+file = "tests/run_unit_tests.py"
+old = "print(results[-1].line(), flush=True)"
+new = "print(results[-1].line())"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "report-in-finishing-order"
+file = "tests/run_unit_tests.py"
+old = "results.sort(key=lambda result: (not result.passed, result.file))"
+new = "results.sort(key=lambda result: not result.passed)"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "failed-files-first"
+file = "tests/run_unit_tests.py"
+old = "(not result.passed, result.file)"
+new = "(result.passed, result.file)"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "passed-files-counted"
+file = "tests/run_unit_tests.py"
+old = "failed = [result for result in results if not result.passed]"
+new = "failed = [result for result in results if result.passed]"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+]
+
+[[mutation]]
+name = "token-constant"
+file = "tests/run_unit_tests.py"
+old = "token = secrets.token_hex()"
+new = 'token = "token"'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "failed-files-folded"
+file = "tests/run_unit_tests.py"
+old = '''
+        if result.passed:
+            print(f"::group::'''
+new = '''
+        if True:
+            print(f"::group::'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+]
+
+[[mutation]]
+name = "annotation-without-file"
+file = "tests/run_unit_tests.py"
+old = "::error file={result.file},title=Unit tests::"
+new = "::error title=Unit tests::"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+]
+
+[[mutation]]
+name = "commands-not-stopped"
+file = "tests/run_unit_tests.py"
+old = '''
+        print(f"::stop-commands::{token}")
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "output-not-printed"
+file = "tests/run_unit_tests.py"
+old = '''
+        print(result.output.rstrip("\n"))
+'''
+new = '''
+        print()
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+]
+
+[[mutation]]
+name = "commands-not-resumed"
+file = "tests/run_unit_tests.py"
+old = '''
+        print(f"::{token}::")
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+]
+
+[[mutation]]
+name = "group-not-closed"
+file = "tests/run_unit_tests.py"
+old = '''
+        if result.passed:
+            print("::endgroup::")
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+]
+
+[[mutation]]
+name = "failed-files-in-a-group-end"
+file = "tests/run_unit_tests.py"
+old = '''
+        if result.passed:
+            print("::endgroup::")
+'''
+new = '''
+        if True:
+            print("::endgroup::")
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+]
+
+[[mutation]]
+name = "lines-not-repeated"
+file = "tests/run_unit_tests.py"
+old = '''
+    for result in results:
+        print(result.line())
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+]
+
+[[mutation]]
+name = "command-for-every-file"
+file = "tests/run_unit_tests.py"
+old = '''
+    for result in failed:
+        print(
+            "To run it alone: "'''
+new = '''
+    for result in results:
+        print(
+            "To run it alone: "'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+]
+
+[[mutation]]
+name = "command-without-v"
+file = "tests/run_unit_tests.py"
+old = '*("python", "-m", "unittest", "discover", "-v"),'
+new = '*("python", "-m", "unittest", "discover"),'
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "command-with-absolute-folder"
+file = "tests/run_unit_tests.py"
+old = "os.path.relpath(directory)"
+new = "str(directory)"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "command-with-the-path"
+file = "tests/run_unit_tests.py"
+old = "Path(result.file).name"
+new = "result.file"
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "count-not-printed"
+file = "tests/run_unit_tests.py"
+old = '''
+    print(f"{len(failed)} of {len(results)} unit test files failed.")
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
+]
+
+[[mutation]]
+name = "exit-status-0"
+file = "tests/run_unit_tests.py"
+old = '''
+    return 1 if failed else 0
+'''
+new = '''
+    return 0
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+]
+
+[[mutation]]
+name = "exit-1-only-if-two-failed"
+file = "tests/run_unit_tests.py"
+old = '''
+    return 1 if failed else 0
+'''
+new = '''
+    return 1 if len(failed) > 1 else 0
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+]
+
+[[mutation]]
+name = "exit-status-not-passed-on"
+file = "tests/run_unit_tests.py"
+old = '''
+    sys.exit(main())
+'''
+new = '''
+    main()
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+]
+
+[[mutation]]
+name = "no-second-look-for-a-slot"
+file = "tests/heretic_cli.py"
+old = '''
+    while True:
+        for slot in Path(folder).iterdir():'''
+new = '''
+    if True:
+        for slot in Path(folder).iterdir():'''
+tests = [
+    "test_run_unit_tests.HereticSlotTests.test_run_waits_for_a_free_slot",
+]
+
+[[mutation]]
+name = "slot-kept-after-a-failed-run"
+file = "tests/heretic_cli.py"
+old = '''
+            with open(slot, "rb") as file:
+                try:
+                    fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    continue
+
+                yield
+                return
+'''
+new = '''
+            file = open(slot, "rb")
+            vars(heretic_slot).setdefault("opened", []).append(file)
+
+            if True:
+                try:
+                    fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    file.close()
+                    continue
+
+                yield
+                file.close()
+                return
+'''
+tests = [
+    "test_run_unit_tests.HereticSlotTests.test_failed_run_frees_its_slot",
+]
+
+[[mutation]]
+name = "slot-lock-shared"
+file = "tests/heretic_cli.py"
+old = "fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)"
+new = "fcntl.flock(file, fcntl.LOCK_SH | fcntl.LOCK_NB)"
+tests = [
+    "test_run_unit_tests.HereticSlotTests.test_run_waits_for_a_free_slot",
+]
+
+[[mutation]]
+name = "slot-lock-blocking"
+file = "tests/heretic_cli.py"
+old = "fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)"
+new = "fcntl.flock(file, fcntl.LOCK_EX)"
+tests = [
+    "test_run_unit_tests.HereticSlotTests.test_any_free_slot_is_taken",
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "taken-slot-used"
+file = "tests/heretic_cli.py"
+old = '''
+                except BlockingIOError:
+                    continue
+'''
+new = '''
+                except BlockingIOError:
+                    pass
+'''
+tests = [
+    "test_run_unit_tests.HereticSlotTests.test_any_free_slot_is_taken",
+    "test_run_unit_tests.HereticSlotTests.test_run_waits_for_a_free_slot",
+]
+
+[[mutation]]
+name = "slot-not-taken"
+file = "tests/heretic_cli.py"
+old = '''
+            heretic_slot(),
+'''
+new = ""
+tests = [
+    "test_run_unit_tests.HereticSlotTests.test_run_waits_for_a_free_slot",
+]
+
+[[mutation]]
+name = "slot-taken-after-the-start"
+file = "tests/heretic_cli.py"
+old = '''
+            heretic_slot(),
+            subprocess.Popen(
+                [HERETIC, *arguments],
+                cwd=directory,
+                env=heretic_environment(
+                    hub_home=directory / "huggingface" if hub else None
+                )
+                | dict(environment),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                encoding="utf-8",
+            ) as process,
+'''
+new = '''
+            subprocess.Popen(
+                [HERETIC, *arguments],
+                cwd=directory,
+                env=heretic_environment(
+                    hub_home=directory / "huggingface" if hub else None
+                )
+                | dict(environment),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                encoding="utf-8",
+            ) as process,
+            heretic_slot(),
+'''
+tests = [
+    "test_run_unit_tests.HereticSlotTests.test_run_waits_for_a_free_slot",
+]
+
+[[mutation]]
 name = "exclude-not-applied"
 file = "tests/run_unit_tests.py"
 old = '''

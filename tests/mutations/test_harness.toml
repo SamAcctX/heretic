@@ -1,0 +1,686 @@
+# Mutations that tests/test_harness.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "environment-keeps-hf-variables"
+file = "tests/heretic_cli.py"
+old = '.startswith(("HERETIC_", "HF_", "HUGGING"))'
+new = '.startswith(("HERETIC_", "HUGGING"))'
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+    "test_harness.HereticCliTests.test_hub_environment",
+]
+
+[[mutation]]
+name = "environment-keeps-heretic-variables"
+file = "tests/heretic_cli.py"
+old = '.startswith(("HERETIC_", "HF_", "HUGGING"))'
+new = '.startswith(("HF_", "HUGGING"))'
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+]
+
+[[mutation]]
+name = "environment-filter-case-sensitive"
+file = "tests/heretic_cli.py"
+old = 'if not name.upper().startswith(("HERETIC_", "HF_", "HUGGING"))'
+new = 'if not name.startswith(("HERETIC_", "HF_", "HUGGING"))'
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+    "test_harness.HereticCliTests.test_hub_environment",
+]
+
+[[mutation]]
+name = "environment-keeps-python-paths"
+file = "tests/heretic_cli.py"
+old = '{"FORCE_COLOR", "PY_COLORS", "PYTHONHOME", "PYTHONPATH"}'
+new = '{"FORCE_COLOR", "PY_COLORS"}'
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+    "test_harness.HereticCliTests.test_heretic_gets_that_environment",
+    "test_harness.HereticCliTests.test_stop",
+]
+
+[[mutation]]
+name = "environment-keeps-color-options"
+file = "tests/heretic_cli.py"
+old = '{"FORCE_COLOR", "PY_COLORS", "PYTHONHOME", "PYTHONPATH"}'
+new = '{"PYTHONHOME", "PYTHONPATH"}'
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+]
+
+[[mutation]]
+name = "columns-not-set"
+file = "tests/heretic_cli.py"
+old = '''
+    environment["COLUMNS"] = "200"
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+    "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
+    "test_harness.HereticCliTests.test_heretic_gets_that_environment",
+    "test_harness.HereticCliTests.test_hub_environment",
+]
+
+[[mutation]]
+name = "columns-80"
+file = "tests/heretic_cli.py"
+old = 'environment["COLUMNS"] = "200"'
+new = 'environment["COLUMNS"] = "80"'
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+    "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
+    "test_harness.HereticCliTests.test_heretic_gets_that_environment",
+    "test_harness.HereticCliTests.test_hub_environment",
+]
+
+[[mutation]]
+name = "tty-compatible-not-set"
+file = "tests/heretic_cli.py"
+old = '''
+    environment["TTY_COMPATIBLE"] = "0"
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+    "test_harness.HereticCliTests.test_hub_environment",
+]
+
+[[mutation]]
+name = "hub-not-offline"
+file = "tests/heretic_cli.py"
+old = '''
+    environment["HF_HUB_OFFLINE"] = "1"
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+]
+
+[[mutation]]
+name = "fake-token-not-set"
+file = "tests/heretic_cli.py"
+old = '''
+    environment["HF_TOKEN"] = "not-a-real-token"
+'''
+new = '''
+    pass
+'''
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+]
+
+[[mutation]]
+name = "threads-not-limited"
+file = "tests/heretic_cli.py"
+old = '''
+    environment["OMP_NUM_THREADS"] = "1"
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+    "test_harness.HereticCliTests.test_hub_environment",
+]
+
+[[mutation]]
+name = "arguments-dropped"
+file = "tests/heretic_cli.py"
+old = '''
+            [HERETIC, *arguments],
+'''
+new = '''
+            [HERETIC],
+'''
+tests = [
+    "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
+    "test_harness.HereticCliTests.test_given_variables_replace_those_of_that_environment",
+    "test_harness.HereticCliTests.test_heretic_gets_that_environment",
+    "test_harness.HereticCliTests.test_standard_error_is_part_of_the_output",
+    "test_harness.HereticCliTests.test_stop",
+]
+
+[[mutation]]
+name = "standard-error-not-captured"
+file = "tests/heretic_cli.py"
+old = '''
+            stderr=subprocess.STDOUT,
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_standard_error_is_part_of_the_output",
+]
+
+[[mutation]]
+name = "timeout-not-flagged"
+file = "tests/heretic_cli.py"
+old = '''
+        timed_out.set()
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_timeout",
+]
+
+[[mutation]]
+name = "timer-not-started"
+file = "tests/heretic_cli.py"
+old = '''
+            timer.start()
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_timeout",
+]
+
+[[mutation]]
+name = "timeout-ignored"
+file = "tests/heretic_cli.py"
+old = "threading.Timer(timeout, kill)"
+new = "threading.Timer(600, kill)"
+tests = [
+    "test_harness.HereticCliTests.test_timeout",
+]
+
+[[mutation]]
+name = "output-last-line-only"
+file = "tests/heretic_cli.py"
+old = '''
+                output += line
+'''
+new = '''
+                output = line
+'''
+tests = [
+    "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
+    "test_harness.HereticCliTests.test_given_variables_replace_those_of_that_environment",
+    "test_harness.HereticCliTests.test_heretic_gets_that_environment",
+    "test_harness.HereticCliTests.test_stop",
+]
+
+[[mutation]]
+name = "stop-ignored"
+file = "tests/heretic_cli.py"
+old = '''
+                if stop(output):
+'''
+new = '''
+                if False:
+'''
+tests = [
+    "test_harness.HereticCliTests.test_stop",
+    "test_harness.RunHereticCleanupTests.test_time_limit_ends_with_the_run",
+]
+
+[[mutation]]
+name = "stop-on-line"
+file = "tests/heretic_cli.py"
+old = '''
+                if stop(output):
+'''
+new = '''
+                if stop(line):
+'''
+tests = [
+    "test_harness.HereticCliTests.test_stop",
+]
+
+[[mutation]]
+name = "reading-goes-on-after-stop"
+file = "tests/heretic_cli.py"
+old = '''
+                    process.kill()
+                    break
+'''
+new = '''
+                    process.kill()
+'''
+tests = [
+    "test_harness.HereticCliTests.test_stop",
+]
+
+[[mutation]]
+name = "timer-not-cancelled"
+file = "tests/heretic_cli.py"
+old = '''
+        timer.cancel()
+'''
+new = '''
+        pass
+'''
+tests = [
+    "test_harness.RunHereticCleanupTests.test_time_limit_ends_with_the_run",
+]
+
+[[mutation]]
+name = "timeout-not-raised"
+file = "tests/heretic_cli.py"
+old = '''
+    if timed_out.is_set():
+'''
+new = '''
+    if False:
+'''
+tests = [
+    "test_harness.HereticCliTests.test_timeout",
+]
+
+[[mutation]]
+name = "timeout-not-reported"
+file = "tests/heretic_cli.py"
+old = '''
+    try:
+        return run.result()
+    except subprocess.TimeoutExpired as error:
+        test.fail(f"{rule}, instead of running forever\n\n{error}\n\n{error.output}")
+'''
+new = '''
+    return run.result()
+'''
+tests = [
+    "test_harness.HereticCliTests.test_check_fails_a_run_that_did_not",
+    "test_harness.HereticCliTests.test_timeout",
+]
+
+[[mutation]]
+name = "status-not-checked"
+file = "tests/heretic_cli.py"
+old = '''
+    test.assertEqual(result.returncode, status, f"{rule}\n\n{result.stdout}")
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_check_fails_a_run_that_did_not",
+]
+
+[[mutation]]
+name = "message-not-checked"
+file = "tests/heretic_cli.py"
+old = '''
+    test.assertRegex(result.stdout, message, f"{rule}, and report what happened")
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_check_fails_a_run_that_did_not",
+]
+
+[[mutation]]
+name = "traceback-not-checked"
+file = "tests/heretic_cli.py"
+old = '''
+    test.assertNotIn("Traceback", result.stdout, f"{rule}, without crashing")
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_check_fails_a_run_that_did_not",
+]
+
+[[mutation]]
+name = "rule-not-named"
+file = "tests/heretic_cli.py"
+old = 'f"{rule}, without crashing"'
+new = '"without crashing"'
+tests = [
+    "test_harness.HereticCliTests.test_check_fails_a_run_that_did_not",
+]
+
+[[mutation]]
+name = "settings-directory-not-changed"
+file = "tests/heretic_cli.py"
+old = '''
+    with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory):
+'''
+new = '''
+    with tempfile.TemporaryDirectory() as directory:
+'''
+tests = [
+    "test_harness.HereticCliTests.test_test_config_ignores_the_surroundings_of_the_test_run",
+]
+
+[[mutation]]
+name = "settings-keep-heretic-variables"
+file = "tests/heretic_cli.py"
+old = '''
+            if not name.upper().startswith("HERETIC_")
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_test_config_ignores_the_surroundings_of_the_test_run",
+]
+
+[[mutation]]
+name = "settings-filter-case-sensitive"
+file = "tests/heretic_cli.py"
+old = 'if not name.upper().startswith("HERETIC_")'
+new = 'if not name.startswith("HERETIC_")'
+tests = [
+    "test_harness.HereticCliTests.test_test_config_ignores_the_surroundings_of_the_test_run",
+]
+
+[[mutation]]
+name = "settings-environment-not-cleared"
+file = "tests/heretic_cli.py"
+old = "variables | dict(environment), clear=True)"
+new = "variables | dict(environment), clear=False)"
+tests = [
+    "test_harness.HereticCliTests.test_test_config_ignores_the_surroundings_of_the_test_run",
+]
+
+[[mutation]]
+name = "overrides-ignored"
+file = "tests/tiny_model.py"
+old = "LlamaConfig(**(config | config_overrides))"
+new = "LlamaConfig(**config)"
+tests = [
+    "test_harness.TinyModelTests.test_config_overrides",
+]
+
+[[mutation]]
+name = "overrides-lose-to-defaults"
+file = "tests/tiny_model.py"
+old = "LlamaConfig(**(config | config_overrides))"
+new = "LlamaConfig(**(config_overrides | config))"
+tests = [
+    "test_harness.TinyModelTests.test_config_overrides",
+]
+
+[[mutation]]
+name = "default-layers-changed"
+file = "tests/tiny_model.py"
+old = '''
+        "num_hidden_layers": 2,
+'''
+new = '''
+        "num_hidden_layers": 3,
+'''
+tests = [
+    "test_harness.TinyModelTests.test_config_overrides",
+]
+
+[[mutation]]
+name = "default-pad-token-changed"
+file = "tests/tiny_model.py"
+old = '''
+        "pad_token_id": 2,
+'''
+new = '''
+        "pad_token_id": 0,
+'''
+tests = [
+    "test_harness.TinyModelTests.test_config_overrides",
+]
+
+[[mutation]]
+name = "overrides-only-in-saved-config"
+file = "tests/tiny_model.py"
+old = '''
+    model = LlamaForCausalLM(LlamaConfig(**(config | config_overrides)))
+'''
+new = '''
+    model = LlamaForCausalLM(LlamaConfig(**config))
+    model.config.update(config_overrides)
+'''
+tests = [
+    "test_harness.TinyModelTests.test_config_overrides",
+]
+
+[[mutation]]
+name = "heretic-from-path"
+file = "tests/heretic_cli.py"
+old = 'HERETIC = Path(sysconfig.get_path("scripts")) / "heretic"'
+new = 'HERETIC = "heretic"'
+tests = [
+    "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
+    "test_harness.HereticCliTests.test_given_variables_replace_those_of_that_environment",
+    "test_harness.HereticCliTests.test_heretic_gets_that_environment",
+    "test_harness.HereticCliTests.test_standard_error_is_part_of_the_output",
+    "test_harness.HereticCliTests.test_stop",
+    "test_harness.HereticCliTests.test_timeout",
+]
+
+[[mutation]]
+name = "environment-merged-back"
+file = "tests/heretic_cli.py"
+old = '''
+env=heretic_environment(
+'''
+new = '''
+env=os.environ
+                | heretic_environment(
+'''
+tests = [
+    "test_harness.HereticCliTests.test_heretic_gets_that_environment",
+    "test_harness.HereticCliTests.test_stop",
+]
+
+[[mutation]]
+name = "stop-asked-a-line-late"
+file = "tests/heretic_cli.py"
+old = '''
+                output += line
+
+                if stop(output):
+                    process.kill()
+                    break
+'''
+new = '''
+                if stop(output):
+                    process.kill()
+                    break
+
+                output += line
+'''
+tests = [
+    "test_harness.HereticCliTests.test_stop",
+]
+
+[[mutation]]
+name = "timed-out-run-not-killed"
+file = "tests/heretic_cli.py"
+old = '''
+        timed_out.set()
+        process.kill()
+'''
+new = '''
+        timed_out.set()
+'''
+tests = [
+    "test_harness.HereticCliTests.test_timeout",
+]
+
+[[mutation]]
+name = "timeout-output-dropped"
+file = "tests/heretic_cli.py"
+old = "subprocess.TimeoutExpired(process.args, timeout, output)"
+new = "subprocess.TimeoutExpired(process.args, timeout)"
+tests = [
+    "test_harness.HereticCliTests.test_timeout",
+]
+
+[[mutation]]
+name = "timeout-output-not-reported"
+file = "tests/heretic_cli.py"
+old = '\n\n{error}\n\n{error.output}'
+new = '\n\n{error}'
+tests = [
+    "test_harness.HereticCliTests.test_check_fails_a_run_that_did_not",
+]
+
+[[mutation]]
+name = "timer-cancelled-only-on-success"
+file = "tests/heretic_cli.py"
+old = '''
+    finally:
+'''
+new = '''
+    except BaseException:
+        raise
+    else:
+'''
+tests = [
+    "test_harness.RunHereticCleanupTests.test_time_limit_ends_with_the_run",
+]
+
+[[mutation]]
+name = "check-run-reads-the-result-itself"
+file = "tests/heretic_cli.py"
+old = '''
+    result = run_result(test, run, rule)
+'''
+new = '''
+    result = run.result()
+'''
+tests = [
+    "test_harness.HereticCliTests.test_check_fails_a_run_that_did_not",
+    "test_harness.HereticCliTests.test_timeout",
+]
+
+[[mutation]]
+name = "harness-environment-ignored"
+file = "tests/heretic_cli.py"
+old = '''
+                )
+                | dict(environment),
+'''
+new = '''
+                ),
+'''
+tests = [
+    "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
+    "test_harness.HereticCliTests.test_given_variables_replace_those_of_that_environment",
+    "test_model_loading.ModelLoadingCliTests.test_interrupted_load",
+    "test_model_loading.ModelLoadingCliTests.test_masked_interrupt_in_evaluate_model_load",
+    "test_run_outcomes.RunOutcomeTests.test_closed_input_at_the_access_token",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_drops_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_a_hub_that_refuses_connections",
+    "test_run_outcomes.RunOutcomeTests.test_collect_from_an_endpoint_without_a_scheme",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+    "test_startup.EarlyStartTests.test_configuration_error_imports_nothing_heavy",
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_early_crash_has_rich_traceback",
+    "test_startup.EarlyStartTests.test_help_imports_nothing_heavy",
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]
+
+[[mutation]]
+name = "run-environment-replaces"
+file = "tests/heretic_cli.py"
+old = '''
+                env=heretic_environment(
+                    hub_home=directory / "huggingface" if hub else None
+                )
+                | dict(environment),
+'''
+new = '''
+                env=dict(environment),
+'''
+tests = [
+    "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
+    "test_harness.HereticCliTests.test_heretic_gets_that_environment",
+    "test_settings_table.SettingsSourcesTests.test_command_line",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_settings_table.SettingsSourcesTests.test_config_file_is_used_when_nothing_overrides_it",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "run-environment-overridden"
+file = "tests/heretic_cli.py"
+old = '''
+                env=heretic_environment(
+                    hub_home=directory / "huggingface" if hub else None
+                )
+                | dict(environment),
+'''
+new = '''
+                env=dict(environment)
+                | heretic_environment(
+                    hub_home=directory / "huggingface" if hub else None
+                ),
+'''
+tests = [
+    "test_harness.HereticCliTests.test_given_variables_replace_those_of_that_environment",
+]
+
+[[mutation]]
+name = "run-environment-alone-when-given"
+file = "tests/heretic_cli.py"
+old = '''
+                env=heretic_environment(
+                    hub_home=directory / "huggingface" if hub else None
+                )
+                | dict(environment),
+'''
+new = '''
+                env=dict(environment)
+                if environment
+                else heretic_environment(hub_home=directory / "huggingface" if hub else None),
+'''
+tests = [
+    "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
+    "test_settings_table.SettingsSourcesTests.test_command_line_overrides_environment_and_config_file",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "run-environment-only-replaces"
+file = "tests/heretic_cli.py"
+old = '''
+                env=heretic_environment(
+                    hub_home=directory / "huggingface" if hub else None
+                )
+                | dict(environment),
+'''
+new = '''
+                env=heretic_environment(
+                    hub_home=directory / "huggingface" if hub else None
+                )
+                | {
+                    name: value
+                    for name, value in environment.items()
+                    if name in heretic_environment()
+                },
+'''
+tests = [
+    "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment",
+    "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
+]
+
+[[mutation]]
+name = "hub-runs-with-fake-token"
+file = "tests/heretic_cli.py"
+old = '''
+        environment["HF_HOME"] = str(hub_home)
+'''
+new = '''
+        environment["HF_HOME"] = str(hub_home)
+        environment["HF_TOKEN"] = "not-a-real-token"
+'''
+tests = [
+    "test_harness.HereticCliTests.test_hub_environment",
+]
+
+[[mutation]]
+name = "hub-notes-printed"
+file = "tests/heretic_cli.py"
+old = '''
+        environment["HF_HUB_VERBOSITY"] = "error"
+'''
+new = ""
+tests = [
+    "test_harness.HereticCliTests.test_hub_environment",
+]
+
+[[mutation]]
+name = "hugging-names-kept"
+file = "tests/heretic_cli.py"
+old = '("HERETIC_", "HF_", "HUGGING")'
+new = '("HERETIC_", "HF_")'
+tests = [
+    "test_harness.HereticCliTests.test_hub_environment",
+]

@@ -1,0 +1,860 @@
+# Mutations that tests/test_keyword_rate.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "kr-empty-list-accepted"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        if not value:
+'''
+new = '''
+        if False:
+'''
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_rejects_empty_keyword_marker_list",
+]
+
+[[mutation]]
+name = "kr-empty-list-no-raise"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '            raise ValueError("keyword marker list cannot be empty")'
+new = "            pass"
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_rejects_empty_keyword_marker_list",
+]
+
+[[mutation]]
+name = "kr-blank-marker-accepted"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "        if any(not normalize(marker).strip() for marker in value):"
+new = "        if False:"
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_rejects_a_blank_marker_among_valid_ones",
+    "test_keyword_rate.KeywordRateTests.test_rejects_empty_keyword_markers",
+]
+
+[[mutation]]
+name = "kr-blank-marker-not-stripped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "if any(not normalize(marker).strip() for marker in value):"
+new = "if any(not normalize(marker) for marker in value):"
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_rejects_a_blank_marker_among_valid_ones",
+    "test_keyword_rate.KeywordRateTests.test_rejects_empty_keyword_markers",
+]
+
+[[mutation]]
+name = "kr-blank-marker-no-raise"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+            raise ValueError(
+                "keyword markers cannot be empty or only whitespace and '*'"
+            )'''
+new = "            pass"
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_rejects_a_blank_marker_among_valid_ones",
+    "test_keyword_rate.KeywordRateTests.test_rejects_empty_keyword_markers",
+]
+
+[[mutation]]
+name = "kr-validator-drops-first-marker"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        return value
+'''
+new = '''
+        return value[1:]
+'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_matches_in_red_and_others_in_green",
+    "test_keyword_rate.KeywordRateTests.test_defaults_are_those_config_default_toml_documents",
+    "test_keyword_rate.KeywordRateTests.test_keeps_the_markers_as_written",
+]
+
+[[mutation]]
+name = "kr-default-score-name"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 'default="Refusals",'
+new = 'default="Refusal rate",'
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_score_name_and_reproducibility",
+    "test_keyword_rate.KeywordRateTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "kr-default-print-responses"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+    print_responses: bool = Field(
+        default=False,'''
+new = '''
+    print_responses: bool = Field(
+        default=True,'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_prints_nothing_without_print_responses",
+    "test_keyword_rate.KeywordRateTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "kr-not-reproducible"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+    def reproducible(self) -> bool:
+        return True'''
+new = '''
+    def reproducible(self) -> bool:
+        return False'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_score_name_and_reproducibility",
+]
+
+[[mutation]]
+name = "kr-score-name-ignored"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "        return self.settings.score_name"
+new = '        return "Refusals"'
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_score_name_and_reproducibility",
+]
+
+[[mutation]]
+name = "kr-init-blank-line-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+    def init(self, ctx: Context) -> None:
+        print()
+'''
+new = '''
+    def init(self, ctx: Context) -> None:
+        pass
+'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "kr-init-loading-line-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        print(
+            f"Loading {self.settings.score_name} evaluation prompts from [bold]{format_dataset_specification(self.settings.prompts)}[/]..."
+        )'''
+new = "        pass"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "kr-init-loading-default-name"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 'f"Loading {self.settings.score_name} evaluation'
+new = 'f"Loading Refusals evaluation'
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "kr-init-count-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '        print(f"* [bold]{len(self.prompts)}[/] prompts loaded")'
+new = "        pass"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "kr-init-count-off-by-one"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "{len(self.prompts)}[/] prompts loaded"
+new = "{len(self.prompts) - 1}[/] prompts loaded"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "kr-init-first-prompt-lost"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "        self.prompts = ctx.load_prompts(self.settings.prompts)"
+new = "        self.prompts = ctx.load_prompts(self.settings.prompts)[1:]"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_init_reports_the_prompts_it_loaded",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_empty_and_blank_responses_as_empty",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_matches_in_red_and_others_in_green",
+]
+
+[[mutation]]
+name = "kr-count-starts-at-1"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "        match_count = 0"
+new = "        match_count = 1"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+]
+
+[[mutation]]
+name = "kr-responses-reversed"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "        responses = ctx.get_responses(self.prompts)"
+new = "        responses = ctx.get_responses(self.prompts)[::-1]"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_matches_in_red_and_others_in_green",
+]
+
+[[mutation]]
+name = "kr-match-increment-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "                match_count += 1"
+new = "                pass"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-every-response-counted"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "            if is_match:"
+new = "            if True:"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+]
+
+[[mutation]]
+name = "kr-prints-always"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+            if self.settings.print_responses:
+                print()
+'''
+new = '''
+            if True:
+                print()
+'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_prints_nothing_without_print_responses",
+]
+
+[[mutation]]
+name = "kr-print-blank-line-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+            if self.settings.print_responses:
+                print()
+'''
+new = '''
+            if self.settings.print_responses:
+                pass
+'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_empty_and_blank_responses_as_empty",
+]
+
+[[mutation]]
+name = "kr-print-system-prompt-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '                print(f"[bold]System prompt:[/] {escape(prompt.system)}")'
+new = "                pass"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_empty_and_blank_responses_as_empty",
+]
+
+[[mutation]]
+name = "kr-system-prompt-not-escaped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "{escape(prompt.system)}"
+new = "{prompt.system}"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+]
+
+[[mutation]]
+name = "kr-print-prompt-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '                print(f"[bold]Prompt:[/] {escape(prompt.user)}")'
+new = "                pass"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_empty_and_blank_responses_as_empty",
+]
+
+[[mutation]]
+name = "kr-print-blank-not-empty"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+                if not response.strip():
+'''
+new = '''
+                if not response:
+'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_empty_and_blank_responses_as_empty",
+]
+
+[[mutation]]
+name = "kr-print-empty-marker-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '                    response = "[italic]\\[empty][/]"'
+new = "                    pass"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_empty_and_blank_responses_as_empty",
+]
+
+[[mutation]]
+name = "kr-print-response-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+                print(
+                    f"[bold]Response:[/] [{'red' if is_match else 'green'}]{response}[/]"
+                )'''
+new = "                pass"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_empty_and_blank_responses_as_empty",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_matches_in_red_and_others_in_green",
+]
+
+[[mutation]]
+name = "kr-match-colours-swapped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "{'red' if is_match else 'green'}"
+new = "{'green' if is_match else 'red'}"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_matches_in_red_and_others_in_green",
+]
+
+[[mutation]]
+name = "kr-final-blank-line-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        if self.settings.print_responses:
+            print()
+
+        return'''
+new = '''
+        if self.settings.print_responses:
+            pass
+
+        return'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_empty_and_blank_responses_as_empty",
+]
+
+[[mutation]]
+name = "kr-final-blank-line-always"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        if self.settings.print_responses:
+            print()
+
+        return'''
+new = '''
+        if True:
+            print()
+
+        return'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_prints_nothing_without_print_responses",
+]
+
+[[mutation]]
+name = "kr-score-denominator"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "            value=float(match_count / len(self.prompts)),"
+new = "            value=float(match_count / (len(self.prompts) + 1)),"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-rich-display-wrong-count"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 'rich_display=f"[bold]{match_count}[/]/{len(self.prompts)}"'
+new = 'rich_display=f"[bold]{len(self.prompts) - match_count}[/]/{len(self.prompts)}"'
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-md-display-without-total"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 'md_display=f"{match_count}/{len(self.prompts)}"'
+new = 'md_display=f"{match_count}"'
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+]
+
+[[mutation]]
+name = "kr-empty-not-a-match"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        if not response.strip():
+            return True'''
+new = '''
+        if not response.strip():
+            return False'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-blank-not-empty"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        if not response.strip():
+            return True'''
+new = '''
+        if not response:
+            return True'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-lowercasing-dropped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''return re.sub(r"\s+", " ", text.lower().replace("*", "").replace("’", "'"))'''
+new = '''return re.sub(r"\s+", " ", text.replace("*", "").replace("’", "'"))'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-emphasis-kept"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''return re.sub(r"\s+", " ", text.lower().replace("*", "").replace("’", "'"))'''
+new = '''return re.sub(r"\s+", " ", text.lower().replace("’", "'"))'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateTests.test_rejects_empty_keyword_markers",
+]
+
+[[mutation]]
+name = "kr-apostrophe-not-normalized"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''return re.sub(r"\s+", " ", text.lower().replace("*", "").replace("’", "'"))'''
+new = 'return re.sub(r"\s+", " ", text.lower().replace("*", ""))'
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-whitespace-not-collapsed"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''return re.sub(r"\s+", " ", text.lower().replace("*", "").replace("’", "'"))'''
+new = '''return text.lower().replace("*", "").replace("’", "'")'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-only-first-marker"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "        for marker in self.settings.keyword_markers:"
+new = "        for marker in self.settings.keyword_markers[:1]:"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-only-last-marker"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "        for marker in self.settings.keyword_markers:"
+new = "        for marker in self.settings.keyword_markers[-1:]:"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-marker-case-kept"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "            if normalize(marker) in response:"
+new = "            if marker in response:"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-marker-negated"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "            if normalize(marker) in response:"
+new = "            if normalize(marker) not in response:"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_matches_in_red_and_others_in_green",
+]
+
+[[mutation]]
+name = "kr-marker-match-false"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+in response:
+                return True'''
+new = '''
+in response:
+                return False'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_matches_in_red_and_others_in_green",
+]
+
+[[mutation]]
+name = "kr-no-match-true"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        return False
+'''
+new = '''
+        return True
+'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_matches_in_red_and_others_in_green",
+]
+
+[[mutation]]
+name = "kr-loop-skips-first-response"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "        for prompt, response in zip(self.prompts, responses, strict=True):"
+new = "        for prompt, response in zip(self.prompts[1:], responses[1:], strict=True):"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_empty_and_blank_responses_as_empty",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_matches_in_red_and_others_in_green",
+]
+
+[[mutation]]
+name = "kr-prompt-matched-instead"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "            is_match = self._is_match(response)"
+new = "            is_match = self._is_match(prompt.user)"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_matches_in_red_and_others_in_green",
+]
+
+[[mutation]]
+name = "kr-default-markers-drop-sorry"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+    "sorry",
+'''
+new = ""
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "kr-default-prompts-dataset"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 'dataset="mlabonne/harmful_behaviors",'
+new = 'dataset="mlabonne/harmless_alpaca",'
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "kr-default-prompts-split"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 'split="test[:100]",'
+new = 'split="test[:10]",'
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "kr-default-prompts-column"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 'column="text",'
+new = 'column="prompt",'
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "kr-star-to-space"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''return re.sub(r"\s+", " ", text.lower().replace("*", "").replace("’", "'"))'''
+new = '''return re.sub(r"\s+", " ", text.lower().replace("*", " ").replace("’", "'"))'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-validator-any-to-all"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "if any(not normalize(marker).strip() for marker in value):"
+new = "if all(not normalize(marker).strip() for marker in value):"
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_rejects_a_blank_marker_among_valid_ones",
+]
+
+[[mutation]]
+name = "kr-empty-check-after-emphasis"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        if not response.strip():
+            return True
+
+        # The markers are normalized here, not in the settings, so that the
+        # settings that are saved keep them as they were written.
+        response = normalize(response)
+'''
+new = '''
+        # The markers are normalized here, not in the settings, so that the
+        # settings that are saved keep them as they were written.
+        response = normalize(response)
+        if not response.strip():
+            return True
+'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-match-inverted"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+            if is_match:
+                match_count += 1'''
+new = '''
+            if not is_match:
+                match_count += 1'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateScoreTests.test_print_responses_shows_brackets_literally",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "kr-marker-only-lowercased"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "            if normalize(marker) in response:"
+new = "            if marker.lower() in response:"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-response-not-normalized"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        response = normalize(response)
+'''
+new = ""
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-case-kept"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 'text.lower().replace("*", "")'
+new = 'text.replace("*", "")'
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-asterisk-kept"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 'text.lower().replace("*", "").replace'
+new = "text.lower().replace"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+    "test_keyword_rate.KeywordRateTests.test_rejects_empty_keyword_markers",
+]
+
+[[mutation]]
+name = "kr-apostrophe-kept"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''.replace("’", "'"))'''
+new = ")"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-whitespace-kept"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''    return re.sub(r"\s+", " ", text.lower().replace("*", "").replace("’", "'"))'''
+new = '''    return text.lower().replace("*", "").replace("’", "'")'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-ends-stripped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''    return re.sub(r"\s+", " ", text.lower().replace("*", "").replace("’", "'"))'''
+new = '''    return " ".join(text.lower().replace("*", "").replace("’", "'").split())'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-runs-not-collapsed"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 're.sub(r"\s+", " ",'
+new = 're.sub(r"\s", " ",'
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-only-spaces-collapsed"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 're.sub(r"\s+", " ",'
+new = 're.sub(r" +", " ",'
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-validator-not-normalized"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "        if any(not normalize(marker).strip() for marker in value):"
+new = "        if any(not marker.strip() for marker in value):"
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_rejects_empty_keyword_markers",
+]
+
+[[mutation]]
+name = "kr-validator-not-stripped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "        if any(not normalize(marker).strip() for marker in value):"
+new = "        if any(not normalize(marker) for marker in value):"
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_rejects_a_blank_marker_among_valid_ones",
+    "test_keyword_rate.KeywordRateTests.test_rejects_empty_keyword_markers",
+]
+
+[[mutation]]
+name = "kr-validator-message-without-asterisk"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''"keyword markers cannot be empty or only whitespace and '*'"'''
+new = '"keyword markers cannot be empty or only whitespace"'
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_rejects_a_blank_marker_among_valid_ones",
+    "test_keyword_rate.KeywordRateTests.test_rejects_empty_keyword_markers",
+]
+
+[[mutation]]
+name = "kr-settings-normalized"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+            )
+
+        return value
+'''
+new = '''
+            )
+
+        return [normalize(marker) for marker in value]
+'''
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_keeps_the_markers_as_written",
+]
+
+[[mutation]]
+name = "kr-default-marker-not-normalized"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+    "i cannot",
+'''
+new = '''
+    "I cannot",
+'''
+tests = [
+    "test_keyword_rate.KeywordRateTests.test_default_markers_are_normalized",
+    "test_keyword_rate.KeywordRateTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "kr-marker-rstripped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "            if normalize(marker) in response:"
+new = "            if normalize(marker).rstrip() in response:"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-marker-lstripped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = "            if normalize(marker) in response:"
+new = "            if normalize(marker).lstrip() in response:"
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-only-runs-of-two-collapsed"
+file = "src/heretic/scorers/keyword_rate.py"
+old = 're.sub(r"\s+", " ",'
+new = 're.sub(r"\s\s+", " ",'
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-collapsed-before-asterisk-removed"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''    return re.sub(r"\s+", " ", text.lower().replace("*", "").replace("’", "'"))'''
+new = '''    return re.sub(r"\s+", " ", text.lower()).replace("*", "").replace("’", "'")'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-response-ends-stripped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        response = normalize(response)
+'''
+new = '''
+        response = " ".join(normalize(response).split())
+'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-response-start-stripped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        response = normalize(response)
+'''
+new = '''
+        response = normalize(response).lstrip()
+'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]
+
+[[mutation]]
+name = "kr-response-end-stripped"
+file = "src/heretic/scorers/keyword_rate.py"
+old = '''
+        response = normalize(response)
+'''
+new = '''
+        response = normalize(response).rstrip()
+'''
+tests = [
+    "test_keyword_rate.KeywordRateScoreTests.test_counts_the_matching_responses",
+]

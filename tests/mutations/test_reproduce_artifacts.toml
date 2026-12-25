@@ -1,0 +1,1030 @@
+# Mutations that tests/test_reproduce_artifacts.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "fmt-type-check-inverted"
+file = "src/heretic/reproduce.py"
+old = '''
+    if "type" in metadata:
+        match metadata["type"]:'''
+new = '''
+    if "type" not in metadata:
+        match metadata["type"]:'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_any_difference_nothing_is_asked",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+    "test_reproduce_flow.VersionFormatTests.test_a_git_installation_names_its_repository_and_commit",
+    "test_reproduce_flow.VersionFormatTests.test_a_local_or_unknown_installation_never_matches_another",
+    "test_reproduce_flow.VersionFormatTests.test_a_pypi_installation_is_its_version",
+    "test_reproduce_flow.VersionFormatTests.test_another_type_is_rejected",
+]
+
+[[mutation]]
+name = "verify-inverted"
+file = "src/heretic/reproduce.py"
+old = "        if this != original:"
+new = "        if this == original:"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_any_difference_nothing_is_asked",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "sys-check-inverted"
+file = "src/heretic/reproduce.py"
+old = 'if "system" in reproduction_information:'
+new = 'if "system" not in reproduction_information:'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+]
+
+[[mutation]]
+name = "sys-python-original"
+file = "src/heretic/reproduce.py"
+old = 'system["python"]["version"],'
+new = 'system["python"].get("implementation"),'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "sys-os-this"
+file = "src/heretic/reproduce.py"
+old = '''
+platform.platform(),
+            system["os"]'''
+new = '''
+platform.system(),
+            system["os"]'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "sys-cpu-this"
+file = "src/heretic/reproduce.py"
+old = 'cpuinfo.get_cpu_info().get("brand_raw"),'
+new = 'cpuinfo.get_cpu_info().get("vendor_id_raw"),'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "req-this-torch-dropped"
+file = "src/heretic/reproduce.py"
+old = '    requirements["torch"] = torch.__version__'
+new = "    pass"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_any_difference_nothing_is_asked",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "req-original-torch-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+    original_requirements["torch"] = reproduction_information["environment"][
+        "pytorch_version"
+    ]'''
+new = "    pass"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_flow.EnvironmentCheckTests.test_each_heretic_is_compared_with_its_origin",
+    "test_reproduce_flow.EnvironmentCheckTests.test_packages_are_compared_by_name",
+    "test_reproduce_flow.EnvironmentCheckTests.test_the_chance_is_that_of_the_most_severe_mismatch",
+    "test_reproduce_flow.EnvironmentCheckTests.test_this_system_is_compared_with_the_original",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_any_difference_nothing_is_asked",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_system_information_only_the_packages_are_compared",
+    "test_reproduce_flow.ReproduceFlowTests.test_the_differences_are_listed_before_the_question",
+]
+
+[[mutation]]
+name = "header-always"
+file = "src/heretic/reproduce.py"
+old = '''
+    if system_mismatches or package_mismatches:
+        print()
+        print(
+            "[yellow]Your'''
+new = '''
+    if True:
+        print()
+        print(
+            "[yellow]Your'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_any_difference_nothing_is_asked",
+]
+
+[[mutation]]
+name = "no-mismatch-false"
+file = "src/heretic/reproduce.py"
+old = '''
+        # There are no mismatches at all, so there is nothing to confirm.
+        return True'''
+new = '''
+        # There are no mismatches at all, so there is nothing to confirm.
+        return False'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_flow.EnvironmentCheckTests.test_without_any_difference_nothing_is_asked",
+]
+
+[[mutation]]
+name = "intro-hf-inverted"
+file = "src/heretic/utils.py"
+old = '''
+    if is_hf_path(settings.model):
+        model_link'''
+new = '''
+    if not is_hf_path(settings.model):
+        model_link'''
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "intro-path-shown"
+file = "src/heretic/utils.py"
+old = '        model_link = "a model"'
+new = "        model_link = settings.model"
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+]
+
+[[mutation]]
+name = "intro-link-wrong"
+file = "src/heretic/utils.py"
+old = 'model_link = f"[{settings.model}](https://huggingface.co/{settings.model})"'
+new = 'model_link = f"[{settings.model}](https://hf.co/{settings.model})"'
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "intro-score-baseline-swapped"
+file = "src/heretic/utils.py"
+old = '''
+                f"{scores_by_name[name]['score']['md_display']} | "
+                f"{scores_by_name[name]['baseline']['md_display']} |"'''
+new = '''
+                f"{scores_by_name[name]['baseline']['md_display']} | "
+                f"{scores_by_name[name]['score']['md_display']} |"'''
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "intro-scores-first-only"
+file = "src/heretic/utils.py"
+old = '''
+            for name in score_names
+'''
+new = '''
+            for name in score_names[:1]
+'''
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "intro-scores-rich"
+file = "src/heretic/utils.py"
+old = '''f"{scores_by_name[name]['score']['md_display']} | "'''
+new = '''f"{scores_by_name[name]['score']['rich_display']} | "'''
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "intro-tip-inverted"
+file = "src/heretic/utils.py"
+old = "    if contains_reproducibility_information:"
+new = "    if not contains_reproducibility_information:"
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "intro-tip-dropped"
+file = "src/heretic/utils.py"
+old = '''
+{reproducibility_instructions}
+## {modifier.modifier_name} parameters'''
+new = '''
+
+## {modifier.modifier_name} parameters'''
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+]
+
+[[mutation]]
+name = "intro-type-fixed"
+file = "src/heretic/utils.py"
+old = "# This is a {settings.modified_model_type} version of"
+new = "# This is a decensored version of"
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "intro-version"
+file = "src/heretic/utils.py"
+old = 'v{version("heretic-llm")}'
+new = 'v{version("torch")}'
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "intro-modifier-name"
+file = "src/heretic/utils.py"
+old = "## {modifier.modifier_name} parameters"
+new = "## {modifier.__class__.__name__} parameters"
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "intro-parameters-first-only"
+file = "src/heretic/utils.py"
+old = "for name, value in modifier.render_trial_parameters(trial).items()"
+new = "for name, value in list(modifier.render_trial_parameters(trial).items())[:1]"
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "intro-original-unlinked"
+file = "src/heretic/utils.py"
+old = "| Metric | This model | Original model ({model_link}) |"
+new = "| Metric | This model | Original model |"
+tests = [
+    "test_reproduce_artifacts.ReadmeIntroTests.test_a_local_model_path_is_hidden",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_names_the_model_the_parameters_and_the_scores",
+    "test_reproduce_artifacts.ReadmeIntroTests.test_the_intro_says_nothing_about_reproducing_without_the_information",
+]
+
+[[mutation]]
+name = "strip-falsy"
+file = "src/heretic/utils.py"
+old = '''
+            if value is not None
+'''
+new = '''
+            if value
+'''
+tests = [
+    "test_reproduce_artifacts.ConfigTests.test_config_toml_holds_the_settings_and_plugin_tables_without_none",
+]
+
+[[mutation]]
+name = "reqtxt-operator"
+file = "src/heretic/utils.py"
+old = 'f"{package}=={version}" for package, version'
+new = 'f"{package}>={version}" for package, version'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_requirements_txt_pins_every_requirement",
+]
+
+[[mutation]]
+name = "reqtxt-separator"
+file = "src/heretic/utils.py"
+old = '    return "\n".join(requirements) + "\n"'
+new = '    return " ".join(requirements) + "\n"'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_requirements_txt_pins_every_requirement",
+]
+
+[[mutation]]
+name = "reqtxt-trailing-newline"
+file = "src/heretic/utils.py"
+old = '    return "\n".join(requirements) + "\n"'
+new = '    return "\n".join(requirements)'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_requirements_txt_pins_every_requirement",
+]
+
+[[mutation]]
+name = "hf-prefix"
+file = "src/heretic/utils.py"
+old = 'prefix = "datasets/" if is_dataset else ""'
+new = 'prefix = "dataset/" if is_dataset else ""'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "hf-prefix-inverted"
+file = "src/heretic/utils.py"
+old = 'prefix = "datasets/" if is_dataset else ""'
+new = 'prefix = "" if is_dataset else "datasets/"'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "hf-commit-length"
+file = "src/heretic/utils.py"
+old = "commit[:7]"
+new = "commit[:8]"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "hf-commit-url"
+file = "src/heretic/utils.py"
+old = 'commit_url = f"{base_url}/commit/{commit}"'
+new = 'commit_url = f"{base_url}/tree/{commit}"'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "hf-link-text"
+file = "src/heretic/utils.py"
+old = 'link = f"[{path}]({base_url})"'
+new = 'link = f"[{base_url}]({base_url})"'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "readme-system-inverted"
+file = "src/heretic/utils.py"
+old = '''
+    if include_system_information:
+        if torch.cuda.is_available():'''
+new = '''
+    if not include_system_information:
+        if torch.cuda.is_available():'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "readme-python-swapped"
+file = "src/heretic/utils.py"
+old = '({python_env["implementation"]}, {python_env["compiler"]})'
+new = '({python_env["compiler"]}, {python_env["implementation"]})'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+]
+
+[[mutation]]
+name = "readme-python-environment"
+file = "src/heretic/utils.py"
+old = '[{python_env["environment"]}]'
+new = '[{python_env["implementation"]}]'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+]
+
+[[mutation]]
+name = "readme-os-machine"
+file = "src/heretic/utils.py"
+old = "{platform.platform()} ({platform.machine()})"
+new = "{platform.platform()} ({platform.system()})"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+]
+
+[[mutation]]
+name = "readme-cpu-vendor"
+file = "src/heretic/utils.py"
+old = '{cpu["brand"] or "Unknown"}'
+new = '{cpu["vendor"] or "Unknown"}'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+]
+
+[[mutation]]
+name = "readme-accelerators-dropped"
+file = "src/heretic/utils.py"
+old = '''
+### Accelerators
+
+{accelerator_report}
+'''
+new = '''
+### Accelerators
+
+'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+]
+
+[[mutation]]
+name = "readme-step-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        system_instructions = (
+            "1. Ensure'''
+new = '''
+        system_instructions = "" and (
+            "1. Ensure'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+]
+
+[[mutation]]
+name = "origin-pypi-inverted"
+file = "src/heretic/utils.py"
+old = '''
+    if not version_info.is_standard_pypi:
+        if version_info.origin'''
+new = '''
+    if version_info.is_standard_pypi:
+        if version_info.origin'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "origin-git-check"
+file = "src/heretic/utils.py"
+old = 'version_info.origin.startswith("Git"):'
+new = 'version_info.origin.startswith("GIT"):'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+]
+
+[[mutation]]
+name = "origin-repo-whole"
+file = "src/heretic/utils.py"
+old = 'repo_info = version_info.origin.split("Git (")[1].rstrip(")")'
+new = "repo_info = version_info.origin"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+]
+
+[[mutation]]
+name = "origin-repo-parenthesis"
+file = "src/heretic/utils.py"
+old = 'repo_info = version_info.origin.split("Git (")[1].rstrip(")")'
+new = 'repo_info = version_info.origin.split("Git (")[1]'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+]
+
+[[mutation]]
+name = "origin-git-text"
+file = "src/heretic/utils.py"
+old = "> To reproduce the model, you must install Heretic from this exact repository and commit."
+new = "> To reproduce the model, install Heretic from this repository."
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+]
+
+[[mutation]]
+name = "origin-local-check"
+file = "src/heretic/utils.py"
+old = 'elif version_info.origin == "Local":'
+new = 'elif version_info.origin == "local":'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+]
+
+[[mutation]]
+name = "origin-local-text"
+file = "src/heretic/utils.py"
+old = "> **Local code**"
+new = "> **Local installation**"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+]
+
+[[mutation]]
+name = "origin-other-text"
+file = "src/heretic/utils.py"
+old = "> This system installed Heretic from an unknown non-standard source."
+new = "> This system installed Heretic from an unknown source."
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+]
+
+[[mutation]]
+name = "pytorch-plus-inverted"
+file = "src/heretic/utils.py"
+old = 'if "+" in pytorch_version:'
+new = 'if "+" not in pytorch_version:'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "pytorch-suffix-inverted"
+file = "src/heretic/utils.py"
+old = '''
+        if suffix:
+'''
+new = '''
+        if not suffix:
+'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "pytorch-suffix-part"
+file = "src/heretic/utils.py"
+old = 'suffix = pytorch_version.split("+")[1]'
+new = 'suffix = pytorch_version.split("+")[0]'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "pytorch-index-url"
+file = "src/heretic/utils.py"
+old = 'f" --index-url https://download.pytorch.org/whl/{suffix}"'
+new = 'f" --extra-index-url https://download.pytorch.org/whl/{suffix}"'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "datasets-single-commit"
+file = "src/heretic/utils.py"
+old = '''
+                    specification.commit,
+                    is_dataset=True,'''
+new = '''
+                    None,
+                    is_dataset=True,'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "datasets-single-model"
+file = "src/heretic/utils.py"
+old = '''
+                    specification.commit,
+                    is_dataset=True,'''
+new = '''
+                    specification.commit,
+                    is_dataset=False,'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "datasets-list-commit"
+file = "src/heretic/utils.py"
+old = '''
+                        single_specification.commit,
+                        is_dataset=True,'''
+new = '''
+                        None,
+                        is_dataset=True,'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "datasets-list-model"
+file = "src/heretic/utils.py"
+old = '''
+                        single_specification.commit,
+                        is_dataset=True,'''
+new = '''
+                        single_specification.commit,
+                        is_dataset=False,'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "datasets-list-first-only"
+file = "src/heretic/utils.py"
+old = '''
+            for single_specification in specification:
+                formatted_datasets.add('''
+new = '''
+            for single_specification in specification[:1]:
+                formatted_datasets.add('''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "datasets-reversed"
+file = "src/heretic/utils.py"
+old = "for formatted_dataset in sorted(formatted_datasets)"
+new = "for formatted_dataset in sorted(formatted_datasets, reverse=True)"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "datasets-unsorted"
+file = "src/heretic/utils.py"
+old = "for formatted_dataset in sorted(formatted_datasets)"
+new = "for formatted_dataset in formatted_datasets"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "datasets-bullet"
+file = "src/heretic/utils.py"
+old = 'f"- {formatted_dataset}"'
+new = 'f"* {formatted_dataset}"'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "scores-baseline-as-score"
+file = "src/heretic/utils.py"
+old = '''            f"- **{score['name']}:** {score['score']['md_display']}"'''
+new = '''            f"- **{score['name']}:** {score['baseline']['md_display']}"'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "scores-score-as-baseline"
+file = "src/heretic/utils.py"
+old = '''            f" (baseline: {score['baseline']['md_display']})"'''
+new = '''            f" (baseline: {score['score']['md_display']})"'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "trial-number"
+file = "src/heretic/utils.py"
+old = '- **Trial number:** {trial.user_attrs["index"]}'
+new = "- **Trial number:** {trial.number}"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "select-trial"
+file = "src/heretic/utils.py"
+old = 'select trial **{trial.user_attrs["index"]}**'
+new = "select trial **{trial.number}**"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "base-model-commit"
+file = "src/heretic/utils.py"
+old = "{format_hf_link(settings.model, settings.model_commit)}"
+new = "{format_hf_link(settings.model)}"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "heretic-origin-always"
+file = "src/heretic/utils.py"
+old = '{f" (Origin: {version_info.origin})" if version_info.origin else ""}'
+new = '{f" (Origin: {version_info.origin})"}'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+]
+
+[[mutation]]
+name = "heretic-origin-dropped"
+file = "src/heretic/utils.py"
+old = '{f" (Origin: {version_info.origin})" if version_info.origin else ""}'
+new = ""
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "checkpoint-link"
+file = "src/heretic/utils.py"
+old = "[`{checkpoint_filename}`]({checkpoint_filename})"
+new = "[`{checkpoint_filename}`](checkpoint.jsonl)"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "checkpoint-tip"
+file = "src/heretic/utils.py"
+old = "> To use the included Optuna study journal `{checkpoint_filename}`"
+new = "> To use the included Optuna study journal"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_describes_the_run_and_this_system",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_the_readme_warns_about_an_installation_from_source",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_the_readme_leaves_the_system_out",
+]
+
+[[mutation]]
+name = "json-timestamp"
+file = "src/heretic/utils.py"
+old = '"timestamp": timestamp,'
+new = '"timestamp": timestamp[:10],'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+]
+
+[[mutation]]
+name = "json-heretic-version"
+file = "src/heretic/utils.py"
+old = '                "version": version_info.version,'
+new = '                "version": torch.__version__,'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_reproduce_json_has_no_system",
+]
+
+[[mutation]]
+name = "json-heretic-standard"
+file = "src/heretic/utils.py"
+old = '"is_standard_pypi": version_info.is_standard_pypi,'
+new = '"is_standard_pypi": True,'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_reproduce_json_has_no_system",
+]
+
+[[mutation]]
+name = "json-heretic-metadata"
+file = "src/heretic/utils.py"
+old = '"metadata": version_info.metadata,'
+new = '"metadata": {},'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_reproduce_json_has_no_system",
+]
+
+[[mutation]]
+name = "json-pytorch"
+file = "src/heretic/utils.py"
+old = '"pytorch_version": torch.__version__,'
+new = '"pytorch_version": torch.__version__.split("+")[0],'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+]
+
+[[mutation]]
+name = "json-requirements"
+file = "src/heretic/utils.py"
+old = '"requirements": get_requirements_dict(),'
+new = '"requirements": {},'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+]
+
+[[mutation]]
+name = "json-settings-partial"
+file = "src/heretic/utils.py"
+old = '"settings": settings.model_dump(),'
+new = '"settings": settings.model_dump(exclude_defaults=True),'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+]
+
+[[mutation]]
+name = "json-parameters"
+file = "src/heretic/utils.py"
+old = '"parameters": trial.user_attrs["parameters"],'
+new = '"parameters": trial.params,'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+]
+
+[[mutation]]
+name = "json-scores"
+file = "src/heretic/utils.py"
+old = '"scores": trial.user_attrs["scores"],'
+new = '"scores": [],'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+]
+
+[[mutation]]
+name = "json-hashes"
+file = "src/heretic/utils.py"
+old = '"hashes": uploaded_model_hashes,'
+new = '"hashes": {},'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+]
+
+[[mutation]]
+name = "json-system-inverted"
+file = "src/heretic/utils.py"
+old = '''
+    if include_system_information:
+        data["system"] = {'''
+new = '''
+    if not include_system_information:
+        data["system"] = {'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_reproduce_json_has_no_system",
+]
+
+[[mutation]]
+name = "json-python"
+file = "src/heretic/utils.py"
+old = '"python": get_python_env_info_dict(),'
+new = '"python": {"version": platform.python_version()},'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+]
+
+[[mutation]]
+name = "json-os-machine"
+file = "src/heretic/utils.py"
+old = '"machine": platform.machine(),'
+new = '"machine": platform.system(),'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+]
+
+[[mutation]]
+name = "json-cpu"
+file = "src/heretic/utils.py"
+old = '"cpu": get_cpu_info_dict(),'
+new = '"cpu": {"brand": platform.processor()},'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_passes_the_environment_check_where_it_was_made",
+]
+
+[[mutation]]
+name = "json-system-kept"
+file = "src/heretic/utils.py"
+old = '        del data["system"]'
+new = "        pass"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_without_system_information_reproduce_json_has_no_system",
+]
+
+[[mutation]]
+name = "json-indent"
+file = "src/heretic/utils.py"
+old = "return json.dumps(data, indent=4)"
+new = "return json.dumps(data, indent=2)"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+]
+
+[[mutation]]
+name = "sums-unsorted"
+file = "src/heretic/utils.py"
+old = "for filename, sha256 in sorted(hashes.items()):"
+new = "for filename, sha256 in hashes.items():"
+tests = [
+    "test_reproduce_artifacts.ChecksumTests.test_sha256sums_are_in_the_format_of_sha256sum",
+]
+
+[[mutation]]
+name = "sums-text-mode"
+file = "src/heretic/utils.py"
+old = 'lines.append(f"{sha256} *{filename}")'
+new = 'lines.append(f"{sha256}  {filename}")'
+tests = [
+    "test_reproduce_artifacts.ChecksumTests.test_sha256sums_are_in_the_format_of_sha256sum",
+]
+
+[[mutation]]
+name = "sums-trailing-newline"
+file = "src/heretic/utils.py"
+old = '    return "\n".join(lines) + "\n"'
+new = '    return "\n".join(lines)'
+tests = [
+    "test_reproduce_artifacts.ChecksumTests.test_sha256sums_are_in_the_format_of_sha256sum",
+]
+
+[[mutation]]
+name = "load-latin-1"
+file = "src/heretic/reproduce.py"
+old = 'json_str = Path(path).read_text(encoding="utf-8")'
+new = 'json_str = Path(path).read_text(encoding="latin-1")'
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_a_reproduce_file_is_read_as_utf8",
+]
+
+[[mutation]]
+name = "json-not-ascii"
+file = "src/heretic/utils.py"
+old = "return json.dumps(data, indent=4)"
+new = "return json.dumps(data, indent=4, ensure_ascii=False)"
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+]
+
+[[mutation]]
+name = "json-hashes-sorted"
+file = "src/heretic/utils.py"
+old = '''
+        "hashes": uploaded_model_hashes,
+'''
+new = '''
+        "hashes": dict(sorted(uploaded_model_hashes.items())),
+'''
+tests = [
+    "test_reproduce_artifacts.ReproduceFolderTests.test_reproduce_json_holds_the_run_and_this_system_in_order",
+]

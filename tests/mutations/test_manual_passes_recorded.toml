@@ -1,0 +1,98 @@
+# Mutations that tests/test_manual_passes_recorded.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "guarded-upload-case"
+file = "src/heretic/main.py"
+old = 'private = visibility == "Private"'
+new = 'private = visibility != "Private"'
+tests = [
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "guarded-upload-case-reproduction"
+file = "src/heretic/main.py"
+old = '''
+                                api = HfApi()
+                                model_info = api.model_info(
+                                    repo_id,
+                                    files_metadata=True,'''
+new = '''
+                                api = HfApi()
+                                model_info = api.model_info(
+                                    repo_id,
+                                    files_metadata=False,'''
+tests = [
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "guarded-upload-reproduce-folder"
+file = "src/heretic/utils.py"
+old = 'weight_extensions = (".safetensors",)'
+new = 'weight_extensions = (".bin",)'
+tests = [
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "guarded-create-reproduce-folder"
+file = "src/heretic/utils.py"
+old = "settings.model_commit = huggingface_hub.model_info(settings.model).sha"
+new = "settings.model_commit = None"
+tests = [
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "guarded-empty-cache"
+file = "src/heretic/system.py"
+old = '''
+        torch.cuda.empty_cache()
+'''
+new = '''
+        torch.cuda.synchronize()
+'''
+tests = [
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "guarded-nvidia-driver-version"
+file = "src/heretic/system.py"
+old = 'return output.strip().split("\n")[0]'
+new = 'return output.strip().split("\n")[-1]'
+tests = [
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "guarded-accelerator-info-dict"
+file = "src/heretic/system.py"
+old = "vram = torch.cuda.mem_get_info(i)[1] / (1024**3)"
+new = "vram = torch.cuda.mem_get_info(i)[0] / (1024**3)"
+tests = [
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "guarded-memory-usage"
+file = "src/heretic/utils.py"
+old = 'p("Reserved GPU VRAM", reserved)'
+new = 'p("Reserved GPU VRAM", allocated)'
+tests = [
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "guarded-readme-single-gpu"
+file = "src/heretic/utils.py"
+old = '''
+            if count > 1:
+'''
+new = '''
+            if count > 2:
+'''
+tests = [
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]

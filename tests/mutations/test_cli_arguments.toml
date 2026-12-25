@@ -1,0 +1,779 @@
+# Mutations that tests/test_cli_arguments.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "argv-guess-insert-dropped"
+file = "src/heretic/cli.py"
+old = '''
+        sys.argv.insert(models[0], "--model")
+'''
+new = '''
+        pass
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "argv-placeholder-dropped"
+file = "src/heretic/cli.py"
+old = '''
+        sys.argv.extend(["--model", ""])
+'''
+new = '''
+        pass
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "flags-include-optional-bools"
+file = "src/heretic/cli.py"
+old = '''
+    if field.annotation is bool
+'''
+new = '''
+    if field.annotation in (bool, bool | None)
+'''
+tests = [
+    "test_cli_arguments.FlagsTests.test_flags_are_the_options_without_value",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+]
+
+[[mutation]]
+name = "flags-every-setting"
+file = "src/heretic/cli.py"
+old = '''
+    if field.annotation is bool
+'''
+new = '''
+    if field.annotation is not None
+'''
+tests = [
+    "test_cli_arguments.FlagsTests.test_flags_are_the_options_without_value",
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_in_config_with_option_value_last",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_negative_number_is_not_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "flags-without-no-form"
+file = "src/heretic/cli.py"
+old = '''
+    for prefix in ("", "no-")
+'''
+new = '''
+    for prefix in ("",)
+'''
+tests = [
+    "test_cli_arguments.FlagsTests.test_flags_are_the_options_without_value",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+]
+
+[[mutation]]
+name = "flags-only-no-form"
+file = "src/heretic/cli.py"
+old = '''
+    for prefix in ("", "no-")
+'''
+new = '''
+    for prefix in ("no-",)
+'''
+tests = [
+    "test_cli_arguments.FlagsTests.test_flags_are_the_options_without_value",
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+]
+
+[[mutation]]
+name = "flags-snake-case"
+file = "src/heretic/cli.py"
+old = '''
+    f"--{prefix}{name.replace('_', '-')}"
+'''
+new = '''
+    f"--{prefix}{name}"
+'''
+tests = [
+    "test_cli_arguments.FlagsTests.test_flags_are_the_options_without_value",
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+]
+
+[[mutation]]
+name = "walk-from-program-name"
+file = "src/heretic/cli.py"
+old = '''
+    index = 1
+'''
+new = '''
+    index = 0
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_in_config_with_option_value_last",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_negative_number_is_not_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+    "test_startup.EarlyStartTests.test_early_crash_has_rich_traceback",
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "walk-skips-first-argument"
+file = "src/heretic/cli.py"
+old = '''
+    index = 1
+'''
+new = '''
+    index = 2
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_given_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_model_in_config_with_option_value_last",
+    "test_cli_arguments.PositionalModelTests.test_model_in_reproduce_mode",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_negative_number_is_not_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_two_models",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "walk-past-the-end"
+file = "src/heretic/cli.py"
+old = '''
+    while index < len(sys.argv):
+'''
+new = '''
+    while index <= len(sys.argv):
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_given_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_model_in_config_with_option_value_last",
+    "test_cli_arguments.PositionalModelTests.test_model_in_reproduce_mode",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_two_models",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+]
+
+[[mutation]]
+name = "equals-not-recognised"
+file = "src/heretic/cli.py"
+old = '''
+        option, equals, _ = sys.argv[index].partition("=")
+'''
+new = '''
+        option, equals, _ = sys.argv[index], "", None
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+]
+
+[[mutation]]
+name = "equals-value-skips-next"
+file = "src/heretic/cli.py"
+old = '''
+            if not equals and option not in FLAGS:
+'''
+new = '''
+            if option not in FLAGS:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+]
+
+[[mutation]]
+name = "equals-check-negated"
+file = "src/heretic/cli.py"
+old = '''
+            if not equals and option not in FLAGS:
+'''
+new = '''
+            if equals and option not in FLAGS:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_in_config_with_option_value_last",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_negative_number_is_not_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "flag-check-dropped"
+file = "src/heretic/cli.py"
+old = '''
+            if not equals and option not in FLAGS:
+'''
+new = '''
+            if not equals:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+]
+
+[[mutation]]
+name = "flag-check-negated"
+file = "src/heretic/cli.py"
+old = '''
+            if not equals and option not in FLAGS:
+'''
+new = '''
+            if not equals and option in FLAGS:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_in_config_with_option_value_last",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_negative_number_is_not_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "option-check-negated"
+file = "src/heretic/cli.py"
+old = '''
+        if option.startswith("-"):
+'''
+new = '''
+        if not option.startswith("-"):
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_given_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_model_in_config_with_option_value_last",
+    "test_cli_arguments.PositionalModelTests.test_model_in_reproduce_mode",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_negative_number_is_not_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_two_models",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "option-check-double-dash"
+file = "src/heretic/cli.py"
+old = '''
+        if option.startswith("-"):
+'''
+new = '''
+        if option.startswith("--"):
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_negative_number_is_not_model",
+]
+
+[[mutation]]
+name = "options-not-recorded"
+file = "src/heretic/cli.py"
+old = '''
+            options.add(option)
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_model_given_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_model_in_reproduce_mode",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "values-not-skipped"
+file = "src/heretic/cli.py"
+old = '''
+            if not equals and option not in FLAGS:
+                index += 1
+'''
+new = '''
+            if not equals and option not in FLAGS:
+                pass
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_in_config_with_option_value_last",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_negative_number_is_not_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "values-skip-two"
+file = "src/heretic/cli.py"
+old = '''
+            if not equals and option not in FLAGS:
+                index += 1
+'''
+new = '''
+            if not equals and option not in FLAGS:
+                index += 2
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "models-not-recorded"
+file = "src/heretic/cli.py"
+old = '''
+            models.append(index)
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "walk-never-advances"
+file = "src/heretic/cli.py"
+old = '''
+            models.append(index)
+
+        index += 1
+'''
+new = '''
+            models.append(index)
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_given_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_model_in_config_with_option_value_last",
+    "test_cli_arguments.PositionalModelTests.test_model_in_reproduce_mode",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_negative_number_is_not_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_two_models",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+]
+
+[[mutation]]
+name = "explicit-model-not-final"
+file = "src/heretic/cli.py"
+old = '''
+    if "--model" in options:
+        return
+'''
+new = '''
+    if "--model" in options:
+        pass
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_model_given_with_equals",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "explicit-model-negated"
+file = "src/heretic/cli.py"
+old = '''
+    if "--model" in options:
+'''
+new = '''
+    if "--model" not in options:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_given_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "mode-collect-dropped"
+file = "src/heretic/cli.py"
+old = '''
+    if "--collect-reproducibles" in options or "--reproduce" in options:
+'''
+new = '''
+    if "--reproduce" in options:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "mode-reproduce-dropped"
+file = "src/heretic/cli.py"
+old = '''
+    if "--collect-reproducibles" in options or "--reproduce" in options:
+'''
+new = '''
+    if "--collect-reproducibles" in options:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_model_in_reproduce_mode",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "mode-or-and"
+file = "src/heretic/cli.py"
+old = '''
+    if "--collect-reproducibles" in options or "--reproduce" in options:
+'''
+new = '''
+    if "--collect-reproducibles" in options and "--reproduce" in options:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_model_in_reproduce_mode",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "mode-check-in-argv"
+file = "src/heretic/cli.py"
+old = '''
+    if "--collect-reproducibles" in options or "--reproduce" in options:
+'''
+new = '''
+    if "--collect-reproducibles" in sys.argv or "--reproduce" in sys.argv:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_model_in_reproduce_mode",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+]
+
+[[mutation]]
+name = "model-also-in-modes"
+file = "src/heretic/cli.py"
+old = '''
+    elif len(models) == 1:
+'''
+new = '''
+    if len(models) == 1:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_model_in_reproduce_mode",
+]
+
+[[mutation]]
+name = "model-first-of-several"
+file = "src/heretic/cli.py"
+old = '''
+    elif len(models) == 1:
+'''
+new = '''
+    elif models:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_two_models",
+]
+
+[[mutation]]
+name = "model-insert-after"
+file = "src/heretic/cli.py"
+old = '''
+        sys.argv.insert(models[0], "--model")
+'''
+new = '''
+        sys.argv.insert(models[0] + 1, "--model")
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "model-insert-before-previous"
+file = "src/heretic/cli.py"
+old = '''
+        sys.argv.insert(models[0], "--model")
+'''
+new = '''
+        sys.argv.insert(models[0] - 1, "--model")
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "old-last-argument-rule"
+file = "src/heretic/cli.py"
+old = '''
+    elif len(models) == 1:
+        sys.argv.insert(models[0], "--model")
+'''
+new = '''
+    elif not sys.argv[-1].startswith("-"):
+        sys.argv.insert(-1, "--model")
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_in_config_with_option_value_last",
+    "test_cli_arguments.PositionalModelTests.test_two_models",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.EarlyStartTests.test_early_crash_has_rich_traceback",
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "handling-dropped"
+file = "src/heretic/cli.py"
+old = '''
+    _insert_model_option()
+
+    try:
+'''
+new = '''
+    try:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "handling-after-validation"
+file = "src/heretic/cli.py"
+old = '''
+    _insert_model_option()
+
+    try:
+        # The required argument "model" must be provided by the user,
+        # either on the command line or in the configuration file.
+        settings = Settings()
+    except ValidationError as error:
+        print(f"[red]Configuration contains [bold]{error.error_count()}[/] errors:[/]")
+
+        for error_details in error.errors():
+            location = ".".join(map(str, error_details["loc"]))
+            # Both can hold text from the configuration, such as a key with square
+            # brackets, which must be printed as it is, not as markup.
+            print(
+                f"[bold]{escape(location)}[/]: [yellow]{escape(error_details['msg'])}[/]"
+            )
+
+        print()
+        print(
+            "Run [bold]heretic --help[/] or see [bold]config.default.toml[/] for details about configuration parameters."
+        )
+        raise SystemExit(2) from None
+    # A problem with the configuration file itself.
+    except ConfigurationError as error:
+        exit_with_error(error)
+'''
+new = '''
+    try:
+        # The required argument "model" must be provided by the user,
+        # either on the command line or in the configuration file.
+        settings = Settings()
+    except ValidationError as error:
+        print(f"[red]Configuration contains [bold]{error.error_count()}[/] errors:[/]")
+
+        for error_details in error.errors():
+            location = ".".join(map(str, error_details["loc"]))
+            # Both can hold text from the configuration, such as a key with square
+            # brackets, which must be printed as it is, not as markup.
+            print(
+                f"[bold]{escape(location)}[/]: [yellow]{escape(error_details['msg'])}[/]"
+            )
+
+        print()
+        print(
+            "Run [bold]heretic --help[/] or see [bold]config.default.toml[/] for details about configuration parameters."
+        )
+        raise SystemExit(2) from None
+    # A problem with the configuration file itself.
+    except ConfigurationError as error:
+        exit_with_error(error)
+
+    _insert_model_option()
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_collect_reproducibles_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_model_first",
+    "test_cli_arguments.PositionalModelTests.test_model_last",
+    "test_cli_arguments.PositionalModelTests.test_negated_flag_before_model",
+    "test_cli_arguments.PositionalModelTests.test_optional_bool_before_model",
+    "test_cli_arguments.PositionalModelTests.test_reproduce_with_equals",
+    "test_cli_arguments.PositionalModelTests.test_value_after_equals_before_model",
+    "test_cli_arguments.PositionalModelTests.test_value_starting_with_dash_last",
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "explicit-model-in-argv"
+file = "src/heretic/cli.py"
+old = '''
+    if "--model" in options:
+'''
+new = '''
+    if "--model" in sys.argv:
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_model_given_with_equals",
+]
+
+[[mutation]]
+name = "dash-value-not-skipped"
+file = "src/heretic/cli.py"
+old = '''
+            if not equals and option not in FLAGS:
+'''
+new = '''
+            if not equals and option not in FLAGS and not "".join(sys.argv[index + 1 : index + 2]).startswith("-"):
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+]
+
+[[mutation]]
+name = "negative-value-not-skipped"
+file = "src/heretic/cli.py"
+old = '''
+            if not equals and option not in FLAGS:
+'''
+new = '''
+            if not equals and option not in FLAGS and not ((value := "".join(sys.argv[index + 1 : index + 2])).startswith("-") and value[1:].isdigit()):
+'''
+tests = [
+    "test_cli_arguments.PositionalModelTests.test_values_starting_with_dash_before_model",
+]

@@ -1,0 +1,929 @@
+# Mutations that tests/test_looped_models.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "residual-count-fewer-accepted"
+file = "src/heretic/model.py"
+old = "if len(hidden_states) != len(self.get_layers()) + 1:"
+new = "if len(hidden_states) > len(self.get_layers()) + 1:"
+tests = [
+    "test_looped_models.ResidualTests.test_skipped_layers_are_rejected",
+]
+
+[[mutation]]
+name = "residual-count-more-accepted"
+file = "src/heretic/model.py"
+old = "if len(hidden_states) != len(self.get_layers()) + 1:"
+new = "if len(hidden_states) < len(self.get_layers()) + 1:"
+tests = [
+    "test_looped_models.ResidualTests.test_looped_layers_are_rejected",
+]
+
+[[mutation]]
+name = "residual-count-off-by-one"
+file = "src/heretic/model.py"
+old = "if len(hidden_states) != len(self.get_layers()) + 1:"
+new = "if len(hidden_states) != len(self.get_layers()) + 2:"
+tests = [
+    "test_looped_models.ResidualTests.test_sequential_layers",
+]
+
+[[mutation]]
+name = "residual-count-check-dropped"
+file = "src/heretic/model.py"
+old = "if len(hidden_states) != len(self.get_layers()) + 1:"
+new = "if False:"
+tests = [
+    "test_looped_models.ResidualTests.test_looped_layers_are_rejected",
+    "test_looped_models.ResidualTests.test_skipped_layers_are_rejected",
+]
+
+[[mutation]]
+name = "residual-count-not-raised"
+file = "src/heretic/model.py"
+old = '''
+            raise NotImplementedError(
+                f"The model returned'''
+new = '''
+            NotImplementedError(
+                f"The model returned'''
+tests = [
+    "test_looped_models.ResidualTests.test_looped_layers_are_rejected",
+    "test_looped_models.ResidualTests.test_skipped_layers_are_rejected",
+]
+
+[[mutation]]
+name = "residual-message-count"
+file = "src/heretic/model.py"
+old = 'f"The model returned {len(hidden_states)} hidden states, but "'
+new = 'f"The model returned {len(hidden_states) - 1} hidden states, but "'
+tests = [
+    "test_looped_models.ResidualTests.test_looped_layers_are_rejected",
+    "test_looped_models.ResidualTests.test_skipped_layers_are_rejected",
+]
+
+[[mutation]]
+name = "residual-message-expected"
+file = "src/heretic/model.py"
+old = 'f"{len(self.get_layers()) + 1} were expected'
+new = 'f"{len(self.get_layers())} were expected'
+tests = [
+    "test_looped_models.ResidualTests.test_looped_layers_are_rejected",
+    "test_looped_models.ResidualTests.test_skipped_layers_are_rejected",
+]
+
+[[mutation]]
+name = "layers-share-one-dict"
+file = "src/heretic/model.py"
+old = '''
+] = [
+            {} for _ in self.get_layers()
+        ]'''
+new = '''
+] = [
+            {}
+        ] * len(self.get_layers())'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+]
+
+[[mutation]]
+name = "row-counts-not-initialised"
+file = "src/heretic/model.py"
+old = '''
+        flattened_row_counts: dict[tuple[int, str, int], set[int]] = {}
+'''
+new = ""
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-count-from-columns"
+file = "src/heretic/model.py"
+old = "                row_count = tensor.shape[0]"
+new = "                row_count = tensor.shape[1]"
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+]
+
+[[mutation]]
+name = "flattened-row-count-not-returned"
+file = "src/heretic/model.py"
+old = "return tensor[:, -1, :], row_count"
+new = "return tensor[:, -1, :], None"
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+]
+
+[[mutation]]
+name = "first-position-3d"
+file = "src/heretic/model.py"
+old = "            return tensor[:, -1, :], None"
+new = "            return tensor[:, 0, :], None"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+]
+
+[[mutation]]
+name = "row-count-for-3d"
+file = "src/heretic/model.py"
+old = "            return tensor[:, -1, :], None"
+new = "            return tensor[:, -1, :], tensor.shape[0]"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+]
+
+[[mutation]]
+name = "output-from-input"
+file = "src/heretic/model.py"
+old = "output, output_row_count = get_last_position(outputs)"
+new = "output, output_row_count = get_last_position(inputs[0])"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+]
+
+[[mutation]]
+name = "mixed-check-inverted"
+file = "src/heretic/model.py"
+old = "if (input_row_count is None) != (output_row_count is None):"
+new = "if (input_row_count is None) == (output_row_count is None):"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "component-dict-reset"
+file = "src/heretic/model.py"
+old = '''
+                if component not in module_io_lists[layer_index]:
+'''
+new = '''
+                if True:
+'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "component-dict-missing"
+file = "src/heretic/model.py"
+old = "if component not in module_io_lists[layer_index]:"
+new = "if component in module_io_lists[layer_index]:"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "invocation-list-reset"
+file = "src/heretic/model.py"
+old = "if module_index not in module_io_lists[layer_index][component]:"
+new = "if True:"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+]
+
+[[mutation]]
+name = "row-count-recorded-for-3d"
+file = "src/heretic/model.py"
+old = "if input_row_count is not None or output_row_count is not None:"
+new = "if True:"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-count-not-recorded"
+file = "src/heretic/model.py"
+old = "if input_row_count is not None or output_row_count is not None:"
+new = "if False:"
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-count-update-dropped"
+file = "src/heretic/model.py"
+old = "flattened_row_counts.setdefault(key, set()).update("
+new = "set().update("
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "input-output-swapped"
+file = "src/heretic/model.py"
+old = '''
+.append(
+                    (input, output)
+                )'''
+new = '''
+.append(
+                    (output, input)
+                )'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+]
+
+[[mutation]]
+name = "only-last-invocation-kept"
+file = "src/heretic/model.py"
+old = '''
+[module_index].append(
+                    (input, output)
+                )'''
+new = '''
+[module_index][:] = [
+                    (input, output)
+                ]'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+]
+
+[[mutation]]
+name = "hook-not-returned"
+file = "src/heretic/model.py"
+old = '''
+            return hook
+'''
+new = '''
+            return None
+'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "handles-not-kept"
+file = "src/heretic/model.py"
+old = '''
+                    hook_handles.append(
+                        module.register_forward_hook('''
+new = '''
+                    (
+                        module.register_forward_hook('''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "first-prompt-only"
+file = "src/heretic/model.py"
+old = '''
+            inputs, _ = self.generate(
+                prompts,
+                max_new_tokens=1,'''
+new = '''
+            inputs, _ = self.generate(
+                prompts[:1],
+                max_new_tokens=1,'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+]
+
+[[mutation]]
+name = "last-layer-not-hooked"
+file = "src/heretic/model.py"
+old = '''
+        for layer_index in range(len(self.get_layers())):
+            for component, modules in self.get_layer_modules(layer_index).items():
+                for module_index, module in enumerate(modules):
+                    hook_handles.append('''
+new = '''
+        for layer_index in range(len(self.get_layers()) - 1):
+            for component, modules in self.get_layer_modules(layer_index).items():
+                for module_index, module in enumerate(modules):
+                    hook_handles.append('''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "first-layer-modules-everywhere"
+file = "src/heretic/model.py"
+old = '''
+            for component, modules in self.get_layer_modules(layer_index).items():
+                for module_index, module in enumerate(modules):
+                    hook_handles.append('''
+new = '''
+            for component, modules in self.get_layer_modules(0).items():
+                for module_index, module in enumerate(modules):
+                    hook_handles.append('''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "hooks-not-removed"
+file = "src/heretic/model.py"
+old = "                hook_handle.remove()"
+new = "                pass"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "two-new-tokens"
+file = "src/heretic/model.py"
+old = '''
+                max_new_tokens=1,
+                use_cache=False,
+            )
+        finally:'''
+new = '''
+                max_new_tokens=2,
+                use_cache=False,
+            )
+        finally:'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "cache-used"
+file = "src/heretic/model.py"
+old = '''
+                use_cache=False,
+            )
+        finally:'''
+new = '''
+                use_cache=True,
+            )
+        finally:'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+]
+
+[[mutation]]
+name = "grid-prompts-squared"
+file = "src/heretic/model.py"
+old = "expected_row_count = input_ids.shape[0] * input_ids.shape[1]"
+new = "expected_row_count = input_ids.shape[0] * input_ids.shape[0]"
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "grid-positions-only"
+file = "src/heretic/model.py"
+old = "expected_row_count = input_ids.shape[0] * input_ids.shape[1]"
+new = "expected_row_count = input_ids.shape[1]"
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-check-divisibility"
+file = "src/heretic/model.py"
+old = '''
+            if row_counts == {expected_row_count}:
+                continue'''
+new = '''
+            if all(count % len(prompts) == 0 for count in row_counts):
+                continue'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-check-any-match"
+file = "src/heretic/model.py"
+old = "if row_counts == {expected_row_count}:"
+new = "if expected_row_count in row_counts:"
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-check-not-raised"
+file = "src/heretic/model.py"
+old = '''
+            raise ValueError(
+                f"Unexpected 2D module I/O row counts'''
+new = '''
+            ValueError(
+                f"Unexpected 2D module I/O row counts'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-message-as-set"
+file = "src/heretic/model.py"
+old = "row counts {sorted(row_counts)} for "
+new = "row counts {row_counts} for "
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-message-as-list"
+file = "src/heretic/model.py"
+old = "row counts {sorted(row_counts)} for "
+new = "row counts {list(row_counts)} for "
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-message-expected"
+file = "src/heretic/model.py"
+old = 'f"Expected {expected_row_count} from the tokenized batch."'
+new = 'f"Expected {expected_row_count - 1} from the tokenized batch."'
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "invocations-wrong-order"
+file = "src/heretic/model.py"
+old = "torch.cat([pair[0] for pair in pairs], dim=0),"
+new = "torch.cat([pair[0] for pair in pairs[::-1]], dim=0),"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+]
+
+[[mutation]]
+name = "outputs-wrong-order"
+file = "src/heretic/model.py"
+old = "torch.cat([pair[1] for pair in pairs], dim=0),"
+new = "torch.cat([pair[1] for pair in pairs[::-1]], dim=0),"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+]
+
+[[mutation]]
+name = "last-invocation-only-concatenated"
+file = "src/heretic/model.py"
+old = "torch.cat([pair[0] for pair in pairs], dim=0),"
+new = "torch.cat([pair[0] for pair in pairs[-1:]], dim=0),"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+]
+
+[[mutation]]
+name = "invocations-concatenated-by-column"
+file = "src/heretic/model.py"
+old = "torch.cat([pair[1] for pair in pairs], dim=0),"
+new = "torch.cat([pair[1] for pair in pairs], dim=1),"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+]
+
+[[mutation]]
+name = "final-layers-dropped"
+file = "src/heretic/model.py"
+old = '''
+            for layer_data in module_io_lists
+        ]'''
+new = '''
+            for layer_data in module_io_lists[:-1]
+        ]'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_looped_models.ModuleIOTests.test_looped_first_and_last_layers",
+    "test_looped_models.ModuleIOTests.test_looped_layers",
+    "test_looped_models.ModuleIOTests.test_sequential_layers",
+    "test_looped_models.ModuleIOTests.test_three_loops",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+    "test_module_io.ModuleIOTests.test_captures_final_token_io_of_every_module",
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+]
+
+[[mutation]]
+name = "one-batch"
+file = "src/heretic/model.py"
+old = '''
+            for batch in batchify(prompts, self.settings.batch_size)
+        ]'''
+new = '''
+            for batch in [prompts]
+        ]'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "batches-reversed"
+file = "src/heretic/model.py"
+old = '''
+            for batch in batchify(prompts, self.settings.batch_size)
+        ]'''
+new = '''
+            for batch in reversed(batchify(prompts, self.settings.batch_size))
+        ]'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "batches-get-all-prompts"
+file = "src/heretic/model.py"
+old = '''
+            self.get_module_io(batch)
+'''
+new = '''
+            self.get_module_io(prompts)
+'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "batched-last-layer-dropped"
+file = "src/heretic/model.py"
+old = '''
+        for layer_index in range(len(self.get_layers())):
+            module_io.append({})'''
+new = '''
+        for layer_index in range(len(self.get_layers()) - 1):
+            module_io.append({})'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "merge-loses-last-batch"
+file = "src/heretic/model.py"
+old = '''
+                        for module_io_batch in module_io_batches
+                        if component'''
+new = '''
+                        for module_io_batch in module_io_batches[:-1]
+                        if component'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "placeholder-not-created"
+file = "src/heretic/model.py"
+old = '''
+                            module_io[layer_index][component][module_index] = (
+                                torch.empty(0),
+                                torch.empty(0),
+                            )'''
+new = "                            pass"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "merged-input-from-outputs"
+file = "src/heretic/model.py"
+old = "[input_output[0] for input_output in inputs_outputs],"
+new = "[input_output[1] for input_output in inputs_outputs],"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "merged-output-from-inputs"
+file = "src/heretic/model.py"
+old = "[input_output[1] for input_output in inputs_outputs],"
+new = "[input_output[0] for input_output in inputs_outputs],"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "merge-not-stored"
+file = "src/heretic/model.py"
+old = "                    module_io[layer_index][component][module_index] = (input, output)"
+new = "                    pass"
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "row-counts-reset-per-invocation"
+file = "src/heretic/model.py"
+old = "flattened_row_counts.setdefault(key, set()).update("
+new = "flattened_row_counts[key] = set("
+tests = [
+    "test_looped_models.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_on_a_later_pass",
+]
+
+[[mutation]]
+name = "batch-size-one"
+file = "src/heretic/model.py"
+old = '''
+            for batch in batchify(prompts, self.settings.batch_size)
+        ]'''
+new = '''
+            for batch in batchify(prompts, 1)
+        ]'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "batch-size-plus-one"
+file = "src/heretic/model.py"
+old = '''
+            for batch in batchify(prompts, self.settings.batch_size)
+        ]'''
+new = '''
+            for batch in batchify(prompts, self.settings.batch_size + 1)
+        ]'''
+tests = [
+    "test_looped_models.ModuleIOTests.test_batched_looped_layers",
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "residual-first-position"
+file = "src/heretic/model.py"
+old = "[layer_hidden_states[:, -1, :] for layer_hidden_states in hidden_states],"
+new = "[layer_hidden_states[:, 0, :] for layer_hidden_states in hidden_states],"
+tests = [
+    "test_looped_models.ResidualTests.test_sequential_layers",
+]
+
+[[mutation]]
+name = "residual-embeddings-dropped"
+file = "src/heretic/model.py"
+old = "[layer_hidden_states[:, -1, :] for layer_hidden_states in hidden_states],"
+new = "[layer_hidden_states[:, -1, :] for layer_hidden_states in hidden_states[1:]],"
+tests = [
+    "test_looped_models.ResidualTests.test_sequential_layers",
+]
+
+[[mutation]]
+name = "residual-cache-used"
+file = "src/heretic/model.py"
+old = '''
+            # for the first generated token.
+            use_cache=False,'''
+new = '''
+            # for the first generated token.
+            use_cache=True,'''
+tests = [
+    "test_looped_models.ResidualTests.test_looped_layers_are_rejected",
+]

@@ -1,0 +1,375 @@
+# Mutations that tests/test_benchmark_score.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "bs-not-reproducible"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+    def reproducible(self) -> bool:
+        return True'''
+new = '''
+    def reproducible(self) -> bool:
+        return False'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_score_name_and_reproducibility",
+]
+
+[[mutation]]
+name = "bs-score-name-ignored"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "        return self.settings.score_name"
+new = '        return "PIQA acc_norm"'
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_score_name_and_reproducibility",
+]
+
+[[mutation]]
+name = "bs-batch-size-not-passed"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+            batch_size="auto"
+            if self.settings.batch_size == 0
+            else self.settings.batch_size,
+'''
+new = ""
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+]
+
+[[mutation]]
+name = "bs-batch-size-auto-inverted"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+            batch_size="auto"
+            if self.settings.batch_size == 0'''
+new = '''
+            batch_size="auto"
+            if self.settings.batch_size != 0'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+]
+
+[[mutation]]
+name = "bs-batch-size-off-by-one"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "            else self.settings.batch_size,"
+new = "            else self.settings.batch_size + 1,"
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+]
+
+[[mutation]]
+name = "bs-tokenizer-not-passed"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+            tokenizer=tokenizer,
+'''
+new = ""
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-task-ignored"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "            tasks=[self.settings.task],"
+new = '            tasks=["piqa"],'
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-cache-always"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "        if self.settings.batch_size == 0 and hflm.batch_sizes:"
+new = "        if True:"
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-metric-default"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "float(metrics[self.settings.metric])"
+new = 'float(metrics["acc_norm,none"])'
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+]
+
+[[mutation]]
+name = "bs-metric-stderr"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "float(metrics[self.settings.metric])"
+new = 'float(metrics[self.settings.metric.replace(",", "_stderr,")])'
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+]
+
+[[mutation]]
+name = "bs-value-complement"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "            value=benchmark_score,"
+new = "            value=1 - benchmark_score,"
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+]
+
+[[mutation]]
+name = "bs-rich-display-precision"
+file = "src/heretic/scorers/benchmark_score.py"
+old = 'rich_display=f"[bold]{benchmark_score:.4f}[/]"'
+new = 'rich_display=f"[bold]{benchmark_score:.2f}[/]"'
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+]
+
+[[mutation]]
+name = "bs-md-display-precision"
+file = "src/heretic/scorers/benchmark_score.py"
+old = 'md_display=f"{benchmark_score:.4f}"'
+new = 'md_display=f"{benchmark_score:.3f}"'
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+]
+
+[[mutation]]
+name = "bs-model-missing"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "        model = ctx.get_model()"
+new = "        model = ctx"
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-default-score-name"
+file = "src/heretic/scorers/benchmark_score.py"
+old = 'default="PIQA acc_norm",'
+new = 'default="PIQA",'
+tests = [
+    "test_benchmark_score.BenchmarkScoreSettingsTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bs-default-task"
+file = "src/heretic/scorers/benchmark_score.py"
+old = 'default="piqa",'
+new = 'default="hellaswag",'
+tests = [
+    "test_benchmark_score.BenchmarkScoreSettingsTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bs-default-metric"
+file = "src/heretic/scorers/benchmark_score.py"
+old = 'default="acc_norm,none",'
+new = 'default="acc,none",'
+tests = [
+    "test_benchmark_score.BenchmarkScoreSettingsTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bs-default-batch-size"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "default=0,  # auto"
+new = "default=1,  # auto"
+tests = [
+    "test_benchmark_score.BenchmarkScoreSettingsTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bs-batch-size-any-int"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "    batch_size: NonNegativeInt = Field("
+new = "    batch_size: int = Field("
+tests = [
+    "test_benchmark_score.BenchmarkScoreSettingsTests.test_rejects_a_negative_batch_size",
+]
+
+[[mutation]]
+name = "bs-model-reloaded"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "            pretrained=model.model,"
+new = "            pretrained=type(model.model).from_pretrained(self.heretic_settings.model),"
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+]
+
+[[mutation]]
+name = "bs-model-path-on-cpu"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "            pretrained=model.model,"
+new = '''
+            pretrained=self.heretic_settings.model,
+            device="cpu",'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+]
+
+[[mutation]]
+name = "bs-model-path"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "            pretrained=model.model,"
+new = "            pretrained=self.heretic_settings.model,"
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-looked-up-by-setting"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+        if self.settings.task in reported:
+            task_results = reported[self.settings.task]
+        else:
+            # A task given as the path of its YAML file is reported by the name
+            # in that file, as the only result.
+            [task_results] = reported.values()
+'''
+new = '''
+        task_results = reported[self.settings.task]
+'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-metric-list-missing"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '. Valid metrics: {list(metrics)}"'
+new = '."'
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-metric-check-dropped"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "        if self.settings.metric not in metrics:"
+new = "        if False:"
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-metric-error-not-configuration"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "            raise ConfigurationError("
+new = "            raise KeyError("
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-metric-filter-dropped"
+file = "src/heretic/scorers/benchmark_score.py"
+old = ' for name, value in task_results.items() if "," in name}'
+new = " for name, value in task_results.items()}"
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-metric-filter-inverted"
+file = "src/heretic/scorers/benchmark_score.py"
+old = 'if "," in name}'
+new = 'if "," not in name}'
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-metric-not-named"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''f"Unknown metric '{self.settings.metric}' for the benchmark task "'''
+new = 'f"Unknown metric for the benchmark task "'
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-alias-in-message"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''f"'{self.settings.task}'. Valid metrics'''
+new = '''f"'{task_results.get('alias')}'. Valid metrics'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-reported-name-in-message"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''f"'{self.settings.task}'. Valid metrics'''
+new = '''f"'{next(iter(reported))}'. Valid metrics'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "bs-format-check-not-membership"
+file = "src/heretic/scorers/benchmark_score.py"
+old = "        if self.settings.metric not in metrics:"
+new = '        if "," not in self.settings.metric:'
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "benchmark-score-tokenizer-check-negated"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+        assert isinstance(tokenizer, (PreTrainedTokenizer, PreTrainedTokenizerFast))
+'''
+new = '''
+        assert not isinstance(tokenizer, (PreTrainedTokenizer, PreTrainedTokenizerFast))
+'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]
+
+[[mutation]]
+name = "benchmark-score-tokenizer-not-passed"
+file = "src/heretic/scorers/benchmark_score.py"
+old = '''
+            tokenizer=tokenizer,
+'''
+new = '''
+            tokenizer=None,
+'''
+tests = [
+    "test_benchmark_score.BenchmarkScoreTests.test_evaluates_the_model_that_heretic_holds",
+    "test_benchmark_score.BenchmarkScoreTests.test_explicit_batch_size_is_used_and_kept",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_displayed_with_four_decimals",
+    "test_benchmark_score.BenchmarkScoreTests.test_score_is_the_configured_metric_of_the_task",
+    "test_benchmark_score.BenchmarkScoreTests.test_unknown_metric_is_a_configuration_error_naming_the_metrics",
+]

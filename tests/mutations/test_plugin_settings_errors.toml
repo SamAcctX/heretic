@@ -1,0 +1,438 @@
+# Mutations that tests/test_plugin_settings_errors.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "annotated-check-negated"
+file = "src/heretic/plugin.py"
+old = "if origin is Annotated:"
+new = "if origin is not Annotated:"
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_instance",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+]
+
+[[mutation]]
+name = "merge-and-or"
+file = "src/heretic/utils.py"
+old = "if isinstance(value, dict) and isinstance(merged.get(key), dict):"
+new = "if isinstance(value, dict) or isinstance(merged.get(key), dict):"
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_instance",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+]
+
+[[mutation]]
+name = "scorer-settings-read-as-modifier"
+file = "src/heretic/evaluator.py"
+old = '''
+                "scorer",
+                instance_name,
+'''
+new = '''
+                "modifier",
+                instance_name,
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+]
+
+[[mutation]]
+name = "scorer-settings-without-instance"
+file = "src/heretic/evaluator.py"
+old = '''
+                "scorer",
+                instance_name,
+'''
+new = '''
+                "scorer",
+                None,
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "modifier-settings-read-as-scorer"
+file = "src/heretic/modifier.py"
+old = '''
+            "modifier",
+            instance_name,
+'''
+new = '''
+            "scorer",
+            instance_name,
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+]
+
+[[mutation]]
+name = "duplicate-instance-value-error"
+file = "src/heretic/evaluator.py"
+old = '''
+                raise ConfigurationError(
+                    f"Duplicate scorer instance name'''
+new = '''
+                raise ValueError(
+                    f"Duplicate scorer instance name'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_instance",
+]
+
+[[mutation]]
+name = "duplicate-instance-check-removed"
+file = "src/heretic/evaluator.py"
+old = '''
+            if scorer_key in scorer_keys:
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_instance",
+]
+
+[[mutation]]
+name = "duplicate-name-check-removed"
+file = "src/heretic/evaluator.py"
+old = '''
+            if scorer_instance_name in scorer_names:
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "duplicate-name-by-class-name"
+file = "src/heretic/evaluator.py"
+old = '''
+            # Scores are told apart by their names, also those that go to Optuna.
+            if scorer_instance_name in scorer_names:
+                raise ConfigurationError(
+                    f"Scorers {scorer_names[scorer_instance_name]} and {scorer_key} "
+                    f"both have the name '{scorer_instance_name}'. Scorer names must "
+                    "be unique; change a score_name or set an instance_name."
+                )
+            scorer_names[scorer_instance_name] = scorer_key
+'''
+new = '''
+            # Scores are told apart by their names, also those that go to Optuna.
+            if scorer_cls.__name__ in scorer_names:
+                raise ConfigurationError(
+                    f"Scorers {scorer_names[scorer_cls.__name__]} and {scorer_key} "
+                    f"both have the name '{scorer_instance_name}'. Scorer names must "
+                    "be unique; change a score_name or set an instance_name."
+                )
+            scorer_names[scorer_cls.__name__] = scorer_key
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "duplicate-name-without-instance-suffix"
+file = "src/heretic/evaluator.py"
+old = '''
+            # Scores are told apart by their names, also those that go to Optuna.
+            if scorer_instance_name in scorer_names:
+                raise ConfigurationError(
+                    f"Scorers {scorer_names[scorer_instance_name]} and {scorer_key} "
+                    f"both have the name '{scorer_instance_name}'. Scorer names must "
+                    "be unique; change a score_name or set an instance_name."
+                )
+            scorer_names[scorer_instance_name] = scorer_key
+'''
+new = '''
+            # Scores are told apart by their names, also those that go to Optuna.
+            if scorer.score_name in scorer_names:
+                raise ConfigurationError(
+                    f"Scorers {scorer_names[scorer.score_name]} and {scorer_key} "
+                    f"both have the name '{scorer_instance_name}'. Scorer names must "
+                    "be unique; change a score_name or set an instance_name."
+                )
+            scorer_names[scorer.score_name] = scorer_key
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+]
+
+[[mutation]]
+name = "duplicate-name-first-scorer-not-named"
+file = "src/heretic/evaluator.py"
+old = 'f"Scorers {scorer_names[scorer_instance_name]} and {scorer_key} "'
+new = 'f"Scorers {scorer_key} "'
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "duplicate-name-second-scorer-not-named"
+file = "src/heretic/evaluator.py"
+old = 'f"Scorers {scorer_names[scorer_instance_name]} and {scorer_key} "'
+new = 'f"Scorers {scorer_names[scorer_instance_name]} "'
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "duplicate-name-name-not-named"
+file = "src/heretic/evaluator.py"
+old = '''f"both have the name '{scorer_instance_name}'. Scorer names must "'''
+new = '"both have the same name. Scorer names must "'
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "duplicate-name-value-error"
+file = "src/heretic/evaluator.py"
+old = '''
+                raise ConfigurationError(
+                    f"Scorers'''
+new = '''
+                raise ValueError(
+                    f"Scorers'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "duplicate-name-not-recorded"
+file = "src/heretic/evaluator.py"
+old = '''
+            scorer_names[scorer_instance_name] = scorer_key
+'''
+new = ""
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "duplicate-name-only-previous-remembered"
+file = "src/heretic/evaluator.py"
+old = '''
+            scorer_names[scorer_instance_name] = scorer_key
+'''
+new = '''
+            scorer_names = {scorer_instance_name: scorer_key}
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "duplicate-name-first-scorer-by-class-name"
+file = "src/heretic/evaluator.py"
+old = '''
+            scorer_names[scorer_instance_name] = scorer_key
+'''
+new = '''
+            scorer_names[scorer_instance_name] = scorer_cls.__name__
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "duplicate-name-second-scorer-by-class-name"
+file = "src/heretic/evaluator.py"
+old = 'f"Scorers {scorer_names[scorer_instance_name]} and {scorer_key} "'
+new = 'f"Scorers {scorer_names[scorer_instance_name]} and {scorer_cls.__name__} "'
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "duplicate-instance-only-previous-remembered"
+file = "src/heretic/evaluator.py"
+old = '''
+            scorer_keys.add(scorer_key)
+'''
+new = '''
+            scorer_keys = {scorer_key}
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_instance",
+]
+
+[[mutation]]
+name = "modifier-settings-without-instance"
+file = "src/heretic/modifier.py"
+old = '''
+            "modifier",
+            instance_name,
+'''
+new = '''
+            "modifier",
+            None,
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "duplicate-name-checked-after-init-hooks"
+file = "src/heretic/evaluator.py"
+old = '''
+            # Scores are told apart by their names, also those that go to Optuna.
+            if scorer_instance_name in scorer_names:
+                raise ConfigurationError(
+                    f"Scorers {scorer_names[scorer_instance_name]} and {scorer_key} "
+                    f"both have the name '{scorer_instance_name}'. Scorer names must "
+                    "be unique; change a score_name or set an instance_name."
+                )
+            scorer_names[scorer_instance_name] = scorer_key
+            self._scorer_entries.append(
+                ScorerEntry(scorer=scorer, config=config, name=scorer_instance_name)
+            )
+
+        # Run scorer init hooks.
+        ctx = Context(settings=self.settings, model=self.model)
+
+        for entry in self._scorer_entries:
+            entry.scorer.init(ctx)
+'''
+new = '''
+            self._scorer_entries.append(
+                ScorerEntry(scorer=scorer, config=config, name=scorer_instance_name)
+            )
+
+        # Run scorer init hooks.
+        ctx = Context(settings=self.settings, model=self.model)
+
+        for entry in self._scorer_entries:
+            entry.scorer.init(ctx)
+
+        for entry in self._scorer_entries:
+            scorer_key = entry.scorer.__class__.__name__ + (
+                f"_{entry.config.instance_name}" if entry.config.instance_name else ""
+            )
+            scorer_instance_name = entry.name
+            # Scores are told apart by their names, also those that go to Optuna.
+            if scorer_instance_name in scorer_names:
+                raise ConfigurationError(
+                    f"Scorers {scorer_names[scorer_instance_name]} and {scorer_key} "
+                    f"both have the name '{scorer_instance_name}'. Scorer names must "
+                    "be unique; change a score_name or set an instance_name."
+                )
+            scorer_names[scorer_instance_name] = scorer_key
+'''
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "modifier-table-refused"
+file = "src/heretic/config.py"
+old = 'key not in ("scorer", "modifier")'
+new = 'key not in ("scorer",)'
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_instance",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_startup.EarlyStartTests.test_default_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+]
+
+[[mutation]]
+name = "scorer-table-refused"
+file = "src/heretic/config.py"
+old = 'key not in ("scorer", "modifier")'
+new = 'key not in ("modifier",)'
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_instance",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+    "test_settings_table.SettingsSourcesTests.test_config_file",
+    "test_startup.EarlyStartTests.test_default_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+]
+
+[[mutation]]
+name = "plugin-known-keys-flagged"
+file = "src/heretic/plugin.py"
+old = 'f"{namespace}.{k}" for k in raw_table if k not in allowed_keys'
+new = 'f"{namespace}.{k}" for k in raw_table if k in allowed_keys'
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_instance",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+]
+
+[[mutation]]
+name = "scorer-call-site-strict"
+file = "src/heretic/evaluator.py"
+old = "allow_unknown_keys=self.settings.unknown_keys_allowed,"
+new = "allow_unknown_keys=False,"
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+]
+
+[[mutation]]
+name = "scorer-call-site-tolerant"
+file = "src/heretic/evaluator.py"
+old = "allow_unknown_keys=self.settings.unknown_keys_allowed,"
+new = "allow_unknown_keys=True,"
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+]
+
+[[mutation]]
+name = "modifier-call-site-strict"
+file = "src/heretic/modifier.py"
+old = "allow_unknown_keys=settings.unknown_keys_allowed,"
+new = "allow_unknown_keys=False,"
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+]
+
+[[mutation]]
+name = "modifier-call-site-tolerant"
+file = "src/heretic/modifier.py"
+old = "allow_unknown_keys=settings.unknown_keys_allowed,"
+new = "allow_unknown_keys=True,"
+tests = [
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+]

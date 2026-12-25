@@ -1,6 +1,1303 @@
 # Mutations that tests/test_abliteration.py catches. See tests/replay_mutations.py.
 
 [[mutation]]
+name = "default-not-orthogonalized"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+    orthogonalize_direction: bool = Field(
+        default=True,'''
+new = '''
+    orthogonalize_direction: bool = Field(
+        default=False,'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "default-pre-normalization"
+file = "src/heretic/modifiers/abliteration.py"
+old = "        default=RowNormalization.FULL,"
+new = "        default=RowNormalization.PRE,"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "default-rank-2"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+    full_normalization_lora_rank: PositiveInt = Field(
+        default=3,'''
+new = '''
+    full_normalization_lora_rank: PositiveInt = Field(
+        default=2,'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "default-winsorized"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+    winsorization_quantile: float = Field(
+        default=1.0,'''
+new = '''
+    winsorization_quantile: float = Field(
+        default=0.95,'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "name-mpoa-without-orthogonalization"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+            self.settings.orthogonalize_direction
+            and self.settings.row_normalization'''
+new = '''
+            True
+            and self.settings.row_normalization'''
+tests = [
+    "test_abliteration.ModifierNameTests.test_modifier_name",
+]
+
+[[mutation]]
+name = "name-and-to-or"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+            and self.settings.row_normalization == RowNormalization.FULL
+'''
+new = '''
+            or self.settings.row_normalization == RowNormalization.FULL
+'''
+tests = [
+    "test_abliteration.ModifierNameTests.test_modifier_name",
+]
+
+[[mutation]]
+name = "name-full-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+            and self.settings.row_normalization == RowNormalization.FULL
+'''
+new = '''
+            and self.settings.row_normalization != RowNormalization.FULL
+'''
+tests = [
+    "test_abliteration.ModifierNameTests.test_modifier_name",
+]
+
+[[mutation]]
+name = "name-mpoa-string"
+file = "src/heretic/modifiers/abliteration.py"
+old = 'return "Magnitude-Preserving Orthogonal Ablation (MPOA)"'
+new = 'return "Projected Abliteration"'
+tests = [
+    "test_abliteration.ModifierNameTests.test_modifier_name",
+]
+
+[[mutation]]
+name = "name-projected-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        elif self.settings.orthogonalize_direction:
+'''
+new = '''
+        elif not self.settings.orthogonalize_direction:
+'''
+tests = [
+    "test_abliteration.ModifierNameTests.test_modifier_name",
+]
+
+[[mutation]]
+name = "name-projected-string"
+file = "src/heretic/modifiers/abliteration.py"
+old = 'return "Projected Abliteration"'
+new = 'return "Abliteration"'
+tests = [
+    "test_abliteration.ModifierNameTests.test_modifier_name",
+]
+
+[[mutation]]
+name = "name-plain-string"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        else:
+            return "Abliteration"'''
+new = '''
+        else:
+            return "Projected Abliteration"'''
+tests = [
+    "test_abliteration.ModifierNameTests.test_modifier_name",
+]
+
+[[mutation]]
+name = "good-prompts-are-bad"
+file = "src/heretic/modifiers/abliteration.py"
+old = "good_prompts = ctx.load_prompts(self.settings.good_prompts)"
+new = "good_prompts = ctx.load_prompts(self.settings.bad_prompts)"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "bad-prompts-are-good"
+file = "src/heretic/modifiers/abliteration.py"
+old = "bad_prompts = ctx.load_prompts(self.settings.bad_prompts)"
+new = "bad_prompts = ctx.load_prompts(self.settings.good_prompts)"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "good-not-winsorized"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+            good_prompts,
+            winsorization_quantile=self.settings.winsorization_quantile,'''
+new = '''
+            good_prompts,
+            winsorization_quantile=1.0,'''
+tests = [
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "bad-not-winsorized"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+            bad_prompts,
+            winsorization_quantile=self.settings.winsorization_quantile,'''
+new = '''
+            bad_prompts,
+            winsorization_quantile=1.0,'''
+tests = [
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "difference-bad-only"
+file = "src/heretic/modifiers/abliteration.py"
+old = "            bad_means - good_means,"
+new = "            bad_means,"
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "difference-normalized-across-layers"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+            bad_means - good_means,
+            p=2,
+            dim=1,'''
+new = '''
+            bad_means - good_means,
+            p=2,
+            dim=0,'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "orthogonalization-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        if self.settings.orthogonalize_direction:
+            # Implements'''
+new = '''
+        if not self.settings.orthogonalize_direction:
+            # Implements'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "orthogonalization-never"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        if self.settings.orthogonalize_direction:
+            # Implements'''
+new = '''
+        if False:
+            # Implements'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "orthogonalization-always"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        if self.settings.orthogonalize_direction:
+            # Implements'''
+new = '''
+        if True:
+            # Implements'''
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "projection-on-unnormalized-good-means"
+file = "src/heretic/modifiers/abliteration.py"
+old = "                self.residual_directions * good_directions,"
+new = "                self.residual_directions * good_means,"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "projection-added"
+file = "src/heretic/modifiers/abliteration.py"
+old = "                - projection_vector.unsqueeze(1) * good_directions"
+new = "                + projection_vector.unsqueeze(1) * good_directions"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "orthogonalized-not-renormalized"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+            self.residual_directions = F.normalize(
+                self.residual_directions,
+                p=2,
+                dim=1,
+            )
+'''
+new = ""
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+]
+
+[[mutation]]
+name = "rank-condition-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        if self.settings.row_normalization != RowNormalization.FULL:
+            # Rank 1'''
+new = '''
+        if self.settings.row_normalization == RowNormalization.FULL:
+            # Rank 1'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "rank-1-for-full"
+file = "src/heretic/modifiers/abliteration.py"
+old = "            self.lora_rank = self.settings.full_normalization_lora_rank"
+new = "            self.lora_rank = 1"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "rank-setting-ignored"
+file = "src/heretic/modifiers/abliteration.py"
+old = "            self.lora_rank = self.settings.full_normalization_lora_rank"
+new = "            self.lora_rank = 3"
+tests = [
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+]
+
+[[mutation]]
+name = "lora-applied-with-rank-1"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        model.apply_lora(self.lora_rank)
+
+    def suggest_parameters'''
+new = '''
+        model.apply_lora(1)
+
+    def suggest_parameters'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "suggest-last-layer-index-off"
+file = "src/heretic/modifiers/abliteration.py"
+old = "last_layer_index = len(model.get_layers()) - 1"
+new = "last_layer_index = len(model.get_layers())"
+tests = [
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "suggest-scope-swapped"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        if direction_scope == "per layer":
+'''
+new = '''
+        if direction_scope == "global":
+'''
+tests = [
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "scope-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        if parameters.direction_index is None:
+'''
+new = '''
+        if parameters.direction_index is not None:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_full_normalization_does_not_depend_on_the_random_state",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "shift-removed"
+file = "src/heretic/modifiers/abliteration.py"
+old = "math.modf(parameters.direction_index + 1)"
+new = "math.modf(parameters.direction_index)"
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "shift-by-two"
+file = "src/heretic/modifiers/abliteration.py"
+old = "math.modf(parameters.direction_index + 1)"
+new = "math.modf(parameters.direction_index + 2)"
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "clamp-removed"
+file = "src/heretic/modifiers/abliteration.py"
+old = "next_index = min(int(index) + 1, len(self.residual_directions) - 1)"
+new = "next_index = int(index) + 1"
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "clamp-off-by-one"
+file = "src/heretic/modifiers/abliteration.py"
+old = "len(self.residual_directions) - 1)"
+new = "len(self.residual_directions))"
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "clamp-wrong-end"
+file = "src/heretic/modifiers/abliteration.py"
+old = "next_index = min(int(index) + 1,"
+new = "next_index = max(int(index) + 1,"
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "clamp-one-short"
+file = "src/heretic/modifiers/abliteration.py"
+old = "len(self.residual_directions) - 1)"
+new = "len(self.residual_directions) - 2)"
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+]
+
+[[mutation]]
+name = "clamp-only-for-one-layer"
+file = "src/heretic/modifiers/abliteration.py"
+old = "next_index = min(int(index) + 1, len(self.residual_directions) - 1)"
+new = "next_index = int(index) + (len(self.residual_directions) > 2)"
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+]
+
+[[mutation]]
+name = "next-is-same"
+file = "src/heretic/modifiers/abliteration.py"
+old = "next_index = min(int(index) + 1,"
+new = "next_index = min(int(index),"
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+]
+
+[[mutation]]
+name = "lerp-weight-complement"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    self.residual_directions[next_index],
+                    weight,'''
+new = '''
+                    self.residual_directions[next_index],
+                    1 - weight,'''
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+]
+
+[[mutation]]
+name = "lerp-weight-zero"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    self.residual_directions[next_index],
+                    weight,'''
+new = '''
+                    self.residual_directions[next_index],
+                    0.0,'''
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+]
+
+[[mutation]]
+name = "global-direction-l1-normalized"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                p=2,
+                dim=0,
+'''
+new = '''
+                p=1,
+                dim=0,
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "last-layer-skipped"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        for layer_index in range(len(model.get_layers())):
+            for component, modules'''
+new = '''
+        for layer_index in range(len(model.get_layers()) - 1):
+            for component, modules'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "other-component-distribution"
+file = "src/heretic/modifiers/abliteration.py"
+old = "weight_distribution = parameters.weight_distributions[component]"
+new = 'weight_distribution = parameters.weight_distributions["attn.o_proj"]'
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "distance-without-abs"
+file = "src/heretic/modifiers/abliteration.py"
+old = "distance = abs(layer_index - weight_distribution.max_weight_position)"
+new = "distance = layer_index - weight_distribution.max_weight_position"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "distance-skip-dropped"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                if distance > weight_distribution.min_weight_distance:
+'''
+new = '''
+                if False:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "distance-skip-inclusive"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                if distance > weight_distribution.min_weight_distance:
+'''
+new = '''
+                if distance >= weight_distribution.min_weight_distance:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "interpolation-from-min-weight"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                weight = weight_distribution.max_weight + (
+'''
+new = '''
+                weight = weight_distribution.min_weight + (
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "interpolation-ratio-inverted"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    distance / weight_distribution.min_weight_distance
+'''
+new = '''
+                    weight_distribution.min_weight_distance / (distance + 1)
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "interpolation-reversed"
+file = "src/heretic/modifiers/abliteration.py"
+old = ") * (weight_distribution.min_weight - weight_distribution.max_weight)"
+new = ") * (weight_distribution.max_weight - weight_distribution.min_weight)"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "zero-weight-skip-dropped"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                if weight == 0:
+                    continue
+'''
+new = '''
+                if False:
+                    continue
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+]
+
+[[mutation]]
+name = "zero-weight-skip-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                if weight == 0:
+                    continue
+'''
+new = '''
+                if weight != 0:
+                    continue
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "per-layer-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                if residual_direction is None:
+'''
+new = '''
+                if residual_direction is not None:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_full_normalization_does_not_depend_on_the_random_state",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "per-layer-shift-removed"
+file = "src/heretic/modifiers/abliteration.py"
+old = "self.residual_directions[layer_index + 1]"
+new = "self.residual_directions[layer_index]"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "per-layer-shift-by-two"
+file = "src/heretic/modifiers/abliteration.py"
+old = "self.residual_directions[layer_index + 1]"
+new = "self.residual_directions[min(layer_index + 2, len(self.residual_directions) - 1)]"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "quant-state-ignored"
+file = "src/heretic/model.py"
+old = '''    quant_state = getattr(weight, "quant_state", None)
+'''
+new = '''    quant_state = None
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+]
+
+[[mutation]]
+name = "quantized-branch-negated"
+file = "src/heretic/model.py"
+old = '''    if quant_state is None:
+        return weight.to(torch.float32)
+'''
+new = '''    if quant_state is not None:
+        return weight.to(torch.float32)
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_full_normalization_does_not_depend_on_the_random_state",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "quantized-branch-never"
+file = "src/heretic/model.py"
+old = '''    if quant_state is None:
+        return weight.to(torch.float32)
+'''
+new = '''    if True:
+        return weight.to(torch.float32)
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+]
+
+[[mutation]]
+name = "original-kept-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    if self.settings.row_normalization == RowNormalization.FULL:
+                        # Keep a reference'''
+new = '''
+                    if self.settings.row_normalization != RowNormalization.FULL:
+                        # Keep a reference'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_full_normalization_does_not_depend_on_the_random_state",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "row-normalization-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    if self.settings.row_normalization != RowNormalization.NONE:
+'''
+new = '''
+                    if self.settings.row_normalization == RowNormalization.NONE:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_full_normalization_does_not_depend_on_the_random_state",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "row-normalization-never"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    if self.settings.row_normalization != RowNormalization.NONE:
+'''
+new = '''
+                    if False:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_full_normalization_does_not_depend_on_the_random_state",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "row-normalization-always"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    if self.settings.row_normalization != RowNormalization.NONE:
+'''
+new = '''
+                    if True:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "row-norms-along-columns"
+file = "src/heretic/modifiers/abliteration.py"
+old = "W_row_norms = LA.vector_norm(W, dim=1, keepdim=True)"
+new = "W_row_norms = LA.vector_norm(W, dim=0, keepdim=True)"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "lora-a-from-original-weights"
+file = "src/heretic/modifiers/abliteration.py"
+old = "lora_A = (v @ W).view(1, -1)"
+new = "lora_A = (v @ base_weight.float().view(base_weight.shape[0], -1)).view(1, -1)"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_full_normalization_does_not_depend_on_the_random_state",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "lora-b-sign"
+file = "src/heretic/modifiers/abliteration.py"
+old = "lora_B = (-weight * v).view(-1, 1)"
+new = "lora_B = (weight * v).view(-1, 1)"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "lora-b-without-weight"
+file = "src/heretic/modifiers/abliteration.py"
+old = "lora_B = (-weight * v).view(-1, 1)"
+new = "lora_B = (-v).view(-1, 1)"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+]
+
+[[mutation]]
+name = "pre-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    if self.settings.row_normalization == RowNormalization.PRE:
+'''
+new = '''
+                    if self.settings.row_normalization != RowNormalization.PRE:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "pre-rescale-dropped"
+file = "src/heretic/modifiers/abliteration.py"
+old = "lora_B = W_row_norms * lora_B"
+new = "lora_B = lora_B"
+tests = [
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+]
+
+[[mutation]]
+name = "full-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    elif self.settings.row_normalization == RowNormalization.FULL:
+'''
+new = '''
+                    elif self.settings.row_normalization != RowNormalization.FULL:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "full-ablation-added"
+file = "src/heretic/modifiers/abliteration.py"
+old = "W = W + lora_B @ lora_A"
+new = "W = W - lora_B @ lora_A"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "full-not-renormalized"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                        W = W + lora_B @ lora_A
+                        # Normalize the adjusted weight matrix along the rows.
+                        W = F.normalize(W, p=2, dim=1)
+'''
+new = '''
+                        W = W + lora_B @ lora_A
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "full-norms-not-restored"
+file = "src/heretic/modifiers/abliteration.py"
+old = "W = W * W_row_norms"
+new = "W = W"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "full-original-not-subtracted"
+file = "src/heretic/modifiers/abliteration.py"
+old = "W = W - W_org"
+new = "W = W"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "svd-rank-plus-one"
+file = "src/heretic/modifiers/abliteration.py"
+old = "r = model.peft_config.r"
+new = "r = model.peft_config.r + 1"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "svd-rank-fixed-3"
+file = "src/heretic/modifiers/abliteration.py"
+old = "r = model.peft_config.r"
+new = "r = 3"
+tests = [
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+]
+
+[[mutation]]
+name = "seed-skipped"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                        torch.manual_seed(self.heretic_settings.seed)
+'''
+new = ""
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_full_normalization_does_not_depend_on_the_random_state",
+]
+
+[[mutation]]
+name = "svd-oversampling-dropped"
+file = "src/heretic/modifiers/abliteration.py"
+old = "q=2 * r + 4"
+new = "q=r"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+]
+
+[[mutation]]
+name = "svd-no-power-iterations"
+file = "src/heretic/modifiers/abliteration.py"
+old = "niter=6"
+new = "niter=0"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "svd-not-truncated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                        U = U[:, :r]
+                        S = S[:r]
+                        Vh = Vh[:, :r].T
+'''
+new = '''
+                        Vh = Vh.T
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "svd-truncated-one-short"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                        U = U[:, :r]
+                        S = S[:r]
+                        Vh = Vh[:, :r].T
+'''
+new = '''
+                        U = U[:, : r - 1]
+                        S = S[: r - 1]
+                        Vh = Vh[:, : r - 1].T
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "singular-values-not-rooted"
+file = "src/heretic/modifiers/abliteration.py"
+old = "sqrt_S = torch.sqrt(S)"
+new = "sqrt_S = S"
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "singular-values-not-split"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                        lora_B = U @ torch.diag(sqrt_S)
+                        lora_A = torch.diag(sqrt_S) @ Vh
+'''
+new = '''
+                        lora_B = U @ torch.diag(S)
+                        lora_A = Vh
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "lora-a-not-assigned"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    weight_A.data = lora_A.to(weight_A.dtype)
+'''
+new = ""
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "lora-b-not-assigned"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+                    weight_B.data = lora_B.to(weight_B.dtype)
+'''
+new = ""
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "reset-fast-path-negated"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        if not fast_path:
+'''
+new = '''
+        if fast_path:
+'''
+tests = [
+    "test_abliteration.FourLayerTests.test_full_normalization",
+    "test_abliteration.FourLayerTests.test_full_normalization_does_not_depend_on_the_random_state",
+    "test_abliteration.FourLayerTests.test_global_direction_interpolates_between_layers",
+    "test_abliteration.FourLayerTests.test_half_precision_weights_are_ablated_in_float32",
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+    "test_abliteration.FourLayerTests.test_orthogonalized_direction",
+    "test_abliteration.FourLayerTests.test_per_layer_scope_ablates_each_layer_along_its_own_direction",
+    "test_abliteration.FourLayerTests.test_pre_normalization",
+    "test_abliteration.FourLayerTests.test_quantized_weights_are_ablated_dequantized",
+    "test_abliteration.FourLayerTests.test_repacked_quantized_weights_are_ablated_as_they_were",
+    "test_abliteration.FourLayerTests.test_winsorized_direction",
+    "test_abliteration.SingleLayerTests.test_single_layer_is_abliterated_along_its_direction",
+]
+
+[[mutation]]
+name = "reset-slow-path-rank-1"
+file = "src/heretic/modifiers/abliteration.py"
+old = '''
+        if not fast_path:
+            model.apply_lora(self.lora_rank)'''
+new = '''
+        if not fast_path:
+            model.apply_lora(1)'''
+tests = [
+    "test_abliteration.FourLayerTests.test_lora_rank_and_reset_after_a_merge",
+]
+
+[[mutation]]
 name = "repacking-not-undone-for-abliteration"
 file = "src/heretic/model.py"
 old = '''

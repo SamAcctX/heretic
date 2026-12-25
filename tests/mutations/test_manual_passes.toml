@@ -1,0 +1,1660 @@
+# Mutations that tests/test_manual_passes.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "passes-file-elsewhere"
+file = "tests/manual_passes.py"
+old = '"manual" / "passes.toml"'
+new = '"manual" / "pass.toml"'
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "describe-case-as-function"
+file = "tests/manual_passes.py"
+old = '''
+    if "case" in entry:
+        return f'''
+new = '''
+    if False:
+        return f'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+]
+
+[[mutation]]
+name = "describe-case-without-function"
+file = "tests/manual_passes.py"
+old = "case \"{entry[\"case\"]}\" of {entry[\"function\"]}()'"
+new = "case \"{entry[\"case\"]}\"'"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+]
+
+[[mutation]]
+name = "describe-without-file"
+file = "tests/manual_passes.py"
+old = '''return f"{entry['file']}: {entry['function']}()"'''
+new = '''return f"{entry['function']}()"'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "any-function"
+file = "tests/manual_passes.py"
+old = 'if isinstance(node, ast.FunctionDef) and node.name == entry["function"]'
+new = "if isinstance(node, ast.FunctionDef)"
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "function-name-prefix"
+file = "tests/manual_passes.py"
+old = 'and node.name == entry["function"]'
+new = 'and node.name.startswith(entry["function"][:3])'
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "whole-function-for-a-case"
+file = "tests/manual_passes.py"
+old = '''
+    if "case" in entry:
+        nodes = ['''
+new = '''
+    if False:
+        nodes = ['''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "case-of-any-string"
+file = "tests/manual_passes.py"
+old = '''
+            return found == value
+'''
+new = '''
+            return True
+'''
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "case-of-another-string"
+file = "tests/manual_passes.py"
+old = "return found == value"
+new = "return found != value"
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "case-compared-as-text"
+file = "tests/manual_passes.py"
+old = "return found == value"
+new = "return str(found) == value"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+]
+
+[[mutation]]
+name = "case-pattern-not-a-constant"
+file = "tests/manual_passes.py"
+old = "ast.MatchValue(value=ast.Constant(value=found))"
+new = "ast.MatchValue(value=found)"
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "case-is-any-node"
+file = "tests/manual_passes.py"
+old = '''
+        case _:
+            return False
+'''
+new = '''
+        case _:
+            return True
+'''
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "found-twice-accepted"
+file = "tests/manual_passes.py"
+old = "if len(nodes) != 1:"
+new = "if len(nodes) < 1:"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+]
+
+[[mutation]]
+name = "found-never-accepted"
+file = "tests/manual_passes.py"
+old = "if len(nodes) != 1:"
+new = "if len(nodes) > 1:"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+]
+
+[[mutation]]
+name = "found-check-dropped"
+file = "tests/manual_passes.py"
+old = "if len(nodes) != 1:"
+new = "if False:"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+]
+
+[[mutation]]
+name = "found-count-wrong"
+file = "tests/manual_passes.py"
+old = "was found {len(nodes)} times"
+new = "was found {len(nodes) + 1} times"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+]
+
+[[mutation]]
+name = "found-error-without-code"
+file = "tests/manual_passes.py"
+old = 'f"{describe(entry)} was found'
+new = 'f"The code was found'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+]
+
+[[mutation]]
+name = "rows-without-end"
+file = "tests/manual_passes.py"
+old = '(getattr(node, "lineno", None), getattr(node, "end_lineno", None))'
+new = '(getattr(node, "lineno", None), getattr(node, "lineno", None))'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "rows-without-start"
+file = "tests/manual_passes.py"
+old = '(getattr(node, "lineno", None), getattr(node, "end_lineno", None))'
+new = '(getattr(node, "end_lineno", None), getattr(node, "end_lineno", None))'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "decorators-not-counted"
+file = "tests/manual_passes.py"
+old = '''
+        if row is not None
+'''
+new = '''
+        if row is not None and row >= getattr(nodes[0], "lineno", 0)
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+]
+
+[[mutation]]
+name = "rows-from-file-start"
+file = "tests/manual_passes.py"
+old = "not min(rows) <= row <= max(rows)"
+new = "not row <= max(rows)"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "rows-to-file-end"
+file = "tests/manual_passes.py"
+old = "not min(rows) <= row <= max(rows)"
+new = "not min(rows) <= row"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "rows-without-first"
+file = "tests/manual_passes.py"
+old = "not min(rows) <= row <= max(rows)"
+new = "not min(rows) < row <= max(rows)"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "rows-without-last"
+file = "tests/manual_passes.py"
+old = "not min(rows) <= row <= max(rows)"
+new = "not min(rows) <= row < max(rows)"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "rows-all"
+file = "tests/manual_passes.py"
+old = '''
+            not min(rows) <= row <= max(rows)
+            or kind'''
+new = "            kind"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "comments-count"
+file = "tests/manual_passes.py"
+old = 'or kind in ("COMMENT", "NL")'
+new = 'or kind in ("NL",)'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "line-breaks-count"
+file = "tests/manual_passes.py"
+old = 'or kind in ("COMMENT", "NL")'
+new = 'or kind in ("COMMENT",)'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "newlines-ignored"
+file = "tests/manual_passes.py"
+old = 'or kind in ("COMMENT", "NL")'
+new = 'or kind in ("COMMENT", "NL", "NEWLINE")'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "strings-not-hashed"
+file = "tests/manual_passes.py"
+old = 'or kind in ("COMMENT", "NL")'
+new = 'or kind in ("COMMENT", "NL", "STRING")'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "commas-ignored"
+file = "tests/manual_passes.py"
+old = 'or kind in ("COMMENT", "NL")'
+new = '''
+or kind in ("COMMENT", "NL")
+            or token.string == ","'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "leading-indentation-counts"
+file = "tests/manual_passes.py"
+old = '''
+            or (kind in ("INDENT", "DEDENT") and row == min(rows))
+'''
+new = ""
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "leading-indent-counts"
+file = "tests/manual_passes.py"
+old = 'or (kind in ("INDENT", "DEDENT") and row == min(rows))'
+new = 'or (kind in ("DEDENT",) and row == min(rows))'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "leading-dedent-counts"
+file = "tests/manual_passes.py"
+old = 'or (kind in ("INDENT", "DEDENT") and row == min(rows))'
+new = 'or (kind in ("INDENT",) and row == min(rows))'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "all-indentation-ignored"
+file = "tests/manual_passes.py"
+old = 'or (kind in ("INDENT", "DEDENT") and row == min(rows))'
+new = 'or kind in ("INDENT", "DEDENT")'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "indentation-depth-counts"
+file = "tests/manual_passes.py"
+old = 'tokens.append(kind if kind == "INDENT" else token.string)'
+new = "tokens.append(token.string)"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "strings-lowercased"
+file = "tests/manual_passes.py"
+old = 'tokens.append(kind if kind == "INDENT" else token.string)'
+new = 'tokens.append(kind if kind == "INDENT" else token.string.lower() if kind == "STRING" else token.string)'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "quotes-normalised"
+file = "tests/manual_passes.py"
+old = 'tokens.append(kind if kind == "INDENT" else token.string)'
+new = '''tokens.append(kind if kind == "INDENT" else token.string.replace("'", '"'))'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "token-kinds-only"
+file = "tests/manual_passes.py"
+old = 'tokens.append(kind if kind == "INDENT" else token.string)'
+new = "tokens.append(kind)"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "name-hashed-only"
+file = "tests/manual_passes.py"
+old = 'return hashlib.sha256("\0".join(tokens).encode()).hexdigest()'
+new = "return hashlib.sha256(describe(entry).encode()).hexdigest()"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "tokens-not-separated"
+file = "tests/manual_passes.py"
+old = '"\0".join(tokens)'
+new = '"".join(tokens)'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "tokens-as-a-set"
+file = "tests/manual_passes.py"
+old = '"\0".join(tokens)'
+new = '"\0".join(sorted(set(tokens)))'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "first-tokens-only"
+file = "tests/manual_passes.py"
+old = '"\0".join(tokens)'
+new = '"\0".join(tokens[:8])'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "last-token-dropped"
+file = "tests/manual_passes.py"
+old = '"\0".join(tokens)'
+new = '"\0".join(tokens[:-2])'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "sha1"
+file = "tests/manual_passes.py"
+old = "hashlib.sha256("
+new = "hashlib.sha1("
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-start-not-seen"
+file = "tests/manual_passes.py"
+old = 'if kind.endswith("STRING_START"):'
+new = 'if kind.endswith("no such kind"):'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-end-not-seen"
+file = "tests/manual_passes.py"
+old = 'elif kind.endswith("STRING_END"):'
+new = 'elif kind.endswith("no such kind"):'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-inner-start-used"
+file = "tests/manual_passes.py"
+old = '''
+            if depth == 0:
+                start = token.start
+'''
+new = '''
+            if True:
+                start = token.start
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+]
+
+[[mutation]]
+name = "f-string-from-its-end"
+file = "tests/manual_passes.py"
+old = "start = token.start"
+new = "start = token.end"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-depth-not-raised"
+file = "tests/manual_passes.py"
+old = '''
+            depth += 1
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-depth-not-lowered"
+file = "tests/manual_passes.py"
+old = '''
+            depth -= 1
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "inner-f-string-twice"
+file = "tests/manual_passes.py"
+old = '''
+            if depth == 0:
+                text = lines'''
+new = '''
+            if True:
+                text = lines'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+]
+
+[[mutation]]
+name = "f-string-inner-tokens-kept"
+file = "tests/manual_passes.py"
+old = '''
+        elif depth == 0:
+'''
+new = '''
+        else:
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-first-line-only"
+file = "tests/manual_passes.py"
+old = "text = lines[start[0] - 1 : token.end[0]]"
+new = "text = lines[start[0] - 1 : start[0]]"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+]
+
+[[mutation]]
+name = "f-string-line-off-by-one"
+file = "tests/manual_passes.py"
+old = "text = lines[start[0] - 1 : token.end[0]]"
+new = "text = lines[start[0] : token.end[0] + 1]"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-end-not-cut"
+file = "tests/manual_passes.py"
+old = '''
+                text[-1] = text[-1][: token.end[1]]
+'''
+new = ""
+tests = [
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-to-end-start"
+file = "tests/manual_passes.py"
+old = "text[-1][: token.end[1]]"
+new = "text[-1][: token.start[1]]"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-start-not-cut"
+file = "tests/manual_passes.py"
+old = '''
+                text[0] = text[0][start[1] :]
+'''
+new = ""
+tests = [
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-cut-in-wrong-order"
+file = "tests/manual_passes.py"
+old = '''
+                text[-1] = text[-1][: token.end[1]]
+                text[0] = text[0][start[1] :]
+'''
+new = '''
+                text[0] = text[0][start[1] :]
+                text[-1] = text[-1][: token.end[1]]
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "f-string-text-dropped"
+file = "tests/manual_passes.py"
+old = '''
+                tokens.append("".join(text))
+'''
+new = '''
+                pass
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "never-passed-inverted"
+file = "tests/manual_passes.py"
+old = '''
+        if "fingerprint" not in entry:
+            problems'''
+new = '''
+        if "fingerprint" in entry:
+            problems'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "never-passed-not-reported"
+file = "tests/manual_passes.py"
+old = '''
+            problems.append(
+                f"{describe(entry)} has never passed its manual tests: run {suite}"
+            )
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+]
+
+[[mutation]]
+name = "never-passed-without-suite"
+file = "tests/manual_passes.py"
+old = "has never passed its manual tests: run {suite}"
+new = "has never passed its manual tests"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+]
+
+[[mutation]]
+name = "comparison-inverted"
+file = "tests/manual_passes.py"
+old = 'elif fingerprint(root, entry) != entry["fingerprint"]:'
+new = 'elif fingerprint(root, entry) == entry["fingerprint"]:'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "comparison-case-insensitive"
+file = "tests/manual_passes.py"
+old = 'elif fingerprint(root, entry) != entry["fingerprint"]:'
+new = 'elif fingerprint(root, entry) != entry["fingerprint"].lower():'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "comparison-of-the-start"
+file = "tests/manual_passes.py"
+old = 'elif fingerprint(root, entry) != entry["fingerprint"]:'
+new = 'elif not fingerprint(root, entry).startswith(entry["fingerprint"]):'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "comparison-dropped"
+file = "tests/manual_passes.py"
+old = 'elif fingerprint(root, entry) != entry["fingerprint"]:'
+new = "elif False:"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "change-not-reported"
+file = "tests/manual_passes.py"
+old = '''
+            problems.append(
+                f"{describe(entry)} changed since'''
+new = '''
+            str(
+                f"{describe(entry)} changed since'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "change-with-commit-as-date"
+file = "tests/manual_passes.py"
+old = '''f"on {entry['date']}: run {suite}"'''
+new = '''f"on {entry['commit']}: run {suite}"'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "change-without-suite"
+file = "tests/manual_passes.py"
+old = '''f"on {entry['date']}: run {suite}"'''
+new = '''f"on {entry['date']}"'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "suite-without-folder"
+file = "tests/manual_passes.py"
+old = '''suite = f"tests/manual/{entry['suite']}"'''
+new = '''suite = f"{entry['suite']}"'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "first-entry-skipped"
+file = "tests/manual_passes.py"
+old = '''
+    for entry in read_passes(root)["guarded"]:
+        suite'''
+new = '''
+    for entry in read_passes(root)["guarded"][1:]:
+        suite'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "last-entry-skipped"
+file = "tests/manual_passes.py"
+old = '''
+    for entry in read_passes(root)["guarded"]:
+        suite'''
+new = '''
+    for entry in read_passes(root)["guarded"][:-1]:
+        suite'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+]
+
+[[mutation]]
+name = "first-entry-only"
+file = "tests/manual_passes.py"
+old = '''
+    for entry in read_passes(root)["guarded"]:
+        suite'''
+new = '''
+    for entry in read_passes(root)["guarded"][:1]:
+        suite'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "stop-at-first-problem"
+file = "tests/manual_passes.py"
+old = '''
+
+    return problems
+'''
+new = '''
+
+    return problems[:1]
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "no-problems-returned"
+file = "tests/manual_passes.py"
+old = '''
+
+    return problems
+'''
+new = '''
+
+    return []
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "installation-check-inverted"
+file = "tests/manual_passes.py"
+old = 'if not package.resolve().is_relative_to(root / "src"):'
+new = 'if package.resolve().is_relative_to(root / "src"):'
+tests = [
+    "test_manual_passes.InstalledCodeTests.test_manual_tests_must_run_the_code_of_their_checkout",
+]
+
+[[mutation]]
+name = "installation-check-dropped"
+file = "tests/manual_passes.py"
+old = 'if not package.resolve().is_relative_to(root / "src"):'
+new = "if False:"
+tests = [
+    "test_manual_passes.InstalledCodeTests.test_manual_tests_must_run_the_code_of_their_checkout",
+]
+
+[[mutation]]
+name = "installation-anywhere-in-the-checkout"
+file = "tests/manual_passes.py"
+old = 'is_relative_to(root / "src")'
+new = "is_relative_to(root)"
+tests = [
+    "test_manual_passes.InstalledCodeTests.test_manual_tests_must_run_the_code_of_their_checkout",
+]
+
+[[mutation]]
+name = "installation-compared-as-text"
+file = "tests/manual_passes.py"
+old = 'if not package.resolve().is_relative_to(root / "src"):'
+new = 'if not str(package.resolve()).startswith(str(root / "src")):'
+tests = [
+    "test_manual_passes.InstalledCodeTests.test_manual_tests_must_run_the_code_of_their_checkout",
+]
+
+[[mutation]]
+name = "installation-not-resolved"
+file = "tests/manual_passes.py"
+old = "if not package.resolve().is_relative_to"
+new = "if not package.is_relative_to"
+tests = [
+    "test_manual_passes.InstalledCodeTests.test_manual_tests_must_run_the_code_of_their_checkout",
+]
+
+[[mutation]]
+name = "installation-error-without-the-code-that-runs"
+file = "tests/manual_passes.py"
+old = "Heretic is imported from {package}, which is not the code in"
+new = "Heretic is not imported from the code in"
+tests = [
+    "test_manual_passes.InstalledCodeTests.test_manual_tests_must_run_the_code_of_their_checkout",
+]
+
+[[mutation]]
+name = "installation-error-without-the-checkout"
+file = "tests/manual_passes.py"
+old = '''f"{root / 'src'} that the manual tests are for'''
+new = 'f"the checkout that the manual tests are for'
+tests = [
+    "test_manual_passes.InstalledCodeTests.test_manual_tests_must_run_the_code_of_their_checkout",
+]
+
+[[mutation]]
+name = "failures-accepted"
+file = "tests/manual_passes.py"
+old = '''
+        result.wasSuccessful()
+        and result.testsRun > 0'''
+new = "        result.testsRun > 0"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "only-failures-counted"
+file = "tests/manual_passes.py"
+old = '''
+        result.wasSuccessful()
+        and result.testsRun > 0'''
+new = '''
+        not result.failures
+        and result.testsRun > 0'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "unexpected-successes-accepted"
+file = "tests/manual_passes.py"
+old = '''
+        result.wasSuccessful()
+        and result.testsRun > 0'''
+new = '''
+        not result.failures
+        and not result.errors
+        and result.testsRun > 0'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "errors-of-tests-accepted"
+file = "tests/manual_passes.py"
+old = '''
+        result.wasSuccessful()
+        and result.testsRun > 0'''
+new = '''
+        not result.failures
+        and not result.unexpectedSuccesses
+        and not [test for test, _ in result.errors if not isinstance(test, unittest.TestCase)]
+        and result.testsRun > 0'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "errors-outside-the-tests-accepted"
+file = "tests/manual_passes.py"
+old = '''
+        result.wasSuccessful()
+        and result.testsRun > 0'''
+new = '''
+        not result.failures
+        and not result.unexpectedSuccesses
+        and not [test for test, _ in result.errors if isinstance(test, unittest.TestCase)]
+        and result.testsRun > 0'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "no-tests-accepted"
+file = "tests/manual_passes.py"
+old = '''
+        and result.testsRun > 0
+'''
+new = ""
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "skips-accepted"
+file = "tests/manual_passes.py"
+old = '''
+        and not result.skipped
+'''
+new = ""
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "expected-failures-accepted"
+file = "tests/manual_passes.py"
+old = '''
+        and not result.expectedFailures
+'''
+new = ""
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "always-recorded"
+file = "tests/manual_passes.py"
+old = '''
+    if passed:
+        data'''
+new = '''
+    if True:
+        data'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "always-passed"
+file = "tests/manual_passes.py"
+old = '''
+
+    return passed
+'''
+new = '''
+
+    return True
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+]
+
+[[mutation]]
+name = "never-passed"
+file = "tests/manual_passes.py"
+old = '''
+
+    return passed
+'''
+new = '''
+
+    return False
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+]
+
+[[mutation]]
+name = "recorded-for-other-suites"
+file = "tests/manual_passes.py"
+old = 'if entry["suite"] == suite:'
+new = 'if entry["suite"] != suite:'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "suite-compared-by-first-letter"
+file = "tests/manual_passes.py"
+old = 'if entry["suite"] == suite:'
+new = 'if entry["suite"][:1] == suite[:1]:'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "recorded-for-every-suite"
+file = "tests/manual_passes.py"
+old = 'if entry["suite"] == suite:'
+new = "if True:"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "fingerprint-kept"
+file = "tests/manual_passes.py"
+old = '''
+                entry["fingerprint"] = fingerprint(root, entry)
+'''
+new = '''
+                entry.setdefault("fingerprint", fingerprint(root, entry))
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+]
+
+[[mutation]]
+name = "date-and-commit-swapped"
+file = "tests/manual_passes.py"
+old = '''
+                entry["date"] = date
+                entry["commit"] = commit
+'''
+new = '''
+                entry["date"] = commit
+                entry["commit"] = date
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+]
+
+[[mutation]]
+name = "header-dropped-in-manual-passes"
+file = "tests/manual_passes.py"
+old = "write_text(HEADER + tomli_w.dumps(data)"
+new = "write_text(tomli_w.dumps(data)"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+]
+
+[[mutation]]
+name = "entry-removed"
+file = "tests/manual/passes.toml"
+old = '''
+[[guarded]]
+suite = "hf_upload.py"
+file = "src/heretic/utils.py"
+function = "create_reproduce_folder"'''
+new = '''
+[[unguarded]]
+suite = "hf_upload.py"
+file = "src/heretic/utils.py"
+function = "create_reproduce_folder"'''
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+]
+
+[[mutation]]
+name = "entry-of-another-function"
+file = "tests/manual/passes.toml"
+old = 'function = "upload_reproduce_folder"'
+new = 'function = "generate_sha256sums"'
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "entry-of-another-case"
+file = "tests/manual/passes.toml"
+old = 'case = "upload"'
+new = 'case = "save"'
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "entry-without-its-case"
+file = "tests/manual/passes.toml"
+old = '''
+case = "upload"
+'''
+new = ""
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "entry-of-a-missing-suite"
+file = "tests/manual/passes.toml"
+old = '''
+suite = "hf_upload.py"
+file = "src/heretic/reproduce.py"'''
+new = '''
+suite = "upload.py"
+file = "src/heretic/reproduce.py"'''
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+]
+
+[[mutation]]
+name = "commit-explanation-removed"
+file = "tests/manual/passes.toml"
+old = '''
+# edit them. The commit is the one that was checked out when the suite passed. The
+'''
+new = ""
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+]
+
+[[mutation]]
+name = "explanation-removed"
+file = "tests/manual/passes.toml"
+old = '''
+# The code that only the manual test suites in this folder can test, and the last
+'''
+new = ""
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+]
+
+[[mutation]]
+name = "rows-of-direct-children"
+file = "tests/manual_passes.py"
+old = '''
+        for node in ast.walk(part)
+'''
+new = '''
+        for node in ast.iter_child_nodes(part)
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "describe-if-as-function"
+file = "tests/manual_passes.py"
+old = '''
+    if "if" in entry:
+        return f'''
+new = '''
+    if False:
+        return f'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+]
+
+[[mutation]]
+name = "describe-if-without-function"
+file = "tests/manual_passes.py"
+old = ":\" in {entry[\"function\"]}()'"
+new = ":\"'"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+]
+
+[[mutation]]
+name = "describe-if-without-condition"
+file = "tests/manual_passes.py"
+old = '"if {entry["if"]}:"'
+new = '"if:"'
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_code_that_never_passed_its_manual_tests_is_reported",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+]
+
+[[mutation]]
+name = "if-taken-as-whole-function"
+file = "tests/manual_passes.py"
+old = '''
+    elif "if" in entry:
+'''
+new = '''
+    elif False:
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "if-condition-inverted"
+file = "tests/manual_passes.py"
+old = 'ast.unparse(branch.test) == entry["if"]'
+new = 'ast.unparse(branch.test) != entry["if"]'
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "if-only-at-the-top-of-the-function"
+file = "tests/manual_passes.py"
+old = '''
+            for branch in ast.walk(node)
+'''
+new = '''
+            for branch in node.body
+'''
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_new_pass_replaces_the_one_recorded_before",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_code_that_has_not_changed_since_its_manual_pass_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_guarded_code_that_is_not_found_exactly_once_is_an_error",
+    "test_manual_passes.ManualPassesTests.test_nothing_is_recorded_unless_every_test_ran_and_passed",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes.ManualPassesTests.test_the_recorded_fingerprint_is_compared_exactly",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "if-with-elif-and-else-by-condition"
+file = "tests/manual_passes.py"
+old = '''
+    if isinstance(code, ast.If):
+        parts'''
+new = '''
+    if False:
+        parts'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "if-with-elif-and-else"
+file = "tests/manual_passes.py"
+old = "parts = [*code.body]"
+new = "parts = [code]"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_outside_the_guarded_code_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "if-without-body"
+file = "tests/manual_passes.py"
+old = "parts = [*code.body]"
+new = "parts = []"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_change_that_is_not_a_changed_token_is_not_reported",
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes.ManualPassesTests.test_several_changes_are_all_reported",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "if-first-statement-only"
+file = "tests/manual_passes.py"
+old = "parts = [*code.body]"
+new = "parts = code.body[:1]"
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "if-line-left-out"
+file = "tests/manual_passes.py"
+old = '''
+        rows = {code.lineno}
+'''
+new = '''
+        rows = set()
+'''
+tests = [
+    "test_manual_passes.ManualPassesTests.test_a_changed_token_is_reported_for_the_code_it_is_in",
+    "test_manual_passes.ManualPassesTests.test_a_pass_is_recorded_for_the_code_of_the_suite_that_ran",
+    "test_manual_passes.ManualPassesTests.test_fingerprints_are_the_same_on_every_python_version",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "installation-error-names-one-way-to-run"
+file = "tests/manual_passes.py"
+old = '"first lines say, in their own checkout"'
+new = '"with `uv run python`, in their own checkout"'
+tests = [
+    "test_manual_passes.InstalledCodeTests.test_manual_tests_must_run_the_code_of_their_checkout",
+]
+
+[[mutation]]
+name = "gpu-entry-removed"
+file = "tests/manual/passes.toml"
+old = '''
+[[guarded]]
+suite = "gpu.py"
+file = "src/heretic/system.py"
+function = "get_nvidia_driver_version"'''
+new = '''
+[[unguarded]]
+suite = "gpu.py"
+file = "src/heretic/system.py"
+function = "get_nvidia_driver_version"'''
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+]
+
+[[mutation]]
+name = "gpu-entry-of-another-function"
+file = "tests/manual/passes.toml"
+old = 'function = "get_nvidia_driver_version"'
+new = 'function = "get_xpu_driver_version"'
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "gpu-entry-of-another-branch"
+file = "tests/manual/passes.toml"
+old = '''
+function = "empty_cache"
+if = "torch.cuda.is_available()"'''
+new = '''
+function = "empty_cache"
+if = "is_xpu_available()"'''
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "gpu-entry-without-its-if"
+file = "tests/manual/passes.toml"
+old = '''
+function = "print_memory_usage"
+if = "torch.cuda.is_available()"
+'''
+new = '''
+function = "print_memory_usage"
+'''
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "gpu-entry-of-a-missing-suite"
+file = "tests/manual/passes.toml"
+old = '''
+suite = "gpu.py"
+file = "src/heretic/utils.py"
+function = "generate_reproduce_readme"'''
+new = '''
+suite = "cuda.py"
+file = "src/heretic/utils.py"
+function = "generate_reproduce_readme"'''
+tests = [
+    "test_manual_passes.GuardedCodeTests.test_passes_file_lists_the_guarded_code",
+]

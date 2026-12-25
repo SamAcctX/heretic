@@ -1,0 +1,748 @@
+# Mutations that tests/test_accelerator_info.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "console-wrapper-without-warning"
+file = "src/heretic/system.py"
+old = "return format_accelerator_info(get_accelerator_info_dict(), include_warnings)"
+new = "return format_accelerator_info(get_accelerator_info_dict(), False)"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_the_report_formats_this_machine_as_asked",
+]
+
+[[mutation]]
+name = "console-warning-always"
+file = "src/heretic/system.py"
+old = 'suffix = " Operations will be slow." if include_warnings else ""'
+new = 'suffix = " Operations will be slow."'
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_no_accelerator_is_reported_with_or_without_the_warning",
+]
+
+[[mutation]]
+name = "console-warning-never"
+file = "src/heretic/system.py"
+old = 'suffix = " Operations will be slow." if include_warnings else ""'
+new = 'suffix = ""'
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_no_accelerator_is_reported_with_or_without_the_warning",
+]
+
+[[mutation]]
+name = "console-count-without-or-1"
+file = "src/heretic/system.py"
+old = "{count or 1}"
+new = "{count}"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_an_accelerator_without_listed_devices_counts_as_one",
+]
+
+[[mutation]]
+name = "console-count-always-1"
+file = "src/heretic/system.py"
+old = "{count or 1}"
+new = "{1}"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-total-vram-guard-ge"
+file = "src/heretic/system.py"
+old = 'vram_suffix = f" ({total_vram:.2f} GB total VRAM)" if total_vram > 0 else ""'
+new = 'vram_suffix = f" ({total_vram:.2f} GB total VRAM)" if total_vram >= 0 else ""'
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_an_accelerator_without_listed_devices_counts_as_one",
+    "test_accelerator_info.ConsoleReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+]
+
+[[mutation]]
+name = "console-total-vram-dropped"
+file = "src/heretic/system.py"
+old = 'vram_suffix = f" ({total_vram:.2f} GB total VRAM)" if total_vram > 0 else ""'
+new = 'vram_suffix = ""'
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-total-vram-first-device"
+file = "src/heretic/system.py"
+old = 'total_vram = sum(d.get("vram_gb", 0) for d in devices)'
+new = 'total_vram = devices[0].get("vram_gb", 0) if devices else 0'
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-api-or"
+file = "src/heretic/system.py"
+old = 'if info.get("api_name") and info.get("api_version"):'
+new = 'if info.get("api_name") or info.get("api_version"):'
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-api-version-check-dropped"
+file = "src/heretic/system.py"
+old = 'if info.get("api_name") and info.get("api_version"):'
+new = 'if info.get("api_name"):'
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-api-line-dropped"
+file = "src/heretic/system.py"
+old = '''report += f"{info['api_name']}: [bold]{info['api_version']}[/]\n"'''
+new = "pass"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_an_accelerator_without_listed_devices_counts_as_one",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+]
+
+[[mutation]]
+name = "console-driver-unknown-dropped"
+file = "src/heretic/system.py"
+old = 'driver = info.get("driver_version") or "Unknown"'
+new = 'driver = info.get("driver_version")'
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+]
+
+[[mutation]]
+name = "console-driver-line-dropped"
+file = "src/heretic/system.py"
+old = 'report += f"Driver Version: [bold]{driver}[/]\n"'
+new = "pass"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_an_accelerator_without_listed_devices_counts_as_one",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-device-vram-never"
+file = "src/heretic/system.py"
+old = '''vram = f" ({dev['vram_gb']:.2f} GB)" if dev.get("vram_gb") else ""'''
+new = 'vram = ""'
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-device-index-from-1"
+file = "src/heretic/system.py"
+old = "for i, dev in enumerate(devices):"
+new = "for i, dev in enumerate(devices, start=1):"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-device-line-dropped"
+file = "src/heretic/system.py"
+old = '''report += f"* {info['type']} {i}: [bold]{dev['name']}[/]{vram}\n"'''
+new = "pass"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-not-stripped"
+file = "src/heretic/system.py"
+old = "    return report.strip()"
+new = "    return report"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_an_accelerator_without_listed_devices_counts_as_one",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-no-accelerator-text"
+file = "src/heretic/utils.py"
+old = 'return "**No GPU or other accelerator detected.**"'
+new = 'return "**No GPU detected.**"'
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_no_accelerator_is_reported",
+]
+
+[[mutation]]
+name = "markdown-count-or-1"
+file = "src/heretic/utils.py"
+old = "Detected {len(devices)} device(s)"
+new = "Detected {len(devices) or 1} device(s)"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_an_accelerator_without_listed_devices_is_counted_as_listed",
+]
+
+[[mutation]]
+name = "markdown-total-vram-guard-ge"
+file = "src/heretic/utils.py"
+old = 'vram_suffix = f" ({total_vram:.2f} GB total VRAM)" if total_vram > 0 else ""'
+new = 'vram_suffix = f" ({total_vram:.2f} GB total VRAM)" if total_vram >= 0 else ""'
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_an_accelerator_without_listed_devices_is_counted_as_listed",
+    "test_accelerator_info.MarkdownReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+]
+
+[[mutation]]
+name = "markdown-total-vram-dropped"
+file = "src/heretic/utils.py"
+old = 'vram_suffix = f" ({total_vram:.2f} GB total VRAM)" if total_vram > 0 else ""'
+new = 'vram_suffix = ""'
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_a_missing_driver_version_is_left_out",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-api-or"
+file = "src/heretic/utils.py"
+old = 'if accelerators.get("api_name") and accelerators.get("api_version"):'
+new = 'if accelerators.get("api_name") or accelerators.get("api_version"):'
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-api-version-check-dropped"
+file = "src/heretic/utils.py"
+old = 'if accelerators.get("api_name") and accelerators.get("api_version"):'
+new = 'if accelerators.get("api_name"):'
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-driver-check-dropped"
+file = "src/heretic/utils.py"
+old = 'if accelerators.get("driver_version"):'
+new = "if True:"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_a_missing_driver_version_is_left_out",
+]
+
+[[mutation]]
+name = "markdown-driver-line-dropped"
+file = "src/heretic/utils.py"
+old = 'if accelerators.get("driver_version"):'
+new = "if False:"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_an_accelerator_without_listed_devices_is_counted_as_listed",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-devices-heading-dropped"
+file = "src/heretic/utils.py"
+old = 'accelerator_lines.append("- **Devices:**")'
+new = "pass"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_a_missing_driver_version_is_left_out",
+    "test_accelerator_info.MarkdownReportTests.test_an_accelerator_without_listed_devices_is_counted_as_listed",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-device-vram-never"
+file = "src/heretic/utils.py"
+old = '''vram = f" ({device['vram_gb']:.2f} GB)" if device.get("vram_gb") else ""'''
+new = 'vram = ""'
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_a_missing_driver_version_is_left_out",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-device-index-from-1"
+file = "src/heretic/utils.py"
+old = "for i, device in enumerate(devices):"
+new = "for i, device in enumerate(devices, start=1):"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_a_missing_driver_version_is_left_out",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-joined-on-one-line"
+file = "src/heretic/utils.py"
+old = 'return "\n".join(accelerator_lines)'
+new = 'return " ".join(accelerator_lines)'
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_a_missing_driver_version_is_left_out",
+    "test_accelerator_info.MarkdownReportTests.test_an_accelerator_without_listed_devices_is_counted_as_listed",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "compare-wiring-dropped"
+file = "src/heretic/reproduce.py"
+old = "            verify(system_mismatches, *comparison)"
+new = "            pass"
+tests = [
+    "test_accelerator_info.CallerTests.test_the_environment_check_compares_this_machine_with_the_original",
+]
+
+[[mutation]]
+name = "compare-wiring-this-system-not-read"
+file = "src/heretic/reproduce.py"
+old = '''
+            get_accelerator_info_dict(),
+            system["accelerators"],'''
+new = '''
+            system["accelerators"],
+            system["accelerators"],'''
+tests = [
+    "test_accelerator_info.CallerTests.test_the_environment_check_compares_this_machine_with_the_original",
+]
+
+[[mutation]]
+name = "compare-type-severity"
+file = "src/heretic/reproduce.py"
+old = '("Accelerator type", this["type"], original["type"], MismatchSeverity.HIGH),'
+new = '("Accelerator type", this["type"], original["type"], MismatchSeverity.MEDIUM),'
+tests = [
+    "test_accelerator_info.CallerTests.test_the_environment_check_compares_this_machine_with_the_original",
+    "test_accelerator_info.ComparisonTests.test_another_type_compares_only_the_type",
+    "test_accelerator_info.ComparisonTests.test_no_accelerator_on_both_systems_compares_only_the_type",
+    "test_accelerator_info.ComparisonTests.test_the_same_type_compares_api_driver_and_devices",
+]
+
+[[mutation]]
+name = "compare-type-swapped"
+file = "src/heretic/reproduce.py"
+old = '("Accelerator type", this["type"], original["type"], MismatchSeverity.HIGH),'
+new = '("Accelerator type", original["type"], this["type"], MismatchSeverity.HIGH),'
+tests = [
+    "test_accelerator_info.CallerTests.test_the_environment_check_compares_this_machine_with_the_original",
+    "test_accelerator_info.ComparisonTests.test_another_type_compares_only_the_type",
+]
+
+[[mutation]]
+name = "compare-guard-type-only"
+file = "src/heretic/reproduce.py"
+old = 'if this["type"] and this["type"] == original["type"]:'
+new = 'if this["type"]:'
+tests = [
+    "test_accelerator_info.ComparisonTests.test_another_type_compares_only_the_type",
+]
+
+[[mutation]]
+name = "compare-api-swapped"
+file = "src/heretic/reproduce.py"
+old = '''
+                this["api_version"],
+                original["api_version"],'''
+new = '''
+                original["api_version"],
+                this["api_version"],'''
+tests = [
+    "test_accelerator_info.ComparisonTests.test_each_comparison_pairs_this_system_with_the_original",
+]
+
+[[mutation]]
+name = "compare-api-severity"
+file = "src/heretic/reproduce.py"
+old = '''
+                original["api_version"],
+                MismatchSeverity.MEDIUM,'''
+new = '''
+                original["api_version"],
+                MismatchSeverity.LOW,'''
+tests = [
+    "test_accelerator_info.ComparisonTests.test_each_comparison_pairs_this_system_with_the_original",
+    "test_accelerator_info.ComparisonTests.test_the_same_type_compares_api_driver_and_devices",
+]
+
+[[mutation]]
+name = "compare-driver-label"
+file = "src/heretic/reproduce.py"
+old = '"Driver version",'
+new = '"Driver Version",'
+tests = [
+    "test_accelerator_info.ComparisonTests.test_each_comparison_pairs_this_system_with_the_original",
+    "test_accelerator_info.ComparisonTests.test_the_same_type_compares_api_driver_and_devices",
+]
+
+[[mutation]]
+name = "compare-driver-swapped"
+file = "src/heretic/reproduce.py"
+old = '''
+                this["driver_version"],
+                original["driver_version"],'''
+new = '''
+                original["driver_version"],
+                this["driver_version"],'''
+tests = [
+    "test_accelerator_info.ComparisonTests.test_each_comparison_pairs_this_system_with_the_original",
+]
+
+[[mutation]]
+name = "compare-driver-severity"
+file = "src/heretic/reproduce.py"
+old = '''
+                original["driver_version"],
+                MismatchSeverity.MEDIUM,'''
+new = '''
+                original["driver_version"],
+                MismatchSeverity.HIGH,'''
+tests = [
+    "test_accelerator_info.ComparisonTests.test_each_comparison_pairs_this_system_with_the_original",
+    "test_accelerator_info.ComparisonTests.test_the_same_type_compares_api_driver_and_devices",
+]
+
+[[mutation]]
+name = "compare-devices-from-original"
+file = "src/heretic/reproduce.py"
+old = '"\n".join([device["name"] for device in this["devices"]]),'
+new = '"\n".join([device["name"] for device in original["devices"]]),'
+tests = [
+    "test_accelerator_info.ComparisonTests.test_each_comparison_pairs_this_system_with_the_original",
+    "test_accelerator_info.ComparisonTests.test_the_devices_are_compared_in_order",
+]
+
+[[mutation]]
+name = "compare-devices-first-only"
+file = "src/heretic/reproduce.py"
+old = '"\n".join([device["name"] for device in this["devices"]]),'
+new = 'this["devices"][0]["name"],'
+tests = [
+    "test_accelerator_info.ComparisonTests.test_each_comparison_pairs_this_system_with_the_original",
+    "test_accelerator_info.ComparisonTests.test_the_devices_are_compared_in_order",
+    "test_accelerator_info.ComparisonTests.test_the_same_type_compares_api_driver_and_devices",
+]
+
+[[mutation]]
+name = "compare-devices-severity"
+file = "src/heretic/reproduce.py"
+old = '''
+"\n".join([device["name"] for device in original["devices"]]),
+                MismatchSeverity.MEDIUM,'''
+new = '''
+"\n".join([device["name"] for device in original["devices"]]),
+                MismatchSeverity.LOW,'''
+tests = [
+    "test_accelerator_info.ComparisonTests.test_each_comparison_pairs_this_system_with_the_original",
+    "test_accelerator_info.ComparisonTests.test_the_devices_are_compared_in_order",
+    "test_accelerator_info.ComparisonTests.test_the_same_type_compares_api_driver_and_devices",
+]
+
+[[mutation]]
+name = "compare-not-returned-in-order"
+file = "src/heretic/reproduce.py"
+old = '''
+    return comparisons
+'''
+new = '''
+    return comparisons[::-1]
+'''
+tests = [
+    "test_accelerator_info.ComparisonTests.test_each_comparison_pairs_this_system_with_the_original",
+    "test_accelerator_info.ComparisonTests.test_the_devices_are_compared_in_order",
+    "test_accelerator_info.ComparisonTests.test_the_same_type_compares_api_driver_and_devices",
+]
+
+[[mutation]]
+name = "console-devices-first-only"
+file = "src/heretic/system.py"
+old = '''
+    devices = info["devices"]
+    count'''
+new = '''
+    devices = info["devices"][:1]
+    count'''
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-count-off-by-one"
+file = "src/heretic/system.py"
+old = "count = len(devices)"
+new = "count = len(devices) - 1"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_an_accelerator_without_listed_devices_counts_as_one",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-first-line-dropped"
+file = "src/heretic/system.py"
+old = '''report = f"Detected [bold]{count or 1}[/] {info['type']} device(s){vram_suffix}\n"'''
+new = 'report = ""'
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_a_missing_driver_version_is_reported_as_unknown",
+    "test_accelerator_info.ConsoleReportTests.test_an_accelerator_without_listed_devices_counts_as_one",
+    "test_accelerator_info.ConsoleReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.ConsoleReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.ConsoleReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-devices-first-only"
+file = "src/heretic/utils.py"
+old = '''
+    devices = accelerators["devices"]
+'''
+new = '''
+    devices = accelerators["devices"][:1]
+'''
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_a_missing_driver_version_is_left_out",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-first-line-dropped"
+file = "src/heretic/utils.py"
+old = '''
+    accelerator_lines = [
+        f"- **{accelerators['type']}:** Detected {len(devices)} device(s){vram_suffix}"
+    ]'''
+new = "    accelerator_lines = []"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_a_missing_driver_version_is_left_out",
+    "test_accelerator_info.MarkdownReportTests.test_an_accelerator_without_listed_devices_is_counted_as_listed",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-api-line-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        accelerator_lines.append(
+            f"  - **{accelerators['api_name']}:** {accelerators['api_version']}"
+        )'''
+new = "        pass"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_a_missing_driver_version_is_left_out",
+    "test_accelerator_info.MarkdownReportTests.test_an_accelerator_without_listed_devices_is_counted_as_listed",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+]
+
+[[mutation]]
+name = "markdown-driver-line-text-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        accelerator_lines.append(
+            f"  - **Driver Version:** {accelerators['driver_version']}"
+        )'''
+new = "        pass"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_an_accelerator_without_listed_devices_is_counted_as_listed",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "markdown-device-line-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        accelerator_lines.append(
+            f"  - **{accelerators['type']} {i}:** {device['name']}{vram}"
+        )'''
+new = "        pass"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_a_missing_driver_version_is_left_out",
+    "test_accelerator_info.MarkdownReportTests.test_cuda_devices_are_reported_as_on_the_real_machine",
+    "test_accelerator_info.MarkdownReportTests.test_devices_without_a_vram_figure_are_listed_without_vram",
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+    "test_accelerator_info.MarkdownReportTests.test_the_api_line_needs_a_name_and_a_version",
+]
+
+[[mutation]]
+name = "console-no-accelerator-text"
+file = "src/heretic/system.py"
+old = "No GPU or other accelerator detected.{suffix}"
+new = "No accelerator detected.{suffix}"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_no_accelerator_is_reported_with_or_without_the_warning",
+]
+
+[[mutation]]
+name = "console-wrapper-warnings-ignored"
+file = "src/heretic/system.py"
+old = "return format_accelerator_info(get_accelerator_info_dict(), include_warnings)"
+new = "return format_accelerator_info(get_accelerator_info_dict(), True)"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_the_report_formats_this_machine_as_asked",
+]
+
+[[mutation]]
+name = "console-devices-reversed"
+file = "src/heretic/system.py"
+old = "for i, dev in enumerate(devices):"
+new = "for i, dev in enumerate(reversed(devices)):"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+]
+
+[[mutation]]
+name = "console-device-name-of-first"
+file = "src/heretic/system.py"
+old = "[bold]{dev['name']}[/]{vram}"
+new = "[bold]{devices[0]['name']}[/]{vram}"
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+]
+
+[[mutation]]
+name = "console-device-vram-of-first"
+file = "src/heretic/system.py"
+old = '''vram = f" ({dev['vram_gb']:.2f} GB)"'''
+new = '''vram = f" ({devices[0]['vram_gb']:.2f} GB)"'''
+tests = [
+    "test_accelerator_info.ConsoleReportTests.test_different_devices_are_listed_in_order",
+]
+
+[[mutation]]
+name = "markdown-devices-reversed"
+file = "src/heretic/utils.py"
+old = "for i, device in enumerate(devices):"
+new = "for i, device in enumerate(reversed(devices)):"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+]
+
+[[mutation]]
+name = "markdown-device-name-of-first"
+file = "src/heretic/utils.py"
+old = ":** {device['name']}{vram}"
+new = ":** {devices[0]['name']}{vram}"
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+]
+
+[[mutation]]
+name = "markdown-device-vram-of-first"
+file = "src/heretic/utils.py"
+old = '''vram = f" ({device['vram_gb']:.2f} GB)"'''
+new = '''vram = f" ({devices[0]['vram_gb']:.2f} GB)"'''
+tests = [
+    "test_accelerator_info.MarkdownReportTests.test_different_devices_are_listed_in_order",
+]
+
+[[mutation]]
+name = "compare-this-devices-sorted"
+file = "src/heretic/reproduce.py"
+old = '"\n".join([device["name"] for device in this["devices"]]),'
+new = '"\n".join(sorted([device["name"] for device in this["devices"]])),'
+tests = [
+    "test_accelerator_info.ComparisonTests.test_the_devices_are_compared_in_order",
+]
+
+[[mutation]]
+name = "compare-this-devices-reversed"
+file = "src/heretic/reproduce.py"
+old = 'for device in this["devices"]]'
+new = 'for device in reversed(this["devices"])]'
+tests = [
+    "test_accelerator_info.ComparisonTests.test_the_devices_are_compared_in_order",
+]
+
+[[mutation]]
+name = "compare-original-devices-sorted"
+file = "src/heretic/reproduce.py"
+old = '"\n".join([device["name"] for device in original["devices"]]),'
+new = '"\n".join(sorted([device["name"] for device in original["devices"]])),'
+tests = [
+    "test_accelerator_info.ComparisonTests.test_the_devices_are_compared_in_order",
+]
+
+[[mutation]]
+name = "compare-original-devices-reversed"
+file = "src/heretic/reproduce.py"
+old = 'for device in original["devices"]]'
+new = 'for device in reversed(original["devices"])]'
+tests = [
+    "test_accelerator_info.ComparisonTests.test_the_devices_are_compared_in_order",
+]
+
+[[mutation]]
+name = "markdown-wrapper-dropped"
+file = "src/heretic/utils.py"
+old = "accelerator_report = format_accelerator_markdown(get_accelerator_info_dict())"
+new = 'accelerator_report = ""'
+tests = [
+    "test_accelerator_info.CallerTests.test_the_readme_reports_this_machines_accelerators",
+]
+
+[[mutation]]
+name = "compare-wiring-swapped"
+file = "src/heretic/reproduce.py"
+old = '''
+            get_accelerator_info_dict(),
+            system["accelerators"],'''
+new = '''
+            system["accelerators"],
+            get_accelerator_info_dict(),'''
+tests = [
+    "test_accelerator_info.CallerTests.test_the_environment_check_compares_this_machine_with_the_original",
+]

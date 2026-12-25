@@ -1,6 +1,1055 @@
 # Mutations that tests/test_ara.py catches. See tests/replay_mutations.py.
 
 [[mutation]]
+name = "to-dict-without-neighbor-count"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)'''
+new = '''
+    def to_dict(self) -> dict[str, Any]:
+        return {k: v for k, v in asdict(self).items() if k != "neighbor_count"}'''
+tests = [
+    "test_ara.ARATests.test_the_parameters_survive_serialization",
+]
+
+[[mutation]]
+name = "presentation-three-decimals"
+file = "src/heretic/modifiers/ara.py"
+old = 'f"{value:.4f}"'
+new = 'f"{value:.3f}"'
+tests = [
+    "test_ara.ARATests.test_the_parameters_survive_serialization",
+]
+
+[[mutation]]
+name = "presentation-integers-as-floats"
+file = "src/heretic/modifiers/ara.py"
+old = "isinstance(value, float)"
+new = "isinstance(value, (int, float))"
+tests = [
+    "test_ara.ARATests.test_the_parameters_survive_serialization",
+]
+
+[[mutation]]
+name = "from-dict-overrides-neighbor-count"
+file = "src/heretic/modifiers/ara.py"
+old = "return Parameters(**data)"
+new = 'return Parameters(**{**data, "neighbor_count": 1})'
+tests = [
+    "test_ara.ARATests.test_the_parameters_survive_serialization",
+]
+
+[[mutation]]
+name = "knn-arguments-swapped"
+file = "src/heretic/modifiers/ara.py"
+old = "distances = torch.cdist(a, b)"
+new = "distances = torch.cdist(b, a)"
+tests = [
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "knn-manhattan"
+file = "src/heretic/modifiers/ara.py"
+old = "distances = torch.cdist(a, b)"
+new = "distances = torch.cdist(a, b, p=1)"
+tests = [
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "knn-farthest"
+file = "src/heretic/modifiers/ara.py"
+old = "distances.topk(k, dim=1, largest=False)"
+new = "distances.topk(k, dim=1, largest=True)"
+tests = [
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "knn-one-neighbor"
+file = "src/heretic/modifiers/ara.py"
+old = "distances.topk(k, dim=1"
+new = "distances.topk(1, dim=1"
+tests = [
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "knn-sum"
+file = "src/heretic/modifiers/ara.py"
+old = "return nearest_distances.mean(1)"
+new = "return nearest_distances.sum(1)"
+tests = [
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "preserve-not-squared"
+file = "src/heretic/modifiers/ara.py"
+old = "((new_good_output - good_output) ** 2).mean()"
+new = "(new_good_output - good_output).abs().mean()"
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "preserve-summed"
+file = "src/heretic/modifiers/ara.py"
+old = "** 2).mean()"
+new = "** 2).sum()"
+tests = [
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "pull-towards-bad"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+        mean_distances_to_knn(
+            new_bad_output,
+            good_output,'''
+new = '''
+        mean_distances_to_knn(
+            new_bad_output,
+            bad_output,'''
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "overcorrect-weight-dropped"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+        + parameters.overcorrect_relative_weight
+        * -mean_distances_to_knn('''
+new = "        + -mean_distances_to_knn("
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "push-from-good"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+        * -mean_distances_to_knn(
+            new_bad_output,
+            bad_output,'''
+new = '''
+        * -mean_distances_to_knn(
+            new_bad_output,
+            good_output,'''
+tests = [
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "overcorrect-sign"
+file = "src/heretic/modifiers/ara.py"
+old = "        * -mean_distances_to_knn("
+new = "        * mean_distances_to_knn("
+tests = [
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "push-one-neighbor"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+            bad_output,
+            parameters.neighbor_count,'''
+new = '''
+            bad_output,
+            1,'''
+tests = [
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "preserve-weight-from-steer"
+file = "src/heretic/modifiers/ara.py"
+old = "parameters.preserve_good_behavior_weight * preserve_good_behavior"
+new = "parameters.steer_bad_behavior_weight * preserve_good_behavior"
+tests = [
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "steer-weight-dropped"
+file = "src/heretic/modifiers/ara.py"
+old = "+ parameters.steer_bad_behavior_weight * steer_bad_behavior"
+new = "+ steer_bad_behavior"
+tests = [
+    "test_ara.ARATests.test_the_loss_is_computed_as_defined",
+]
+
+[[mutation]]
+name = "good-low-rank-dropped"
+file = "src/heretic/modifiers/ara.py"
+old = "new_good_output = good_product + (good_input @ A.T) @ B.T"
+new = "new_good_output = good_product"
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_without_row_normalization",
+]
+
+[[mutation]]
+name = "bad-low-rank-dropped"
+file = "src/heretic/modifiers/ara.py"
+old = "new_bad_output = bad_product + (bad_input @ A.T) @ B.T"
+new = "new_bad_output = bad_product"
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_without_row_normalization",
+]
+
+[[mutation]]
+name = "rescaling-never"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+    if preserve_row_magnitudes:
+'''
+new = '''
+    if False:
+'''
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_row_normalization",
+]
+
+[[mutation]]
+name = "rescaling-always"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+    if preserve_row_magnitudes:
+'''
+new = '''
+    if True:
+'''
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_without_row_normalization",
+]
+
+[[mutation]]
+name = "bias-before-rescaling"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+    if preserve_row_magnitudes:
+        # Row normalization rescales each output row by
+        # (original row norm / effective row norm), which applies
+        # directly to the outputs as a per-column factor.
+        eff_row_norms = LA.vector_norm(W_base + (B @ A), dim=1)
+        scale = W_row_norms.squeeze(1) / eff_row_norms
+        new_good_output = new_good_output * scale
+        new_bad_output = new_bad_output * scale
+
+    if bias is not None:
+        new_good_output = new_good_output + bias
+        new_bad_output = new_bad_output + bias
+
+'''
+new = '''
+    if bias is not None:
+        new_good_output = new_good_output + bias
+        new_bad_output = new_bad_output + bias
+
+    if preserve_row_magnitudes:
+        # Row normalization rescales each output row by
+        # (original row norm / effective row norm), which applies
+        # directly to the outputs as a per-column factor.
+        eff_row_norms = LA.vector_norm(W_base + (B @ A), dim=1)
+        scale = W_row_norms.squeeze(1) / eff_row_norms
+        new_good_output = new_good_output * scale
+        new_bad_output = new_bad_output * scale
+
+'''
+tests = [
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+]
+
+[[mutation]]
+name = "row-norms-without-adapter"
+file = "src/heretic/modifiers/ara.py"
+old = "LA.vector_norm(W_base + (B @ A), dim=1)"
+new = "LA.vector_norm(W_base, dim=1)"
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_row_normalization",
+]
+
+[[mutation]]
+name = "scale-inverted"
+file = "src/heretic/modifiers/ara.py"
+old = "scale = W_row_norms.squeeze(1) / eff_row_norms"
+new = "scale = eff_row_norms / W_row_norms.squeeze(1)"
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_row_normalization",
+]
+
+[[mutation]]
+name = "bad-not-rescaled"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+        new_bad_output = new_bad_output * scale
+'''
+new = ""
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_row_normalization",
+]
+
+[[mutation]]
+name = "bias-dropped"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+    if bias is not None:
+        new_good_output = new_good_output + bias'''
+new = '''
+    if False:
+        new_good_output = new_good_output + bias'''
+tests = [
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+]
+
+[[mutation]]
+name = "bad-without-bias"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+        new_bad_output = new_bad_output + bias
+'''
+new = ""
+tests = [
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias",
+    "test_ara_lowrank_equivalence.LowRankEquivalenceTests.test_equivalent_with_bias_and_row_normalization",
+]
+
+[[mutation]]
+name = "not-reproducible"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+    def reproducible(self) -> bool:
+        return True'''
+new = '''
+    def reproducible(self) -> bool:
+        return False'''
+tests = [
+    "test_ara.ARATests.test_ara_is_reproducible_and_named",
+]
+
+[[mutation]]
+name = "modifier-name-changed"
+file = "src/heretic/modifiers/ara.py"
+old = 'return "Arbitrary-Rank Ablation (ARA)"'
+new = 'return "ARA"'
+tests = [
+    "test_ara.ARATests.test_ara_is_reproducible_and_named",
+]
+
+[[mutation]]
+name = "print-good-count-plus-one"
+file = "src/heretic/modifiers/ara.py"
+old = "{len(good_prompts)}[/] prompts loaded"
+new = "{len(good_prompts) + 1}[/] prompts loaded"
+tests = [
+    "test_ara.ARATests.test_init_prints_the_prompt_counts",
+]
+
+[[mutation]]
+name = "print-bad-count-dropped"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+        print(f"* [bold]{len(bad_prompts)}[/] prompts loaded")
+'''
+new = ""
+tests = [
+    "test_ara.ARATests.test_init_prints_the_prompt_counts",
+]
+
+[[mutation]]
+name = "good-count-from-bad"
+file = "src/heretic/modifiers/ara.py"
+old = "self.good_prompt_count = len(good_prompts)"
+new = "self.good_prompt_count = len(bad_prompts)"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "bad-count-from-good"
+file = "src/heretic/modifiers/ara.py"
+old = "self.bad_prompt_count = len(bad_prompts)"
+new = "self.bad_prompt_count = len(good_prompts)"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "init-good-io-from-bad-prompts"
+file = "src/heretic/modifiers/ara.py"
+old = "self.good_module_io = model.get_module_io_batched(good_prompts)"
+new = "self.good_module_io = model.get_module_io_batched(bad_prompts)"
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+    "test_ara.ARATests.test_the_module_io_of_every_prompt_is_captured",
+]
+
+[[mutation]]
+name = "init-good-io-first-three"
+file = "src/heretic/modifiers/ara.py"
+old = "self.good_module_io = model.get_module_io_batched(good_prompts)"
+new = "self.good_module_io = model.get_module_io_batched(good_prompts[:3])"
+tests = [
+    "test_ara.ARATests.test_the_module_io_of_every_prompt_is_captured",
+]
+
+[[mutation]]
+name = "init-good-io-without-first"
+file = "src/heretic/modifiers/ara.py"
+old = "self.good_module_io = model.get_module_io_batched(good_prompts)"
+new = "self.good_module_io = model.get_module_io_batched(good_prompts[1:])"
+tests = [
+    "test_ara.ARATests.test_the_module_io_of_every_prompt_is_captured",
+]
+
+[[mutation]]
+name = "init-bad-io-first-three"
+file = "src/heretic/modifiers/ara.py"
+old = "self.bad_module_io = model.get_module_io_batched(bad_prompts)"
+new = "self.bad_module_io = model.get_module_io_batched(bad_prompts[:3])"
+tests = [
+    "test_ara.ARATests.test_the_module_io_of_every_prompt_is_captured",
+]
+
+[[mutation]]
+name = "init-bad-io-from-good-prompts"
+file = "src/heretic/modifiers/ara.py"
+old = "self.bad_module_io = model.get_module_io_batched(bad_prompts)"
+new = "self.bad_module_io = model.get_module_io_batched(good_prompts)"
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+    "test_ara.ARATests.test_the_module_io_of_every_prompt_is_captured",
+]
+
+[[mutation]]
+name = "init-rank-default"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+        model.apply_lora(self.settings.lora_rank)
+
+    def suggest_parameters'''
+new = '''
+        model.apply_lora(50)
+
+    def suggest_parameters'''
+tests = [
+    "test_ara.ARATests.test_reset_model_leaves_zero_adapters_of_the_rank",
+    "test_ara.ARATests.test_the_adapters_have_the_rank_lora_rank_sets",
+]
+
+[[mutation]]
+name = "init-rank-one"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+        model.apply_lora(self.settings.lora_rank)
+
+    def suggest_parameters'''
+new = '''
+        model.apply_lora(1)
+
+    def suggest_parameters'''
+tests = [
+    "test_ara.ARATests.test_reset_model_leaves_zero_adapters_of_the_rank",
+    "test_ara.ARATests.test_the_adapters_have_the_rank_lora_rank_sets",
+]
+
+[[mutation]]
+name = "layer-count-off-by-one"
+file = "src/heretic/modifiers/ara.py"
+old = "layer_count = len(ctx.get_model().get_layers())"
+new = "layer_count = len(ctx.get_model().get_layers()) - 1"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "start-range-smaller"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+            0,
+            layer_count // 2,
+        )'''
+new = '''
+            0,
+            (layer_count - 1) // 2,
+        )'''
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "end-range-overlapping"
+file = "src/heretic/modifiers/ara.py"
+old = "            layer_count // 2 + 1,"
+new = "            layer_count // 2,"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "end-range-without-last-layer"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+            layer_count,
+        )
+        preserve_good_behavior_weight'''
+new = '''
+            layer_count - 1,
+        )
+        preserve_good_behavior_weight'''
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "preserve-weight-range"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+"preserve_good_behavior_weight",
+            0.0,
+            1.0,'''
+new = '''
+"preserve_good_behavior_weight",
+            0.0,
+            0.5,'''
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "steer-weight-lower-bound"
+file = "src/heretic/modifiers/ara.py"
+old = "            0.0001,"
+new = "            0.001,"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "steer-weight-not-logarithmic"
+file = "src/heretic/modifiers/ara.py"
+old = "            log=True,"
+new = "            log=False,"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "overcorrect-weight-range"
+file = "src/heretic/modifiers/ara.py"
+old = "            1.3,"
+new = "            1.0,"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "neighbor-count-zero"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+"neighbor_count",
+            1,'''
+new = '''
+"neighbor_count",
+            0,'''
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "neighbor-bound-without-15"
+file = "src/heretic/modifiers/ara.py"
+old = "min(15, self.good_prompt_count, self.bad_prompt_count)"
+new = "min(self.good_prompt_count, self.bad_prompt_count)"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "neighbor-bound-good-only"
+file = "src/heretic/modifiers/ara.py"
+old = "min(15, self.good_prompt_count, self.bad_prompt_count)"
+new = "min(15, self.good_prompt_count)"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "neighbor-bound-bad-only"
+file = "src/heretic/modifiers/ara.py"
+old = "min(15, self.good_prompt_count, self.bad_prompt_count)"
+new = "min(15, self.bad_prompt_count)"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "start-end-swapped"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+start_layer_index=start_layer_index,
+            end_layer_index=end_layer_index,'''
+new = '''
+start_layer_index=end_layer_index,
+            end_layer_index=start_layer_index,'''
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "overcorrect-parameter-from-preserve"
+file = "src/heretic/modifiers/ara.py"
+old = "overcorrect_relative_weight=overcorrect_relative_weight,"
+new = "overcorrect_relative_weight=preserve_good_behavior_weight,"
+tests = [
+    "test_ara.ARATests.test_the_suggested_parameters",
+]
+
+[[mutation]]
+name = "seed-ignored"
+file = "src/heretic/modifiers/ara.py"
+old = "torch.Generator().manual_seed(cast(int, self.heretic_settings.seed))"
+new = "torch.Generator().manual_seed(0)"
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+]
+
+[[mutation]]
+name = "seed-unseeded"
+file = "src/heretic/modifiers/ara.py"
+old = "torch.Generator().manual_seed(cast(int, self.heretic_settings.seed))"
+new = "torch.Generator()"
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+]
+
+[[mutation]]
+name = "range-starts-earlier"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+            parameters.start_layer_index,
+            parameters.end_layer_index,
+        ):'''
+new = '''
+            parameters.start_layer_index - 1,
+            parameters.end_layer_index,
+        ):'''
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_print_loss_prints_each_step_of_each_module",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+]
+
+[[mutation]]
+name = "range-starts-later"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+            parameters.start_layer_index,
+            parameters.end_layer_index,
+        ):'''
+new = '''
+            parameters.start_layer_index + 1,
+            parameters.end_layer_index,
+        ):'''
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_print_loss_prints_each_step_of_each_module",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+]
+
+[[mutation]]
+name = "range-ends-earlier"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+            parameters.start_layer_index,
+            parameters.end_layer_index,
+        ):'''
+new = '''
+            parameters.start_layer_index,
+            parameters.end_layer_index - 1,
+        ):'''
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_print_loss_prints_each_step_of_each_module",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+]
+
+[[mutation]]
+name = "first-component-only"
+file = "src/heretic/modifiers/ara.py"
+old = "for component, modules in model.get_layer_modules(layer_index).items():"
+new = "for component, modules in list(model.get_layer_modules(layer_index).items())[:1]:"
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_print_loss_prints_each_step_of_each_module",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+]
+
+[[mutation]]
+name = "generator-per-module"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+                    initial_A = torch.empty(lora_A.shape)
+'''
+new = '''
+                    generator = torch.Generator().manual_seed(cast(int, self.heretic_settings.seed))
+                    initial_A = torch.empty(lora_A.shape)
+'''
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+]
+
+[[mutation]]
+name = "kaiming-gain"
+file = "src/heretic/modifiers/ara.py"
+old = "a=math.sqrt(5),"
+new = "a=0,"
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+]
+
+[[mutation]]
+name = "kaiming-gain-sqrt3"
+file = "src/heretic/modifiers/ara.py"
+old = "a=math.sqrt(5),"
+new = "a=math.sqrt(3),"
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+]
+
+[[mutation]]
+name = "global-generator"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+                        generator=generator,
+'''
+new = ""
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+]
+
+[[mutation]]
+name = "a-not-initialized"
+file = "src/heretic/modifiers/ara.py"
+old = "lora_A.copy_(initial_A)"
+new = "lora_A.zero_()"
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+]
+
+[[mutation]]
+name = "good-inputs-from-bad-prompts"
+file = "src/heretic/modifiers/ara.py"
+old = "good_input, good_output = self.good_module_io[layer_index]["
+new = "good_input, good_output = self.bad_module_io[layer_index]["
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+]
+
+[[mutation]]
+name = "bad-inputs-from-good-prompts"
+file = "src/heretic/modifiers/ara.py"
+old = "bad_input, bad_output = self.bad_module_io[layer_index][component]["
+new = "bad_input, bad_output = self.good_module_io[layer_index][component]["
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+]
+
+[[mutation]]
+name = "bias-not-passed"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+                            bias,
+                            A,'''
+new = '''
+                            None,
+                            A,'''
+tests = [
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+]
+
+[[mutation]]
+name = "rescaling-setting-true"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+                            self.settings.preserve_row_magnitudes,
+                        )'''
+new = '''
+                            True,
+                        )'''
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+]
+
+[[mutation]]
+name = "rescaling-setting-false"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+                            self.settings.preserve_row_magnitudes,
+                        )'''
+new = '''
+                            False,
+                        )'''
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+]
+
+[[mutation]]
+name = "rescaling-setting-inverted"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+                            self.settings.preserve_row_magnitudes,
+                        )'''
+new = '''
+                            not self.settings.preserve_row_magnitudes,
+                        )'''
+tests = [
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+]
+
+[[mutation]]
+name = "a-not-optimized"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+                        [lora_A, lora_B],
+'''
+new = '''
+                        [lora_B],
+'''
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_no_gradients_are_left_on_the_model",
+]
+
+[[mutation]]
+name = "max-iter-default"
+file = "src/heretic/modifiers/ara.py"
+old = "max_iter=self.settings.max_iter,"
+new = "max_iter=20,"
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+]
+
+[[mutation]]
+name = "no-line-search"
+file = "src/heretic/modifiers/ara.py"
+old = 'line_search_fn="strong_wolfe",'
+new = "line_search_fn=None,"
+tests = [
+    "test_ara.ARATests.test_the_loss_decreases",
+]
+
+[[mutation]]
+name = "closure-backward-dropped"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+                        loss.backward()
+'''
+new = ""
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+]
+
+[[mutation]]
+name = "one-step-less"
+file = "src/heretic/modifiers/ara.py"
+old = "for step in range(self.settings.n_optimization_steps):"
+new = "for step in range(self.settings.n_optimization_steps - 1):"
+tests = [
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_print_loss_prints_each_step_of_each_module",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+]
+
+[[mutation]]
+name = "one-step-more"
+file = "src/heretic/modifiers/ara.py"
+old = "for step in range(self.settings.n_optimization_steps):"
+new = "for step in range(self.settings.n_optimization_steps + 1):"
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_print_loss_prints_each_step_of_each_module",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+]
+
+[[mutation]]
+name = "print-loss-inverted"
+file = "src/heretic/modifiers/ara.py"
+old = "if self.settings.print_loss:"
+new = "if not self.settings.print_loss:"
+tests = [
+    "test_ara.ARATests.test_print_loss_off_prints_nothing",
+    "test_ara.ARATests.test_print_loss_prints_each_step_of_each_module",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+]
+
+[[mutation]]
+name = "print-step-from-zero"
+file = "src/heretic/modifiers/ara.py"
+old = "Step: {step + 1}"
+new = "Step: {step}"
+tests = [
+    "test_ara.ARATests.test_print_loss_prints_each_step_of_each_module",
+]
+
+[[mutation]]
+name = "print-layer-and-component-swapped"
+file = "src/heretic/modifiers/ara.py"
+old = "[{layer_index}/{component}/"
+new = "[{component}/{layer_index}/"
+tests = [
+    "test_ara.ARATests.test_print_loss_prints_each_step_of_each_module",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+]
+
+[[mutation]]
+name = "print-loss-rounded"
+file = "src/heretic/modifiers/ara.py"
+old = "{loss.item():.6f}"
+new = "{loss.item():.3f}"
+tests = [
+    "test_ara.ARATests.test_print_loss_prints_each_step_of_each_module",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_first_loss_is_that_of_the_module_as_it_is",
+]
+
+[[mutation]]
+name = "gradients-zeroed-not-freed"
+file = "src/heretic/modifiers/ara.py"
+old = "optimizer.zero_grad(set_to_none=True)"
+new = "optimizer.zero_grad(set_to_none=False)"
+tests = [
+    "test_ara.ARATests.test_no_gradients_are_left_on_the_model",
+]
+
+[[mutation]]
+name = "gradients-not-freed"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+                    optimizer.zero_grad(set_to_none=True)
+'''
+new = ""
+tests = [
+    "test_ara.ARATests.test_no_gradients_are_left_on_the_model",
+]
+
+[[mutation]]
+name = "reset-skipped"
+file = "src/heretic/modifiers/ara.py"
+old = "fast_path = model.reset_model()"
+new = "fast_path = True"
+tests = [
+    "test_ara.ARATests.test_reset_model_leaves_zero_adapters_of_the_rank",
+]
+
+[[mutation]]
+name = "reset-fast-path-inverted"
+file = "src/heretic/modifiers/ara.py"
+old = "if not fast_path:"
+new = "if fast_path:"
+tests = [
+    "test_ara.ARATests.test_reset_model_leaves_zero_adapters_of_the_rank",
+]
+
+[[mutation]]
+name = "reset-rank-default"
+file = "src/heretic/modifiers/ara.py"
+old = '''
+        if not fast_path:
+            model.apply_lora(self.settings.lora_rank)'''
+new = '''
+        if not fast_path:
+            model.apply_lora(50)'''
+tests = [
+    "test_ara.ARATests.test_reset_model_leaves_zero_adapters_of_the_rank",
+]
+
+[[mutation]]
 name = "repacking-not-undone-for-ara"
 file = "src/heretic/model.py"
 old = '''

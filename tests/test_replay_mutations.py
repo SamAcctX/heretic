@@ -304,14 +304,18 @@ class ExpectedTests(unittest.TestCase):
 T = "test_planted.PlantedTests."
 
 
-def declare(name: str, file: str, old: str, new: str, *tests: str) -> str:
+def declare(
+    name: str, file: str, old: str, new: str, *tests: str, checks: tuple[str, ...] = ()
+) -> str:
     return (
         "[[mutation]]\n"
         f"name = {json.dumps(name)}\n"
         f"file = {json.dumps(file)}\n"
         f"old = {json.dumps(old)}\n"
         f"new = {json.dumps(new)}\n"
-        f"tests = {json.dumps(list(tests))}\n\n"
+        f"tests = {json.dumps(list(tests))}\n"
+        + (f"checks = {json.dumps(list(checks))}\n" if checks else "")
+        + "\n"
     )
 
 
@@ -544,6 +548,13 @@ def run_verdicts(scenario: Path) -> dict[str, Any]:
                 "needle",
                 "thread",
                 T + "test_binary_marker",
+            )
+            + declare(
+                "checked-by-ci",
+                "src/planted.py",
+                "number * 2",
+                "number * 6",
+                checks=("ci-one", "ci-two"),
             ),
         },
     )
@@ -563,6 +574,7 @@ def run_verdicts(scenario: Path) -> dict[str, Any]:
 
 
 VERDICTS_OUTPUT = """\
+checked by CI, not replayed: checked-by-ci (ci-one, ci-two)
 caught: project
 caught: hook
 caught: subtests-fail
@@ -612,6 +624,7 @@ NOT CAUGHT: crash
     unexpected: the tests ended with exit status 3 and no result
     The output of the tests is in {replay}/crash.log
 8 of 19 mutations were caught (0 of them without being replayed).
+1 mutations are checked by CI, and were not replayed.
 """
 
 
@@ -1307,18 +1320,29 @@ def run_names(scenario: Path) -> dict[str, Any]:
                 "number * 2",
                 "number * 4",
                 "test_fine.FineTests.test_double",
+            )
+            + declare(
+                "checked",
+                "src/planted.py",
+                "number * 2",
+                "number * 5",
+                checks=("ci-step",),
             ),
         },
     )
     unknown = run_tool(project, "first", "fourth", "third", "fifth")
     runs = get_runs(scenario)
     named = run_tool(project, "third", "first")
+    kept = get_kept(project)
+    checked = run_tool(project, "checked")
 
     return {
         "unknown": unknown,
         "runs": runs,
         "named": named,
-        "kept": get_kept(project),
+        "kept": kept,
+        "checked": checked,
+        "all kept": get_kept(project),
     }
 
 
@@ -1981,6 +2005,29 @@ INVALID: list[tuple[str, dict[str, object]]] = [
         "test test_planted.PlantedTests.test_second was not found in tests/test_planted.py",
         {"tests": [T + "test_double", T + "test_second"]},
     ),
+    ("checks must be a list", {"tests": [], "checks": "ci"}),
+    ("checks must be a list", {"tests": [], "checks": 5}),
+    ("tests must be empty if checks are named", {"checks": ["ci"]}),
+    ("checks is empty", {"tests": [], "checks": []}),
+    ("check 5 is not a name", {"tests": [], "checks": [5]}),
+    ("check '' is not a name", {"tests": [], "checks": [""]}),
+    ("check ci is named more than once", {"tests": [], "checks": ["ci", "ci"]}),
+    ("check 5 is not a name", {"tests": [], "checks": ["ci", 5]}),
+    ("check b is named more than once", {"tests": [], "checks": ["a", "b", "b"]}),
+    ("unknown key check", {"tests": [], "check": ["ci"]}),
+    (
+        "old must occur once in src/planted.py, but occurs 0 times",
+        {"old": "number * 9", "tests": [], "checks": ["ci"]},
+    ),
+    ("new is the same as old", {"new": "number * 2", "tests": [], "checks": ["ci"]}),
+    (
+        "the mutated file is not valid Python: ",
+        {"new": "number * (", "tests": [], "checks": ["ci"]},
+    ),
+    (
+        "file src is not a file of the project",
+        {"file": "src", "tests": [], "checks": ["ci"]},
+    ),
 ]
 
 
@@ -2059,8 +2106,20 @@ def run_valid(scenario: Path) -> dict[str, Any]:
             ),
         },
     )
+    without_checks = run_tool(project, "--verify")
+    (project / "tests" / "mutations" / "checked.toml").write_text(
+        declare(
+            "checked-by-ci",
+            "src/data.txt",
+            "needle",
+            "thread",
+            checks=("ci-one", "ci-two"),
+        ),
+        encoding="utf-8",
+    )
 
     return {
+        "without checks": without_checks,
         "result": run_tool(project, "--verify"),
         "kept": (project / ".replay").exists(),
         "runs": get_runs(scenario),
@@ -2377,6 +2436,25 @@ class ReplayMutationsTests(unittest.TestCase):
             "verdicts",
             "a mutation of a file that is not text must leave the other bytes alone",
             "caught: binary-kept\n",
+        )
+
+    def test_mutation_checked_by_ci_is_not_replayed(self) -> None:
+        output = self.get("verdicts")["result"].stdout
+        rule = (
+            "a mutation that names checks of CI instead of tests must be listed "
+            "with its checks and not be replayed, and it must not count as caught"
+        )
+        self.assertIn(
+            "checked by CI, not replayed: checked-by-ci (ci-one, ci-two)\n",
+            output,
+            rule,
+        )
+        self.assertNotIn("caught: checked-by-ci\n", output, rule)
+        self.assertIn(
+            "8 of 19 mutations were caught (0 of them without being replayed).\n"
+            "1 mutations are checked by CI, and were not replayed.\n",
+            output,
+            rule,
         )
 
     def test_whole_report(self) -> None:
@@ -2773,6 +2851,24 @@ class ReplayMutationsTests(unittest.TestCase):
             "the mutations that are not named must not be replayed",
         )
 
+    def test_named_mutation_checked_by_ci(self) -> None:
+        names = self.get("names")
+        self.check(
+            names["checked"],
+            "a named mutation that names checks of CI instead of tests must be "
+            "listed with its checks and not be replayed, and it must not count as "
+            "caught",
+            0,
+            "checked by CI, not replayed: checked (ci-step)\n"
+            "0 of 0 mutations were caught (0 of them without being replayed).\n"
+            "1 mutations are checked by CI, and were not replayed.\n",
+        )
+        self.assertEqual(
+            names["all kept"],
+            names["kept"],
+            "nothing must be run or kept for a mutation that CI checks",
+        )
+
     def test_unknown_name(self) -> None:
         names = self.get("names")
         self.check(
@@ -2917,7 +3013,15 @@ class ReplayMutationsTests(unittest.TestCase):
         self.check(
             valid["result"],
             "--verify must accept declarations that apply: also of a file that is "
-            "not Python, and of tests in a subfolder",
+            "not Python, of tests in a subfolder, and of checks of CI instead of "
+            "tests, and count those",
+            0,
+            "3 mutations are declared, and all of them apply.\n"
+            "1 of them are checked by CI, and are not replayed.\n",
+        )
+        self.check(
+            valid["without checks"],
+            "--verify must not mention checks of CI if no mutation names them",
             0,
             "2 mutations are declared, and all of them apply.\n",
         )

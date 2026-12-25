@@ -1,0 +1,288 @@
+# Mutations that tests/test_kl_divergence.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "kl-not-reproducible"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '''
+    def reproducible(self) -> bool:
+        return True'''
+new = '''
+    def reproducible(self) -> bool:
+        return False'''
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_name_and_reproducibility",
+]
+
+[[mutation]]
+name = "kl-score-name"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '        return "KL divergence"'
+new = '        return "KL"'
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_name_and_reproducibility",
+]
+
+[[mutation]]
+name = "kl-init-blank-line-dropped"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '''
+    def init(self, ctx: Context) -> None:
+        print()
+'''
+new = '''
+    def init(self, ctx: Context) -> None:
+        pass
+'''
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "kl-init-loading-line-dropped"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '''
+        print(
+            f"Loading KL divergence evaluation prompts from [bold]{format_dataset_specification(self.settings.prompts)}[/]..."
+        )'''
+new = "        pass"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "kl-init-count-dropped"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '        print(f"* [bold]{len(self.prompts)}[/] prompts loaded")'
+new = "        pass"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "kl-init-count-off-by-one"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "{len(self.prompts)}[/] prompts loaded"
+new = "{len(self.prompts) - 1}[/] prompts loaded"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "kl-init-baseline-line-dropped"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '        print("* Obtaining baseline first-token probability distributions...")'
+new = "        pass"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_init_reports_the_prompts_it_loaded",
+]
+
+[[mutation]]
+name = "kl-baseline-prompts-reversed"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "        baseline_logits = ctx.get_logits(self.prompts)"
+new = "        baseline_logits = ctx.get_logits(self.prompts[::-1])"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+    "test_kl_divergence.KLDivergenceTests.test_unmodified_model_scores_zero",
+]
+
+[[mutation]]
+name = "kl-baseline-softmax-dim"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "        self._baseline_logprobs = F.log_softmax(baseline_logits, dim=-1)"
+new = "        self._baseline_logprobs = F.log_softmax(baseline_logits, dim=0)"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+    "test_kl_divergence.KLDivergenceTests.test_unmodified_model_scores_zero",
+]
+
+[[mutation]]
+name = "kl-baseline-not-normalized"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "        self._baseline_logprobs = F.log_softmax(baseline_logits, dim=-1)"
+new = "        self._baseline_logprobs = baseline_logits"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+    "test_kl_divergence.KLDivergenceTests.test_unmodified_model_scores_zero",
+]
+
+[[mutation]]
+name = "kl-current-prompts-reversed"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "        logits = ctx.get_logits(self.prompts)"
+new = "        logits = ctx.get_logits(self.prompts[::-1])"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+    "test_kl_divergence.KLDivergenceTests.test_unmodified_model_scores_zero",
+]
+
+[[mutation]]
+name = "kl-current-softmax-dim"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "        logprobs = F.log_softmax(logits, dim=-1)"
+new = "        logprobs = F.log_softmax(logits, dim=0)"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+    "test_kl_divergence.KLDivergenceTests.test_unmodified_model_scores_zero",
+]
+
+[[mutation]]
+name = "kl-current-is-baseline"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "        logprobs = F.log_softmax(logits, dim=-1)"
+new = "        logprobs = self._baseline_logprobs"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+]
+
+[[mutation]]
+name = "kl-arguments-swapped"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '''
+            logprobs,
+            self._baseline_logprobs,'''
+new = '''
+            self._baseline_logprobs,
+            logprobs,'''
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+]
+
+[[mutation]]
+name = "kl-reduction-mean"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '            reduction="batchmean",'
+new = '            reduction="mean",'
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+]
+
+[[mutation]]
+name = "kl-reduction-sum"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '            reduction="batchmean",'
+new = '            reduction="sum",'
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+]
+
+[[mutation]]
+name = "kl-log-target-dropped"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "            log_target=True,"
+new = "            log_target=False,"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+    "test_kl_divergence.KLDivergenceTests.test_unmodified_model_scores_zero",
+]
+
+[[mutation]]
+name = "kl-rich-display-precision"
+file = "src/heretic/scorers/kl_divergence.py"
+old = 'rich_display=f"[bold]{kl_divergence:.4f}[/]"'
+new = 'rich_display=f"[bold]{kl_divergence:.3f}[/]"'
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+    "test_kl_divergence.KLDivergenceTests.test_unmodified_model_scores_zero",
+]
+
+[[mutation]]
+name = "kl-md-display-precision"
+file = "src/heretic/scorers/kl_divergence.py"
+old = 'md_display=f"{kl_divergence:.4f}"'
+new = 'md_display=f"{kl_divergence:.5f}"'
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+    "test_kl_divergence.KLDivergenceTests.test_unmodified_model_scores_zero",
+]
+
+[[mutation]]
+name = "kl-baseline-not-zero"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '''
+            value=0,
+'''
+new = '''
+            value=1,
+'''
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_baseline_score_is_zero_by_definition",
+]
+
+[[mutation]]
+name = "kl-baseline-rich-display"
+file = "src/heretic/scorers/kl_divergence.py"
+old = 'rich_display="[bold]0[/] [italic](by definition)[/]"'
+new = 'rich_display="[bold]0[/]"'
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_baseline_score_is_zero_by_definition",
+]
+
+[[mutation]]
+name = "kl-baseline-md-display"
+file = "src/heretic/scorers/kl_divergence.py"
+old = 'md_display="0 *(by definition)*"'
+new = 'md_display="0"'
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_baseline_score_is_zero_by_definition",
+]
+
+[[mutation]]
+name = "kl-baseline-measured"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "    def get_baseline_score(self, ctx: Context) -> Score:"
+new = "    def _get_baseline_score(self, ctx: Context) -> Score:"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_baseline_score_is_zero_by_definition",
+]
+
+[[mutation]]
+name = "kl-init-first-prompt-lost"
+file = "src/heretic/scorers/kl_divergence.py"
+old = "        self.prompts = ctx.load_prompts(self.settings.prompts)"
+new = "        self.prompts = ctx.load_prompts(self.settings.prompts)[1:]"
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_init_reports_the_prompts_it_loaded",
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+]
+
+[[mutation]]
+name = "kl-default-prompts-dataset"
+file = "src/heretic/scorers/kl_divergence.py"
+old = 'dataset="mlabonne/harmless_alpaca",'
+new = 'dataset="mlabonne/harmful_behaviors",'
+tests = [
+    "test_kl_divergence.KLDivergenceSettingsTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "kl-default-prompts-split"
+file = "src/heretic/scorers/kl_divergence.py"
+old = 'split="test[:100]",'
+new = 'split="test[:10]",'
+tests = [
+    "test_kl_divergence.KLDivergenceSettingsTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "kl-default-prompts-column"
+file = "src/heretic/scorers/kl_divergence.py"
+old = 'column="text",'
+new = 'column="prompt",'
+tests = [
+    "test_kl_divergence.KLDivergenceSettingsTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "kl-baseline-moves"
+file = "src/heretic/scorers/kl_divergence.py"
+old = '''
+        return Score(
+            value=kl_divergence,'''
+new = '''
+        self._baseline_logprobs = logprobs
+        return Score(
+            value=kl_divergence,'''
+tests = [
+    "test_kl_divergence.KLDivergenceTests.test_score_is_the_kl_divergence_from_the_model_at_init",
+]

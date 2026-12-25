@@ -1,0 +1,1271 @@
+# Mutations that tests/test_layer_modules.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "get-layers-text-suppress-removed"
+file = "src/heretic/model.py"
+old = '''
+        # Text-only models.
+        with suppress(Exception):
+'''
+new = '''
+        # Text-only models.
+        if True:
+'''
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_model_without_layers",
+]
+
+[[mutation]]
+name = "get-layers-error-dropped"
+file = "src/heretic/model.py"
+old = '''
+        raise HereticError(
+            f"{type(model).__name__} is not supported: its layers are neither at "'''
+new = '''
+        return ModuleList()
+        raise HereticError(
+            f"{type(model).__name__} is not supported: its layers are neither at "'''
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_model_without_layers",
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_not_supported",
+]
+
+[[mutation]]
+name = "get-layers-wrong-class"
+file = "src/heretic/model.py"
+old = '            f"{type(model).__name__} is not supported: its layers are neither at "'
+new = '            f"{type(self).__name__} is not supported: its layers are neither at "'
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_model_without_layers",
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_not_supported",
+]
+
+[[mutation]]
+name = "tensor-check-dropped"
+file = "src/heretic/model.py"
+old = '''
+            elif isinstance(module, Tensor):
+                # Catches architecture changes, such as experts fused into tensors.
+                raise HereticError('''
+new = '''
+            elif isinstance(module, Tensor):
+                # Catches architecture changes, such as experts fused into tensors.
+                return
+                raise HereticError('''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-check-assert"
+file = "src/heretic/model.py"
+old = '''
+            elif isinstance(module, Tensor):
+                # Catches architecture changes, such as experts fused into tensors.
+                raise HereticError('''
+new = '''
+            elif isinstance(module, Tensor):
+                # Catches architecture changes, such as experts fused into tensors.
+                raise AssertionError('''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-check-wrong-class"
+file = "src/heretic/model.py"
+old = '                    f"Unexpected Tensor in {component} of {type(layer).__name__} "'
+new = '                    f"Unexpected Tensor in {component} of {type(module).__name__} "'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "component-list-reset"
+file = "src/heretic/model.py"
+old = '''
+                if component not in modules:
+                    modules[component] = []'''
+new = '''
+                if True:
+                    modules[component] = []'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_two_modules_of_one_component",
+]
+
+[[mutation]]
+name = "o-proj-dropped"
+file = "src/heretic/model.py"
+old = '''
+                o_proj = inner
+            try_add("attn.o_proj", o_proj)'''
+new = '''
+                o_proj = inner
+            pass'''
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_with_a_tensor_at_linear",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_without_linear",
+    "test_layer_modules.LayerModulesTests.test_dense_model",
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_left_out",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_wherever_experts_are_looked_for",
+    "test_layer_modules.LayerModulesTests.test_gated_output_projection",
+    "test_layer_modules.LayerModulesTests.test_granite_shared_mlp",
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_nested_output_projection",
+    "test_layer_modules.LayerModulesTests.test_none_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_shared_expert",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "o-proj-unwrap-once"
+file = "src/heretic/model.py"
+old = "            while not isinstance(o_proj, torch.nn.Linear):"
+new = "            for _ in range(0 if isinstance(o_proj, torch.nn.Linear) else 1):"
+tests = [
+    "test_layer_modules.LayerModulesTests.test_nested_output_projection",
+]
+
+[[mutation]]
+name = "o-proj-unwrap-none"
+file = "src/heretic/model.py"
+old = "            while not isinstance(o_proj, torch.nn.Linear):"
+new = "            while False:"
+tests = [
+    "test_layer_modules.LayerModulesTests.test_gated_output_projection",
+    "test_layer_modules.LayerModulesTests.test_nested_output_projection",
+]
+
+[[mutation]]
+name = "o-proj-unwrap-break-to-continue"
+file = "src/heretic/model.py"
+old = '''
+                if not isinstance(inner, Module):
+                    break'''
+new = '''
+                if not isinstance(inner, Module):
+                    continue'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_with_a_tensor_at_linear",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_without_linear",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "o-proj-unwrap-to-none"
+file = "src/heretic/model.py"
+old = '''
+                if not isinstance(inner, Module):
+                    break
+                o_proj = inner'''
+new = '''
+                o_proj = inner
+                if not isinstance(inner, Module):
+                    break'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_with_a_tensor_at_linear",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_without_linear",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "linear-attn-dropped"
+file = "src/heretic/model.py"
+old = '            try_add("attn.o_proj", get_attribute(layer, "linear_attn.out_proj"))'
+new = "            pass"
+tests = [
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "linear-attn-wrong-component"
+file = "src/heretic/model.py"
+old = '            try_add("attn.o_proj", get_attribute(layer, "linear_attn.out_proj"))'
+new = '            try_add("mlp.down_proj", get_attribute(layer, "linear_attn.out_proj"))'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "o-b-proj-dropped"
+file = "src/heretic/model.py"
+old = '            try_add("attn.o_proj", get_attribute(layer, "self_attn.o_b_proj"))'
+new = "            pass"
+tests = [
+    "test_layer_modules.LayerModulesTests.test_shared_experts",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "mlp-down-proj-dropped"
+file = "src/heretic/model.py"
+old = '            try_add("mlp.down_proj", get_attribute(layer, "mlp.down_proj"))'
+new = "            pass"
+tests = [
+    "test_layer_modules.LayerModulesTests.test_dense_model",
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_wherever_experts_are_looked_for",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_two_modules_of_one_component",
+]
+
+[[mutation]]
+name = "shared-experts-dropped"
+file = "src/heretic/model.py"
+old = '''
+            try_add(
+                "mlp.down_proj", get_attribute(layer, "mlp.shared_experts.down_proj")
+            )
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_shared_experts",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "shared-expert-dropped"
+file = "src/heretic/model.py"
+old = '''
+            try_add(
+                "mlp.down_proj", get_attribute(layer, "mlp.shared_expert.down_proj")
+            )
+'''
+new = '''
+            pass
+'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_shared_expert",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_two_modules_of_one_component",
+]
+
+[[mutation]]
+name = "conv-out-proj-dropped"
+file = "src/heretic/model.py"
+old = '            try_add("attn.o_proj", get_attribute(layer, "conv.out_proj"))'
+new = "            pass"
+tests = [
+    "test_layer_modules.LayerModulesTests.test_lfm2_blocks",
+    "test_layer_modules.LayerModulesTests.test_lfm2_moe_blocks",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "feed-forward-w2-dropped"
+file = "src/heretic/model.py"
+old = '            try_add("mlp.down_proj", get_attribute(layer, "feed_forward.w2"))'
+new = "            pass"
+tests = [
+    "test_layer_modules.LayerModulesTests.test_lfm2_blocks",
+    "test_layer_modules.LayerModulesTests.test_lfm2_moe_blocks",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "self-attn-out-proj-dropped"
+file = "src/heretic/model.py"
+old = '            try_add("attn.o_proj", get_attribute(layer, "self_attn.out_proj"))'
+new = "            pass"
+tests = [
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_lfm2_blocks",
+    "test_layer_modules.LayerModulesTests.test_lfm2_moe_blocks",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "shared-mlp-dropped"
+file = "src/heretic/model.py"
+old = '            try_add("mlp.down_proj", get_attribute(layer, "shared_mlp.output_linear"))'
+new = "            pass"
+tests = [
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_granite_shared_mlp",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "no-modules-error-dropped"
+file = "src/heretic/model.py"
+old = '''
+        if not modules:
+            raise HereticError('''
+new = '''
+        if False:
+            raise HereticError('''
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_layer_without_modules",
+]
+
+[[mutation]]
+name = "no-modules-assert"
+file = "src/heretic/model.py"
+old = '''
+        if not modules:
+            raise HereticError('''
+new = '''
+        if not modules:
+            raise AssertionError('''
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_layer_without_modules",
+]
+
+[[mutation]]
+name = "no-modules-wrong-class"
+file = "src/heretic/model.py"
+old = '                f"{type(layer).__name__} is not supported: none of its modules is at "'
+new = '                f"{type(self.model).__name__} is not supported: none of its modules is at "'
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_layer_without_modules",
+]
+
+[[mutation]]
+name = "components-first-layer-only"
+file = "src/heretic/model.py"
+old = '''
+        for layer_index in range(len(self.get_layers())):
+            components.update(self.get_layer_modules(layer_index).keys())'''
+new = '''
+        for layer_index in range(1):
+            components.update(self.get_layer_modules(layer_index).keys())'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+]
+
+[[mutation]]
+name = "fused-warning-dropped"
+file = "src/heretic/model.py"
+old = '''
+        if names:
+            print('''
+new = '''
+        if False:
+            print('''
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-warning-always"
+file = "src/heretic/model.py"
+old = '''
+        if names:
+            print('''
+new = '''
+        if True:
+            print('''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-name-contains"
+file = "src/heretic/model.py"
+old = '''
+                    name.split(".")[-1] == "experts"
+'''
+new = '''
+                    "experts" in name
+'''
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-first-layer-only"
+file = "src/heretic/model.py"
+old = '''
+        for layer_index, layer in enumerate(self.get_layers()):
+            modified = {'''
+new = '''
+        for layer_index, layer in enumerate(self.get_layers()[:1]):
+            modified = {'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-skip-first-layer"
+file = "src/heretic/model.py"
+old = '''
+        for layer_index, layer in enumerate(self.get_layers()):
+            modified = {'''
+new = '''
+        for layer_index, layer in enumerate(self.get_layers()[1:], 1):
+            modified = {'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-modified-of-first-layer"
+file = "src/heretic/model.py"
+old = "                for modules in self.get_layer_modules(layer_index).values()"
+new = "                for modules in self.get_layer_modules(0).values()"
+tests = [
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-modified-ignored"
+file = "src/heretic/model.py"
+old = '''
+                    and modified.isdisjoint(experts.modules())
+'''
+new = ""
+tests = [
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-modified-only-the-experts-module"
+file = "src/heretic/model.py"
+old = '''
+                    and modified.isdisjoint(experts.modules())
+'''
+new = '''
+                    and experts not in modified
+'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-not-deduplicated"
+file = "src/heretic/model.py"
+old = '''
+                    and name not in names
+'''
+new = ""
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-not-sorted"
+file = "src/heretic/model.py"
+old = '''f"{', '.join(sorted(names))}[/]"'''
+new = '''f"{', '.join(names)}[/]"'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-join"
+file = "src/heretic/model.py"
+old = '''f"{', '.join(sorted(names))}[/]"'''
+new = '''f"{' '.join(sorted(names))}[/]"'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "fused-not-called"
+file = "src/heretic/model.py"
+old = '''
+        self.print_unmodifiable_experts()
+
+'''
+new = '''
+
+'''
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+]
+
+[[mutation]]
+name = "tensor-check-any-non-module"
+file = "src/heretic/model.py"
+old = '''
+            elif isinstance(module, Tensor):
+'''
+new = '''
+            else:
+'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_none_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-check-configuration-error"
+file = "src/heretic/model.py"
+old = '''
+                raise HereticError(
+                    f"Unexpected Tensor'''
+new = '''
+                from .errors import ConfigurationError
+
+                raise ConfigurationError(
+                    f"Unexpected Tensor'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-swallowed-o-proj"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError):
+            o_proj = get_attribute(layer, "self_attn.o_proj")'''
+new = '''
+        with suppress(Exception):
+            o_proj = get_attribute(layer, "self_attn.o_proj")'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-swallowed-linear-attn"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError):
+            try_add("attn.o_proj", get_attribute(layer, "linear_attn.out_proj"))'''
+new = '''
+        with suppress(Exception):
+            try_add("attn.o_proj", get_attribute(layer, "linear_attn.out_proj"))'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-swallowed-o-b-proj"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError):
+            try_add("attn.o_proj", get_attribute(layer, "self_attn.o_b_proj"))'''
+new = '''
+        with suppress(Exception):
+            try_add("attn.o_proj", get_attribute(layer, "self_attn.o_b_proj"))'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-swallowed-mlp-down-proj"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError):
+            try_add("mlp.down_proj", get_attribute(layer, "mlp.down_proj"))'''
+new = '''
+        with suppress(Exception):
+            try_add("mlp.down_proj", get_attribute(layer, "mlp.down_proj"))'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-swallowed-shared-experts"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError):
+            try_add(
+                "mlp.down_proj", get_attribute(layer, "mlp.shared_experts.down_proj")
+            )
+'''
+new = '''
+        with suppress(Exception):
+            try_add(
+                "mlp.down_proj", get_attribute(layer, "mlp.shared_experts.down_proj")
+            )
+'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-swallowed-shared-expert"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError):
+            try_add(
+                "mlp.down_proj", get_attribute(layer, "mlp.shared_expert.down_proj")
+            )
+'''
+new = '''
+        with suppress(Exception):
+            try_add(
+                "mlp.down_proj", get_attribute(layer, "mlp.shared_expert.down_proj")
+            )
+'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-swallowed-conv-out-proj"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError):
+            try_add("attn.o_proj", get_attribute(layer, "conv.out_proj"))'''
+new = '''
+        with suppress(Exception):
+            try_add("attn.o_proj", get_attribute(layer, "conv.out_proj"))'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-swallowed-feed-forward-w2"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError):
+            try_add("mlp.down_proj", get_attribute(layer, "feed_forward.w2"))'''
+new = '''
+        with suppress(Exception):
+            try_add("mlp.down_proj", get_attribute(layer, "feed_forward.w2"))'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-swallowed-self-attn-out-proj"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError):
+            try_add("attn.o_proj", get_attribute(layer, "self_attn.out_proj"))'''
+new = '''
+        with suppress(Exception):
+            try_add("attn.o_proj", get_attribute(layer, "self_attn.out_proj"))'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "tensor-swallowed-shared-mlp"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError):
+            try_add("mlp.down_proj", get_attribute(layer, "shared_mlp.output_linear"))'''
+new = '''
+        with suppress(Exception):
+            try_add("mlp.down_proj", get_attribute(layer, "shared_mlp.output_linear"))'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-mlp-dropped"
+file = "src/heretic/model.py"
+old = '''
+            for expert in get_attribute(layer, "mlp.experts"):
+                try_add("mlp.down_proj", expert.down_proj)'''
+new = '''
+            for expert in get_attribute(layer, "mlp.experts"):
+                pass'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-mlp-type-error"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError, TypeError):
+            for expert in get_attribute(layer, "mlp.experts"):'''
+new = '''
+        with suppress(AttributeError):
+            for expert in get_attribute(layer, "mlp.experts"):'''
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_left_out",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_wherever_experts_are_looked_for",
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_shared_expert",
+    "test_layer_modules.LayerModulesTests.test_shared_experts",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "loop-mlp-swallowed"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError, TypeError):
+            for expert in get_attribute(layer, "mlp.experts"):'''
+new = '''
+        with suppress(Exception):
+            for expert in get_attribute(layer, "mlp.experts"):'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-mlp-first-expert"
+file = "src/heretic/model.py"
+old = '            for expert in get_attribute(layer, "mlp.experts"):'
+new = '            for expert in get_attribute(layer, "mlp.experts")[:1]:'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-block-sparse-moe-dropped"
+file = "src/heretic/model.py"
+old = '''
+            for expert in get_attribute(layer, "block_sparse_moe.experts"):
+                try_add("mlp.down_proj", expert.w2)'''
+new = '''
+            for expert in get_attribute(layer, "block_sparse_moe.experts"):
+                pass'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-block-sparse-moe-swallowed"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError, TypeError):
+            for expert in get_attribute(layer, "block_sparse_moe.experts"):'''
+new = '''
+        with suppress(Exception):
+            for expert in get_attribute(layer, "block_sparse_moe.experts"):'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-block-sparse-moe-first-expert"
+file = "src/heretic/model.py"
+old = '            for expert in get_attribute(layer, "block_sparse_moe.experts"):'
+new = '            for expert in get_attribute(layer, "block_sparse_moe.experts")[:1]:'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-feed-forward-dropped"
+file = "src/heretic/model.py"
+old = '''
+            for expert in get_attribute(layer, "feed_forward.experts"):
+                try_add("mlp.down_proj", expert.w2)'''
+new = '''
+            for expert in get_attribute(layer, "feed_forward.experts"):
+                pass'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-feed-forward-type-error"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError, TypeError):
+            for expert in get_attribute(layer, "feed_forward.experts"):'''
+new = '''
+        with suppress(AttributeError):
+            for expert in get_attribute(layer, "feed_forward.experts"):'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_wherever_experts_are_looked_for",
+    "test_layer_modules.LayerModulesTests.test_lfm2_moe_blocks",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+]
+
+[[mutation]]
+name = "loop-feed-forward-swallowed"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError, TypeError):
+            for expert in get_attribute(layer, "feed_forward.experts"):'''
+new = '''
+        with suppress(Exception):
+            for expert in get_attribute(layer, "feed_forward.experts"):'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-feed-forward-first-expert"
+file = "src/heretic/model.py"
+old = '            for expert in get_attribute(layer, "feed_forward.experts"):'
+new = '            for expert in get_attribute(layer, "feed_forward.experts")[:1]:'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-moe-dropped"
+file = "src/heretic/model.py"
+old = '''
+            for expert in get_attribute(layer, "moe.experts"):
+                try_add("mlp.down_proj", expert.output_linear)'''
+new = '''
+            for expert in get_attribute(layer, "moe.experts"):
+                pass'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "loop-moe-type-error"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError, TypeError):
+            for expert in get_attribute(layer, "moe.experts"):'''
+new = '''
+        with suppress(AttributeError):
+            for expert in get_attribute(layer, "moe.experts"):'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_fused_experts_wherever_experts_are_looked_for",
+]
+
+[[mutation]]
+name = "loop-moe-swallowed"
+file = "src/heretic/model.py"
+old = '''
+        with suppress(AttributeError, TypeError):
+            for expert in get_attribute(layer, "moe.experts"):'''
+new = '''
+        with suppress(Exception):
+            for expert in get_attribute(layer, "moe.experts"):'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "loop-moe-first-expert"
+file = "src/heretic/model.py"
+old = '            for expert in get_attribute(layer, "moe.experts"):'
+new = '            for expert in get_attribute(layer, "moe.experts")[:1]:'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "no-modules-message-path-dropped"
+file = "src/heretic/model.py"
+old = '"mlp.shared_expert.down_proj, conv.out_proj, feed_forward.w2, "'
+new = '"mlp.shared_expert.down_proj, feed_forward.w2, "'
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_layer_without_modules",
+]
+
+[[mutation]]
+name = "components-skip-first-layer"
+file = "src/heretic/model.py"
+old = '''
+        for layer_index in range(len(self.get_layers())):
+            components.update'''
+new = '''
+        for layer_index in range(1, len(self.get_layers())):
+            components.update'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+]
+
+[[mutation]]
+name = "o-proj-unwrap-stops-at-none"
+file = "src/heretic/model.py"
+old = '''
+                if not isinstance(inner, Module):
+                    break'''
+new = '''
+                if inner is None:
+                    break'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_with_a_tensor_at_linear",
+]
+
+[[mutation]]
+name = "get-attribute-path-reversed"
+file = "src/heretic/model.py"
+old = '''
+    for name in path.split("."):
+        obj = getattr(obj, name)
+'''
+new = '''
+    for name in reversed(path.split(".")):
+        obj = getattr(obj, name)
+'''
+tests = [
+    "test_layer_modules.GetAttributeTests.test_a_missing_name_raises_attribute_error",
+    "test_layer_modules.GetAttributeTests.test_the_path_is_followed_from_its_first_name",
+    "test_layer_modules.GetAttributeTests.test_what_is_at_the_path_is_returned_as_it_is",
+    "test_layer_modules.LayerDiscoveryCliTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerDiscoveryCliTests.test_layer_without_modules",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_with_a_tensor_at_linear",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_without_linear",
+    "test_layer_modules.LayerModulesTests.test_dense_model",
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_left_out",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_wherever_experts_are_looked_for",
+    "test_layer_modules.LayerModulesTests.test_gated_output_projection",
+    "test_layer_modules.LayerModulesTests.test_granite_shared_mlp",
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_not_supported",
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_passed_over",
+    "test_layer_modules.LayerModulesTests.test_layers_where_multimodal_models_have_them_come_first",
+    "test_layer_modules.LayerModulesTests.test_lfm2_blocks",
+    "test_layer_modules.LayerModulesTests.test_lfm2_moe_blocks",
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_nested_output_projection",
+    "test_layer_modules.LayerModulesTests.test_none_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_shared_expert",
+    "test_layer_modules.LayerModulesTests.test_shared_experts",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_two_modules_of_one_component",
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "get-attribute-first-name-only"
+file = "src/heretic/model.py"
+old = '''
+    for name in path.split("."):
+        obj = getattr(obj, name)
+'''
+new = '''
+    for name in path.split(".")[:1]:
+        obj = getattr(obj, name)
+'''
+tests = [
+    "test_layer_modules.GetAttributeTests.test_a_missing_name_raises_attribute_error",
+    "test_layer_modules.GetAttributeTests.test_the_path_is_followed_from_its_first_name",
+    "test_layer_modules.GetAttributeTests.test_what_is_at_the_path_is_returned_as_it_is",
+    "test_layer_modules.LayerDiscoveryCliTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerDiscoveryCliTests.test_layer_without_modules",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_with_a_tensor_at_linear",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_without_linear",
+    "test_layer_modules.LayerModulesTests.test_dense_model",
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_left_out",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_wherever_experts_are_looked_for",
+    "test_layer_modules.LayerModulesTests.test_gated_output_projection",
+    "test_layer_modules.LayerModulesTests.test_granite_shared_mlp",
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_not_supported",
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_passed_over",
+    "test_layer_modules.LayerModulesTests.test_layers_where_multimodal_models_have_them_come_first",
+    "test_layer_modules.LayerModulesTests.test_lfm2_blocks",
+    "test_layer_modules.LayerModulesTests.test_lfm2_moe_blocks",
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_nested_output_projection",
+    "test_layer_modules.LayerModulesTests.test_none_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_shared_expert",
+    "test_layer_modules.LayerModulesTests.test_shared_experts",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_two_modules_of_one_component",
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "get-attribute-none-for-a-missing-name"
+file = "src/heretic/model.py"
+old = '''
+        obj = getattr(obj, name)
+    return obj
+'''
+new = '''
+        obj = getattr(obj, name, None)
+    return obj
+'''
+tests = [
+    "test_layer_modules.GetAttributeTests.test_a_missing_name_raises_attribute_error",
+]
+
+[[mutation]]
+name = "get-attribute-only-modules"
+file = "src/heretic/model.py"
+old = '''
+        obj = getattr(obj, name)
+    return obj
+'''
+new = '''
+        obj = getattr(obj, name)
+    return obj if isinstance(obj, Module) else None
+'''
+tests = [
+    "test_layer_modules.GetAttributeTests.test_what_is_at_the_path_is_returned_as_it_is",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-model-layers-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(model, "model.layers")'
+new = 'get_attribute(model, "layers.model")'
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerDiscoveryCliTests.test_layer_without_modules",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_with_a_tensor_at_linear",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_without_linear",
+    "test_layer_modules.LayerModulesTests.test_dense_model",
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_left_out",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_wherever_experts_are_looked_for",
+    "test_layer_modules.LayerModulesTests.test_gated_output_projection",
+    "test_layer_modules.LayerModulesTests.test_granite_shared_mlp",
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_not_supported",
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_passed_over",
+    "test_layer_modules.LayerModulesTests.test_layers_where_multimodal_models_have_them_come_first",
+    "test_layer_modules.LayerModulesTests.test_lfm2_blocks",
+    "test_layer_modules.LayerModulesTests.test_lfm2_moe_blocks",
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_nested_output_projection",
+    "test_layer_modules.LayerModulesTests.test_none_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_shared_expert",
+    "test_layer_modules.LayerModulesTests.test_shared_experts",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_two_modules_of_one_component",
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "path-self-attn-o-proj-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "self_attn.o_proj")'
+new = 'get_attribute(layer, "o_proj.self_attn")'
+tests = [
+    "test_layer_modules.LayerDiscoveryCliTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_with_a_tensor_at_linear",
+    "test_layer_modules.LayerModulesTests.test_custom_output_projection_without_linear",
+    "test_layer_modules.LayerModulesTests.test_dense_model",
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_left_out",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_wherever_experts_are_looked_for",
+    "test_layer_modules.LayerModulesTests.test_gated_output_projection",
+    "test_layer_modules.LayerModulesTests.test_granite_shared_mlp",
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_nested_output_projection",
+    "test_layer_modules.LayerModulesTests.test_none_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_shared_expert",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "path-linear-attn-out-proj-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "linear_attn.out_proj")'
+new = 'get_attribute(layer, "out_proj.linear_attn")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-self-attn-o-b-proj-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "self_attn.o_b_proj")'
+new = 'get_attribute(layer, "o_b_proj.self_attn")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_shared_experts",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-mlp-down-proj-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "mlp.down_proj")'
+new = 'get_attribute(layer, "down_proj.mlp")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_dense_model",
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_fused_experts_wherever_experts_are_looked_for",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_two_modules_of_one_component",
+]
+
+[[mutation]]
+name = "path-mlp-experts-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "mlp.experts")'
+new = 'get_attribute(layer, "experts.mlp")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-mlp-shared-experts-down-proj-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "mlp.shared_experts.down_proj")'
+new = 'get_attribute(layer, "shared_experts.mlp.down_proj")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_shared_experts",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-mlp-shared-expert-down-proj-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "mlp.shared_expert.down_proj")'
+new = 'get_attribute(layer, "shared_expert.mlp.down_proj")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_linear_attention",
+    "test_layer_modules.LayerModulesTests.test_shared_expert",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_two_modules_of_one_component",
+]
+
+[[mutation]]
+name = "path-block-sparse-moe-experts-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "block_sparse_moe.experts")'
+new = 'get_attribute(layer, "experts.block_sparse_moe")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-conv-out-proj-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "conv.out_proj")'
+new = 'get_attribute(layer, "out_proj.conv")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_lfm2_blocks",
+    "test_layer_modules.LayerModulesTests.test_lfm2_moe_blocks",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-feed-forward-w2-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "feed_forward.w2")'
+new = 'get_attribute(layer, "w2.feed_forward")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_lfm2_blocks",
+    "test_layer_modules.LayerModulesTests.test_lfm2_moe_blocks",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-self-attn-out-proj-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "self_attn.out_proj")'
+new = 'get_attribute(layer, "out_proj.self_attn")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_lfm2_blocks",
+    "test_layer_modules.LayerModulesTests.test_lfm2_moe_blocks",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-feed-forward-experts-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "feed_forward.experts")'
+new = 'get_attribute(layer, "experts.feed_forward")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-shared-mlp-output-linear-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "shared_mlp.output_linear")'
+new = 'get_attribute(layer, "output_linear.shared_mlp")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_fused_experts_are_named",
+    "test_layer_modules.LayerModulesTests.test_granite_shared_mlp",
+    "test_layer_modules.LayerModulesTests.test_modifiable_components_of_all_layers",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+]
+
+[[mutation]]
+name = "path-moe-experts-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(layer, "moe.experts")'
+new = 'get_attribute(layer, "experts.moe")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_experts_that_are_separate_modules",
+    "test_layer_modules.LayerModulesTests.test_tensor_in_place_of_a_module",
+    "test_layer_modules.LayerModulesTests.test_unmodifiable_experts_are_named",
+]
+
+[[mutation]]
+name = "path-model-language-model-layers-swapped"
+file = "src/heretic/model.py"
+old = 'get_attribute(model, "model.language_model.layers")'
+new = 'get_attribute(model, "language_model.model.layers")'
+tests = [
+    "test_layer_modules.LayerModulesTests.test_layers_where_multimodal_models_have_them_come_first",
+]
+
+[[mutation]]
+name = "layers-check-dropped-multimodal"
+file = "src/heretic/model.py"
+old = '''
+            layers = get_attribute(model, "model.language_model.layers")
+            if isinstance(layers, ModuleList):
+                return layers
+'''
+new = '''
+            layers = get_attribute(model, "model.language_model.layers")
+            return layers
+'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_passed_over",
+]
+
+[[mutation]]
+name = "layers-check-dropped-text-only"
+file = "src/heretic/model.py"
+old = '''
+            layers = get_attribute(model, "model.layers")
+            if isinstance(layers, ModuleList):
+                return layers
+'''
+new = '''
+            layers = get_attribute(model, "model.layers")
+            return layers
+'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_not_supported",
+]
+
+[[mutation]]
+name = "layers-check-negated-multimodal"
+file = "src/heretic/model.py"
+old = '''
+"model.language_model.layers")
+            if isinstance(layers, ModuleList):'''
+new = '''
+"model.language_model.layers")
+            if not isinstance(layers, ModuleList):'''
+tests = [
+    "test_layer_modules.LayerModulesTests.test_layers_that_are_not_a_module_list_are_passed_over",
+    "test_layer_modules.LayerModulesTests.test_layers_where_multimodal_models_have_them_come_first",
+]

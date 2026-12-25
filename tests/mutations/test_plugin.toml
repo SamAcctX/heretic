@@ -1,0 +1,935 @@
+# Mutations that tests/test_plugin.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "namespace-intermediate-check-negated"
+file = "src/heretic/plugin.py"
+old = '''
+        if not isinstance(cur, dict):
+            return {}
+        cur = cur.get(part)'''
+new = '''
+        if isinstance(cur, dict):
+            return {}
+        cur = cur.get(part)'''
+tests = [
+    "test_plugin.SettingsContractTests.test_instance_table_is_merged_over_the_base_table",
+    "test_plugin.SettingsContractTests.test_plugin_namespace_is_read_from_its_table",
+    "test_plugin.SettingsContractTests.test_plugin_namespace_that_is_not_a_table_is_rejected",
+    "test_plugin.SettingsContractTests.test_stored_settings_tolerate_unknown_keys",
+    "test_plugin.SettingsContractTests.test_unknown_key_in_base_table",
+    "test_plugin.SettingsContractTests.test_unknown_key_in_instance_table",
+    "test_plugin.SettingsContractTests.test_unknown_keys_in_both_tables",
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_by_its_table_and_key",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin.SettingsValidationTests.test_valid_settings_are_validated",
+    "test_plugin.WriteSettingsToConfigTests.test_recorded_settings_feed_back_into_plugin_validation",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+]
+
+[[mutation]]
+name = "namespace-read-by-whole-name"
+file = "src/heretic/plugin.py"
+old = "cur = cur.get(part)"
+new = "cur = cur.get(namespace)"
+tests = [
+    "test_plugin.SettingsContractTests.test_instance_table_is_merged_over_the_base_table",
+    "test_plugin.SettingsContractTests.test_plugin_namespace_is_read_from_its_table",
+    "test_plugin.SettingsContractTests.test_plugin_namespace_that_is_not_a_table_is_rejected",
+    "test_plugin.SettingsContractTests.test_stored_settings_tolerate_unknown_keys",
+    "test_plugin.SettingsContractTests.test_unknown_key_in_base_table",
+    "test_plugin.SettingsContractTests.test_unknown_key_in_instance_table",
+    "test_plugin.SettingsContractTests.test_unknown_keys_in_both_tables",
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_by_its_table_and_key",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin.SettingsValidationTests.test_valid_settings_are_validated",
+    "test_plugin.WriteSettingsToConfigTests.test_recorded_settings_feed_back_into_plugin_validation",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+]
+
+[[mutation]]
+name = "namespace-missing-table-not-empty"
+file = "src/heretic/plugin.py"
+old = '''
+    if cur is None:
+        return {}
+    if not isinstance(cur, dict):'''
+new = "    if not isinstance(cur, dict):"
+tests = [
+    "test_plugin.SettingsContractTests.test_instance_table_is_merged_over_the_base_table",
+    "test_plugin.SettingsContractTests.test_plugin_namespace_is_read_from_its_table",
+    "test_plugin.SettingsContractTests.test_unknown_key_in_instance_table",
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+]
+
+[[mutation]]
+name = "namespace-not-a-table-accepted"
+file = "src/heretic/plugin.py"
+old = '''
+        raise ConfigurationError(
+            f"Plugin namespace'''
+new = '''
+        return {}
+        raise ConfigurationError(
+            f"Plugin namespace'''
+tests = [
+    "test_plugin.SettingsContractTests.test_plugin_namespace_that_is_not_a_table_is_rejected",
+]
+
+[[mutation]]
+name = "namespace-not-a-table-type-error"
+file = "src/heretic/plugin.py"
+old = '''
+        raise ConfigurationError(
+            f"Plugin namespace'''
+new = '''
+        raise TypeError(
+            f"Plugin namespace'''
+tests = [
+    "test_plugin.SettingsContractTests.test_plugin_namespace_that_is_not_a_table_is_rejected",
+]
+
+[[mutation]]
+name = "init-missing-settings-accepted"
+file = "src/heretic/plugin.py"
+old = '''
+                raise ValueError(
+                    f"{self.__class__.__name__} requires'''
+new = '''
+                ValueError(
+                    f"{self.__class__.__name__} requires'''
+tests = [
+    "test_plugin.SettingsContractTests.test_plugin_with_a_settings_model_needs_its_settings",
+]
+
+[[mutation]]
+name = "init-wrong-settings-type-accepted"
+file = "src/heretic/plugin.py"
+old = '''
+                raise TypeError(
+                    f"{self.__class__.__name__}.settings must be an instance'''
+new = '''
+                TypeError(
+                    f"{self.__class__.__name__}.settings must be an instance'''
+tests = [
+    "test_plugin.SettingsContractTests.test_plugin_with_a_settings_model_needs_its_settings",
+]
+
+[[mutation]]
+name = "contract-constructor-accepted"
+file = "src/heretic/plugin.py"
+old = '''
+            raise TypeError(
+                f"{cls.__name__} must not define __init__(). "'''
+new = '''
+            TypeError(
+                f"{cls.__name__} must not define __init__(). "'''
+tests = [
+    "test_plugin.SettingsContractTests.test_plugin_defining_a_constructor_is_rejected",
+]
+
+[[mutation]]
+name = "contract-inherited-constructor-rejected"
+file = "src/heretic/plugin.py"
+old = 'if "__init__" in cls.__dict__:'
+new = 'if "__init__" in dir(cls):'
+tests = [
+    "test_plugin.SettingsContractTests.test_plugin_defining_a_constructor_is_rejected",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_instance",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+]
+
+[[mutation]]
+name = "annotated-wrong-argument"
+file = "src/heretic/plugin.py"
+old = "tp = get_args(tp)[0]"
+new = "tp = get_args(tp)[-1]"
+tests = [
+    "test_plugin.SettingsContractTests.test_optional_settings_annotation_is_rejected",
+    "test_plugin.SettingsContractTests.test_settings_model_is_read_from_the_annotation",
+]
+
+[[mutation]]
+name = "optional-check-and-or"
+file = "src/heretic/plugin.py"
+old = "if origin in (Union, types.UnionType) and type(None) in get_args(model):"
+new = "if origin in (Union, types.UnionType) or type(None) in get_args(model):"
+tests = [
+    "test_plugin.SettingsContractTests.test_settings_annotation_that_is_not_a_model_is_rejected",
+]
+
+[[mutation]]
+name = "optional-origin-not-in"
+file = "src/heretic/plugin.py"
+old = "if origin in (Union, types.UnionType) and"
+new = "if origin not in (Union, types.UnionType) and"
+tests = [
+    "test_plugin.SettingsContractTests.test_optional_settings_annotation_is_rejected",
+]
+
+[[mutation]]
+name = "optional-none-not-in"
+file = "src/heretic/plugin.py"
+old = "and type(None) in get_args(model):"
+new = "and type(None) not in get_args(model):"
+tests = [
+    "test_plugin.SettingsContractTests.test_optional_settings_annotation_is_rejected",
+    "test_plugin.SettingsContractTests.test_settings_annotation_that_is_not_a_model_is_rejected",
+]
+
+[[mutation]]
+name = "optional-typing-union-dropped"
+file = "src/heretic/plugin.py"
+old = "(Union, types.UnionType)"
+new = "(types.UnionType,)"
+tests = [
+    "test_plugin.SettingsContractTests.test_optional_settings_annotation_is_rejected",
+]
+
+[[mutation]]
+name = "optional-uniontype-dropped"
+file = "src/heretic/plugin.py"
+old = "(Union, types.UnionType)"
+new = "(Union,)"
+tests = [
+    "test_plugin.SettingsContractTests.test_optional_settings_annotation_is_rejected",
+]
+
+[[mutation]]
+name = "optional-accepted"
+file = "src/heretic/plugin.py"
+old = '''
+            raise TypeError(
+                f"{cls.__name__}.settings must not be Optional; "'''
+new = '''
+            TypeError(
+                f"{cls.__name__}.settings must not be Optional; "'''
+tests = [
+    "test_plugin.SettingsContractTests.test_optional_settings_annotation_is_rejected",
+]
+
+[[mutation]]
+name = "model-check-or-and"
+file = "src/heretic/plugin.py"
+old = "if not isinstance(model, type) or not issubclass(model, BaseModel):"
+new = "if not isinstance(model, type) and not issubclass(model, BaseModel):"
+tests = [
+    "test_plugin.SettingsContractTests.test_settings_annotation_that_is_not_a_model_is_rejected",
+]
+
+[[mutation]]
+name = "model-check-type-part-dropped"
+file = "src/heretic/plugin.py"
+old = "if not isinstance(model, type) or not issubclass(model, BaseModel):"
+new = "if not issubclass(model, BaseModel):"
+tests = [
+    "test_plugin.SettingsContractTests.test_settings_annotation_that_is_not_a_model_is_rejected",
+]
+
+[[mutation]]
+name = "model-check-accepted"
+file = "src/heretic/plugin.py"
+old = '''
+            raise TypeError(
+                f"{cls.__name__}.settings must be annotated'''
+new = '''
+            TypeError(
+                f"{cls.__name__}.settings must be annotated'''
+tests = [
+    "test_plugin.SettingsContractTests.test_settings_annotation_that_is_not_a_model_is_rejected",
+]
+
+[[mutation]]
+name = "raw-without-model-not-empty"
+file = "src/heretic/plugin.py"
+old = '''
+        if settings_model is None:
+            # No settings schema: nothing to merge/validate.
+            return {}
+'''
+new = ""
+tests = [
+    "test_plugin.SettingsContractTests.test_instance_table_is_merged_over_the_base_table",
+]
+
+[[mutation]]
+name = "raw-instance-check-negated"
+file = "src/heretic/plugin.py"
+old = '''
+        if instance_name:
+            namespaces.append'''
+new = '''
+        if not instance_name:
+            namespaces.append'''
+tests = [
+    "test_plugin.SettingsContractTests.test_instance_table_is_merged_over_the_base_table",
+    "test_plugin.SettingsContractTests.test_stored_settings_tolerate_unknown_keys",
+    "test_plugin.SettingsContractTests.test_unknown_key_in_instance_table",
+    "test_plugin.SettingsContractTests.test_unknown_keys_in_both_tables",
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_valid_settings_are_validated",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "raw-instance-skipped"
+file = "src/heretic/plugin.py"
+old = '''
+        if instance_name:
+            namespaces.append'''
+new = '''
+        if False:
+            namespaces.append'''
+tests = [
+    "test_plugin.SettingsContractTests.test_instance_table_is_merged_over_the_base_table",
+    "test_plugin.SettingsContractTests.test_stored_settings_tolerate_unknown_keys",
+    "test_plugin.SettingsContractTests.test_unknown_key_in_instance_table",
+    "test_plugin.SettingsContractTests.test_unknown_keys_in_both_tables",
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_valid_settings_are_validated",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "raw-instance-first"
+file = "src/heretic/plugin.py"
+old = 'namespaces.append(f"{top_namespace}.{class_name}_{instance_name}")'
+new = 'namespaces.insert(0, f"{top_namespace}.{class_name}_{instance_name}")'
+tests = [
+    "test_plugin.SettingsContractTests.test_instance_table_is_merged_over_the_base_table",
+    "test_plugin.SettingsContractTests.test_unknown_keys_in_both_tables",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_valid_settings_are_validated",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "merge-shallow"
+file = "src/heretic/utils.py"
+old = "merged[key] = deep_merge_dicts(merged[key], value)"
+new = "merged[key] = value"
+tests = [
+    "test_plugin.SettingsContractTests.test_instance_table_is_merged_over_the_base_table",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+]
+
+[[mutation]]
+name = "none-in-list-stripped"
+file = "src/heretic/utils.py"
+old = "        return [_strip_none_values(value) for value in data]"
+new = "        return [_strip_none_values(value) for value in data if value is not None]"
+tests = [
+    "test_plugin.WriteSettingsToConfigTests.test_nested_none_values_fail_toml_serialization",
+]
+
+[[mutation]]
+name = "validate-without-model-not-none"
+file = "src/heretic/plugin.py"
+old = '''
+        if settings_model is None:
+            return None
+
+        raw_settings'''
+new = "        raw_settings"
+tests = [
+    "test_plugin.SettingsValidationTests.test_valid_settings_are_validated",
+]
+
+[[mutation]]
+name = "validate-instance-dropped"
+file = "src/heretic/plugin.py"
+old = '''
+            model_extra, top_namespace, instance_name, allow_unknown_keys
+'''
+new = '''
+            model_extra, top_namespace, None, allow_unknown_keys
+'''
+tests = [
+    "test_plugin.SettingsContractTests.test_stored_settings_tolerate_unknown_keys",
+    "test_plugin.SettingsContractTests.test_unknown_key_in_instance_table",
+    "test_plugin.SettingsContractTests.test_unknown_keys_in_both_tables",
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_valid_settings_are_validated",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_distinct_names_reach_the_study",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_duplicate_score_name",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "validate-error-not-reported"
+file = "src/heretic/plugin.py"
+old = "        except ValidationError as error:"
+new = "        except KeyError as error:"
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_by_its_table_and_key",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "location-table-dropped"
+file = "src/heretic/plugin.py"
+old = '''f"{'.'.join(map(str, [owner, *path]))}: {message}"'''
+new = '''f"{'.'.join(map(str, path))}: {message}"'''
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_by_its_table_and_key",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "location-class-name-only"
+file = "src/heretic/plugin.py"
+old = 'table = f"{top_namespace}.{cls.__name__}"'
+new = "table = cls.__name__"
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_by_its_table_and_key",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "location-always-base-table"
+file = "src/heretic/plugin.py"
+old = "if instance and _table_sets(instance, found)"
+new = "if False"
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "location-instance-table-for-every-value"
+file = "src/heretic/plugin.py"
+old = "if instance and _table_sets(instance, found)"
+new = "if instance_name"
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+]
+
+[[mutation]]
+name = "location-instance-table-read-without-instance"
+file = "src/heretic/plugin.py"
+old = '''
+get_plugin_namespace(model_extra, instance_table)
+                if instance_name
+                else {}'''
+new = "get_plugin_namespace(model_extra, instance_table)"
+tests = [
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+]
+
+[[mutation]]
+name = "location-top-level-key-decides"
+file = "src/heretic/plugin.py"
+old = "_table_sets(instance, found)"
+new = "_table_sets(instance, found[:1])"
+tests = [
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+]
+
+[[mutation]]
+name = "location-last-key-decides"
+file = "src/heretic/plugin.py"
+old = "_table_sets(instance, found)"
+new = "_table_sets(instance, found[-1:])"
+tests = [
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "location-whole-table-always-base"
+file = "src/heretic/plugin.py"
+old = "if instance and _table_sets(instance, found)"
+new = "if found and _table_sets(instance, found)"
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+]
+
+[[mutation]]
+name = "location-whole-table-of-no-instance-table"
+file = "src/heretic/plugin.py"
+old = "if instance and _table_sets(instance, found)"
+new = "if _table_sets(instance, found)"
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+]
+
+[[mutation]]
+name = "location-table-decided-once"
+file = "src/heretic/plugin.py"
+old = '''
+                owner = (
+                    instance_table'''
+new = '''
+                owner = located[0][1] if located else (
+                    instance_table'''
+tests = [
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+]
+
+[[mutation]]
+name = "location-missing-by-its-own-key"
+file = "src/heretic/plugin.py"
+old = "_table_sets(instance, found)"
+new = "_table_sets(instance, [*found, *missing])"
+tests = [
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+]
+
+[[mutation]]
+name = "table-sets-list-not-whole"
+file = "src/heretic/plugin.py"
+old = '''
+        if not isinstance(value, dict):
+            break'''
+new = '''
+        if not isinstance(value, dict):
+            return False'''
+tests = [
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "table-sets-missing-key"
+file = "src/heretic/plugin.py"
+old = '''
+        if key not in value:
+            return False'''
+new = '''
+        if key not in value:
+            return True'''
+tests = [
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+]
+
+[[mutation]]
+name = "table-sets-no-descent"
+file = "src/heretic/plugin.py"
+old = '''
+            return False
+        value = value[key]
+    return True'''
+new = '''
+            return False
+    return True'''
+tests = [
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "path-union-member-names-kept"
+file = "src/heretic/config.py"
+old = '''
+        ):
+            path.append(key)
+            settings = settings[key]
+    return path'''
+new = '''
+        ):
+            settings = settings[key]
+        path.append(key)
+    return path'''
+tests = [
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "path-index-check-dropped"
+file = "src/heretic/config.py"
+old = "isinstance(settings, list) and isinstance(key, int) and key < len(settings)"
+new = "isinstance(settings, list)"
+tests = [
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "path-key-check-dropped"
+file = "src/heretic/config.py"
+old = "isinstance(settings, dict) and key in settings"
+new = "isinstance(settings, dict)"
+tests = [
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "path-no-descent"
+file = "src/heretic/config.py"
+old = '''
+            path.append(key)
+            settings = settings[key]
+'''
+new = '''
+            path.append(key)
+'''
+tests = [
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "missing-key-dropped"
+file = "src/heretic/plugin.py"
+old = 'missing = details["loc"][-1:] if details["type"] == "missing" else ()'
+new = "missing = ()"
+tests = [
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "missing-key-always-added"
+file = "src/heretic/plugin.py"
+old = 'missing = details["loc"][-1:] if details["type"] == "missing" else ()'
+new = 'missing = details["loc"][-1:]'
+tests = [
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_by_its_table_and_key",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "union-filter-dropped"
+file = "src/heretic/plugin.py"
+old = "len(other) > len(path) and other[: len(path)] == path"
+new = "False"
+tests = [
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "union-filter-not-prefix"
+file = "src/heretic/plugin.py"
+old = "len(other) > len(path) and other[: len(path)] == path"
+new = "len(other) > len(path)"
+tests = [
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "union-filter-equal-paths"
+file = "src/heretic/plugin.py"
+old = "len(other) > len(path) and other[: len(path)] == path"
+new = "len(other) >= len(path) and other[: len(path)] == path"
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_by_its_table_and_key",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "location-first-key-only"
+file = "src/heretic/plugin.py"
+old = "[owner, *path]"
+new = "[owner, *path[:1]]"
+tests = [
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "only-first-error-reported"
+file = "src/heretic/plugin.py"
+old = "for details in error.errors():"
+new = "for details in error.errors()[:1]:"
+tests = [
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+]
+
+[[mutation]]
+name = "pydantic-message-dropped"
+file = "src/heretic/plugin.py"
+old = '''f"{'.'.join(map(str, [owner, *path]))}: {message}"'''
+new = "'.'.join(map(str, [owner, *path]))"
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_by_its_table_and_key",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "cause-dropped"
+file = "src/heretic/plugin.py"
+old = '''
+            ) from error
+
+    def write_settings_to_config'''
+new = '''
+            ) from None
+
+    def write_settings_to_config'''
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_by_its_table_and_key",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+]
+
+[[mutation]]
+name = "settings-error-status-1"
+file = "src/heretic/plugin.py"
+old = '''
+            raise ConfigurationError(
+                f"Invalid plugin settings:'''
+new = '''
+            raise HereticError(
+                f"Invalid plugin settings:'''
+tests = [
+    "test_plugin.SettingsValidationTests.test_error_of_the_whole_table_is_named_by_the_table",
+    "test_plugin.SettingsValidationTests.test_every_invalid_value_is_reported",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_by_its_table_and_key",
+    "test_plugin.SettingsValidationTests.test_invalid_value_is_named_in_the_table_that_sets_it",
+    "test_plugin.SettingsValidationTests.test_invalid_values_are_named_by_their_whole_path",
+    "test_plugin.SettingsValidationTests.test_union_member_names_are_left_out_of_the_path",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_base_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_instance_table_value",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_invalid_modifier_table_value",
+]
+
+[[mutation]]
+name = "toml-none-values-kept"
+file = "src/heretic/utils.py"
+old = '''
+            for key, value in data.items()
+            if value is not None
+'''
+new = '''
+            for key, value in data.items()
+'''
+tests = [
+    "test_plugin.WriteSettingsToConfigTests.test_none_values_are_omitted_from_config_toml",
+    "test_plugin.WriteSettingsToConfigTests.test_recorded_settings_appear_in_generated_config_toml",
+]
+
+[[mutation]]
+name = "toml-false-values-dropped"
+file = "src/heretic/utils.py"
+old = '''
+            if value is not None
+        }'''
+new = '''
+            if value
+        }'''
+tests = [
+    "test_plugin.WriteSettingsToConfigTests.test_none_values_are_omitted_from_config_toml",
+]
+
+[[mutation]]
+name = "plugin-key-not-named"
+file = "src/heretic/plugin.py"
+old = 'f"{namespace}.{k}" for k in raw_table if k not in allowed_keys'
+new = "namespace for k in raw_table if k not in allowed_keys"
+tests = [
+    "test_plugin.SettingsContractTests.test_unknown_key_in_base_table",
+    "test_plugin.SettingsContractTests.test_unknown_key_in_instance_table",
+    "test_plugin.SettingsContractTests.test_unknown_keys_in_both_tables",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+]
+
+[[mutation]]
+name = "first-unknown-key-of-a-table-only"
+file = "src/heretic/plugin.py"
+old = '''
+f"{namespace}.{k}" for k in raw_table if k not in allowed_keys
+            ]
+'''
+new = '''
+f"{namespace}.{k}" for k in raw_table if k not in allowed_keys
+            ][:1]
+'''
+tests = [
+    "test_plugin.SettingsContractTests.test_unknown_key_in_instance_table",
+    "test_plugin.SettingsContractTests.test_unknown_keys_in_both_tables",
+]
+
+[[mutation]]
+name = "plugin-instance-table-unchecked"
+file = "src/heretic/plugin.py"
+old = 'f"{namespace}.{k}" for k in raw_table if k not in allowed_keys'
+new = 'f"{namespace}.{k}" for k in raw_table if k not in allowed_keys and namespace == namespaces[0]'
+tests = [
+    "test_plugin.SettingsContractTests.test_unknown_key_in_instance_table",
+    "test_plugin.SettingsContractTests.test_unknown_keys_in_both_tables",
+]
+
+[[mutation]]
+name = "plugin-unknown-keys-silent"
+file = "src/heretic/plugin.py"
+old = '''
+        if unknown_keys and not allow_unknown_keys:
+'''
+new = '''
+        if False:
+'''
+tests = [
+    "test_plugin.SettingsContractTests.test_unknown_key_in_base_table",
+    "test_plugin.SettingsContractTests.test_unknown_key_in_instance_table",
+    "test_plugin.SettingsContractTests.test_unknown_keys_in_both_tables",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_modifier_table_key",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_unknown_scorer_table_key",
+]
+
+[[mutation]]
+name = "plugin-stored-strict"
+file = "src/heretic/plugin.py"
+old = '''
+        if unknown_keys and not allow_unknown_keys:
+'''
+new = '''
+        if unknown_keys:
+'''
+tests = [
+    "test_plugin.SettingsContractTests.test_stored_settings_tolerate_unknown_keys",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+]
+
+[[mutation]]
+name = "validate-settings-drops-allow"
+file = "src/heretic/plugin.py"
+old = '''
+            model_extra, top_namespace, instance_name, allow_unknown_keys
+'''
+new = '''
+            model_extra, top_namespace, instance_name
+'''
+tests = [
+    "test_plugin.SettingsContractTests.test_stored_settings_tolerate_unknown_keys",
+    "test_plugin_settings_errors.PluginSettingsCliTests.test_stored_unknown_keys_are_tolerated",
+]
+
+[[mutation]]
+name = "strip-dict-not-recursive"
+file = "src/heretic/utils.py"
+old = "            key: _strip_none_values(value)"
+new = "            key: value"
+tests = [
+    "test_plugin.WriteSettingsToConfigTests.test_none_values_are_omitted_from_config_toml",
+    "test_plugin.WriteSettingsToConfigTests.test_recorded_settings_appear_in_generated_config_toml",
+]
+
+[[mutation]]
+name = "strip-list-not-recursive"
+file = "src/heretic/utils.py"
+old = "        return [_strip_none_values(value) for value in data]"
+new = "        return data"
+tests = [
+    "test_plugin.WriteSettingsToConfigTests.test_none_values_are_omitted_from_config_toml",
+    "test_plugin.WriteSettingsToConfigTests.test_recorded_settings_appear_in_generated_config_toml",
+]
+
+[[mutation]]
+name = "config-not-stripped"
+file = "src/heretic/utils.py"
+old = "    return tomli_w.dumps(_strip_none_values(settings.model_dump()))"
+new = "    return tomli_w.dumps(settings.model_dump(exclude_none=True))"
+tests = [
+    "test_plugin.WriteSettingsToConfigTests.test_none_values_are_omitted_from_config_toml",
+    "test_plugin.WriteSettingsToConfigTests.test_recorded_settings_appear_in_generated_config_toml",
+]

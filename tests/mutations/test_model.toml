@@ -5,6 +5,1373 @@
 # a replay reports those tests as unexpected failures.
 
 [[mutation]]
+name = "system-role-always-supported"
+file = "src/heretic/model.py"
+old = "self.supports_system_role = chat_template_supports_system_role(self.tokenizer)"
+new = "self.supports_system_role = True"
+tests = [
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "system-role-never-supported"
+file = "src/heretic/model.py"
+old = "self.supports_system_role = chat_template_supports_system_role(self.tokenizer)"
+new = "self.supports_system_role = False"
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_detects_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_keeps_the_messages_for_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "padding-right"
+file = "src/heretic/model.py"
+old = 'self.tokenizer.padding_side = "left"'
+new = 'self.tokenizer.padding_side = "right"'
+tests = [
+    "test_model.SystemRoleTests.test_pads_the_prompts_on_the_left",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "fold-always"
+file = "src/heretic/model.py"
+old = '''
+        if self.supports_system_role:
+            return messages
+'''
+new = ""
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_keeps_the_messages_for_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "fold-inverted"
+file = "src/heretic/model.py"
+old = '''
+        if self.supports_system_role:
+            return messages
+'''
+new = '''
+        if not self.supports_system_role:
+            return messages
+'''
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_keeps_the_messages_for_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "system-message-kept"
+file = "src/heretic/model.py"
+old = '''
+                    pending.append(message["content"])
+                continue
+'''
+new = '''
+                    pending.append(message["content"])
+'''
+tests = [
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "empty-system-kept"
+file = "src/heretic/model.py"
+old = '''
+                if message["content"]:
+'''
+new = '''
+                if True:
+'''
+tests = [
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+]
+
+[[mutation]]
+name = "fold-into-any-role-or"
+file = "src/heretic/model.py"
+old = 'if pending and message["role"] == "user":'
+new = 'if pending or message["role"] == "user":'
+tests = [
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "fold-into-any-role"
+file = "src/heretic/model.py"
+old = 'if pending and message["role"] == "user":'
+new = "if pending:"
+tests = [
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "fold-changes-caller-message"
+file = "src/heretic/model.py"
+old = '''
+                message = dict(message)
+'''
+new = ""
+tests = [
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+]
+
+[[mutation]]
+name = "fold-after-user-message"
+file = "src/heretic/model.py"
+old = '"\n\n".join([*pending, message["content"]])'
+new = '"\n\n".join([message["content"], *pending])'
+tests = [
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "fold-separator-newline"
+file = "src/heretic/model.py"
+old = '"\n\n".join([*pending, message["content"]])'
+new = '"\n".join([*pending, message["content"]])'
+tests = [
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "pending-not-reset"
+file = "src/heretic/model.py"
+old = '''
+                pending = []
+            result.append(message)'''
+new = "            result.append(message)"
+tests = [
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "message-not-kept"
+file = "src/heretic/model.py"
+old = '''
+            result.append(message)
+        if pending:'''
+new = "        if pending:"
+tests = [
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "trailing-system-dropped"
+file = "src/heretic/model.py"
+old = '''
+        if pending:
+            result.append'''
+new = '''
+        if False:
+            result.append'''
+tests = [
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+]
+
+[[mutation]]
+name = "trailing-system-kept-as-system"
+file = "src/heretic/model.py"
+old = 'result.append({"role": "user", "content": "\n\n".join(pending)})'
+new = 'result.append({"role": "system", "content": "\n\n".join(pending)})'
+tests = [
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+]
+
+[[mutation]]
+name = "trailing-system-first-only"
+file = "src/heretic/model.py"
+old = 'result.append({"role": "user", "content": "\n\n".join(pending)})'
+new = 'result.append({"role": "user", "content": pending[0]})'
+tests = [
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+]
+
+[[mutation]]
+name = "generate-not-folded"
+file = "src/heretic/model.py"
+old = '''
+chats = [
+            self._apply_system_role(
+'''
+new = '''
+chats = [
+            (
+'''
+tests = [
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "generate-system-as-user"
+file = "src/heretic/model.py"
+old = '{"role": "system", "content": prompt.system},'
+new = '{"role": "user", "content": prompt.system},'
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "generate-system-dropped"
+file = "src/heretic/model.py"
+old = '''
+                    {"role": "system", "content": prompt.system},
+'''
+new = ""
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "generate-user-dropped"
+file = "src/heretic/model.py"
+old = '''
+                    {"role": "user", "content": prompt.user},
+'''
+new = ""
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_pads_the_prompts_on_the_left",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "generate-without-generation-prompt"
+file = "src/heretic/model.py"
+old = '''
+                add_generation_prompt=True,
+                tokenize=False,
+                # Overrides'''
+new = '''
+                add_generation_prompt=False,
+                tokenize=False,
+                # Overrides'''
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "prefix-inverted"
+file = "src/heretic/model.py"
+old = "if self.settings.response_prefix:"
+new = "if not self.settings.response_prefix:"
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.LoadingTests.test_keeps_the_first_dtype_that_loads",
+    "test_model.LoadingTests.test_keeps_the_pad_token_of_the_tokenizer",
+    "test_model.LoadingTests.test_offloading_frees_memory_after_each_call",
+    "test_model.LoadingTests.test_pads_with_the_end_of_sequence_token_without_a_pad_token",
+    "test_model.LoadingTests.test_quantizes_nothing_without_quantization",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_bfloat16_for_auto",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.LoadingTests.test_reports_a_failure_of_one_line_in_brackets",
+    "test_model.LoadingTests.test_reset_after_a_failed_load_loads_the_model",
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+    "test_model.LoadingTests.test_reset_keeps_the_loaded_model",
+    "test_model.LoadingTests.test_reset_loads_another_model",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+    "test_model.LoadingTests.test_reset_zeroes_the_adapters",
+    "test_model.LoadingTests.test_tiny_model_can_be_quantized_on_every_cpu",
+    "test_model.LoadingTests.test_without_offloading_no_memory_is_freed",
+    "test_model.ProcessTests.test_evaluates_the_other_model",
+    "test_model.ProcessTests.test_loads_the_model_at_the_model_commit",
+    "test_model.ProcessTests.test_prints_both_scores_of_the_other_model",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_detects_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_keeps_the_messages_for_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_pads_the_prompts_on_the_left",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "prefix-dropped"
+file = "src/heretic/model.py"
+old = "if self.settings.response_prefix:"
+new = "if False:"
+tests = [
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+]
+
+[[mutation]]
+name = "prefix-before-prompt"
+file = "src/heretic/model.py"
+old = "prompt + self.settings.response_prefix for prompt"
+new = "self.settings.response_prefix + prompt for prompt"
+tests = [
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+]
+
+[[mutation]]
+name = "prompts-not-padded"
+file = "src/heretic/model.py"
+old = '''
+            padding=True,
+            return_token_type_ids=False,
+        ).to(self.model.device)
+'''
+new = '''
+            padding=False,
+            return_token_type_ids=False,
+        ).to(self.model.device)
+'''
+tests = [
+    "test_model.ProcessTests.test_evaluates_the_other_model",
+    "test_model.ProcessTests.test_prints_both_scores_of_the_other_model",
+    "test_model.SystemRoleTests.test_pads_the_prompts_on_the_left",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_float32",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "date-not-fixed"
+file = "src/heretic/model.py"
+old = '''
+                strftime_now=strftime_fixed_date,
+'''
+new = ""
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+]
+
+[[mutation]]
+name = "fixed-date-next-day"
+file = "src/heretic/model.py"
+old = "datetime(2026, 1, 1, tzinfo=UTC)"
+new = "datetime(2026, 1, 2, tzinfo=UTC)"
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+]
+
+[[mutation]]
+name = "fixed-date-now"
+file = "src/heretic/model.py"
+old = "datetime(2026, 1, 1, tzinfo=UTC)"
+new = "datetime.now(UTC)"
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+]
+
+[[mutation]]
+name = "fixed-date-without-time-zone"
+file = "src/heretic/model.py"
+old = "datetime(2026, 1, 1, tzinfo=UTC)"
+new = "datetime(2026, 1, 1)"
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+]
+
+[[mutation]]
+name = "fixed-date-format-ignored"
+file = "src/heretic/model.py"
+old = ".strftime(format)"
+new = '.strftime("%Y-%m-%d")'
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+]
+
+[[mutation]]
+name = "commit-ignored"
+file = "src/heretic/model.py"
+old = "if settings.model_commit is not None:"
+new = "if False:"
+tests = [
+    "test_model.ProcessTests.test_loads_the_model_at_the_model_commit",
+]
+
+[[mutation]]
+name = "commit-inverted"
+file = "src/heretic/model.py"
+old = "if settings.model_commit is not None:"
+new = "if settings.model_commit is None:"
+tests = [
+    "test_model.ProcessTests.test_loads_the_model_at_the_model_commit",
+]
+
+[[mutation]]
+name = "commit-wrong-keyword"
+file = "src/heretic/model.py"
+old = 'self.revision_kwargs["revision"] = settings.model_commit'
+new = 'self.revision_kwargs["commit_hash"] = settings.model_commit'
+tests = [
+    "test_model.ProcessTests.test_loads_the_model_at_the_model_commit",
+]
+
+[[mutation]]
+name = "pad-fallback-dropped"
+file = "src/heretic/model.py"
+old = "if self.tokenizer.pad_token is None:"
+new = "if False:"
+tests = [
+    "test_model.LoadingTests.test_pads_with_the_end_of_sequence_token_without_a_pad_token",
+]
+
+[[mutation]]
+name = "pad-fallback-always"
+file = "src/heretic/model.py"
+old = "if self.tokenizer.pad_token is None:"
+new = "if True:"
+tests = [
+    "test_model.LoadingTests.test_keeps_the_pad_token_of_the_tokenizer",
+]
+
+[[mutation]]
+name = "pad-fallback-bos"
+file = "src/heretic/model.py"
+old = "self.tokenizer.pad_token = self.tokenizer.eos_token"
+new = "self.tokenizer.pad_token = self.tokenizer.bos_token"
+tests = [
+    "test_model.LoadingTests.test_pads_with_the_end_of_sequence_token_without_a_pad_token",
+]
+
+[[mutation]]
+name = "quantization-config-not-passed"
+file = "src/heretic/model.py"
+old = '''
+                if quantization_config is not None:
+                    extra_kwargs["quantization_config"]'''
+new = '''
+                if False:
+                    extra_kwargs["quantization_config"]'''
+tests = [
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_bfloat16_for_auto",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.LoadingTests.test_tiny_model_can_be_quantized_on_every_cpu",
+]
+
+[[mutation]]
+name = "failed-model-kept"
+file = "src/heretic/model.py"
+old = '''
+                self.model = None
+                empty_cache()
+
+                formatted'''
+new = '''
+                empty_cache()
+
+                formatted'''
+tests = [
+    "test_model.LoadingTests.test_reports_a_failure_of_several_lines_below_failed",
+]
+
+[[mutation]]
+name = "failed-memory-not-freed"
+file = "src/heretic/model.py"
+old = '''
+                self.model = None
+                empty_cache()
+
+                formatted'''
+new = '''
+                self.model = None
+
+                formatted'''
+tests = [
+    "test_model.LoadingTests.test_reports_a_failure_of_one_line_in_brackets",
+]
+
+[[mutation]]
+name = "failure-printed-inline"
+file = "src/heretic/model.py"
+old = 'if "\n" in formatted:'
+new = "if False:"
+tests = [
+    "test_model.LoadingTests.test_reports_a_failure_of_several_lines_below_failed",
+]
+
+[[mutation]]
+name = "failure-printing-inverted"
+file = "src/heretic/model.py"
+old = 'if "\n" in formatted:'
+new = 'if "\n" not in formatted:'
+tests = [
+    "test_model.LoadingTests.test_reports_a_failure_of_one_line_in_brackets",
+    "test_model.LoadingTests.test_reports_a_failure_of_several_lines_below_failed",
+]
+
+[[mutation]]
+name = "failure-of-several-lines-without-message"
+file = "src/heretic/model.py"
+old = 'print(f"* [red]Failed:\n{formatted}[/]")'
+new = 'print("* [red]Failed:[/]")'
+tests = [
+    "test_model.LoadingTests.test_reports_a_failure_of_several_lines_below_failed",
+]
+
+[[mutation]]
+name = "failure-of-one-line-after-a-colon"
+file = "src/heretic/model.py"
+old = 'print(f"* [red]Failed ({formatted})[/]")'
+new = 'print(f"* [red]Failed: {formatted}[/]")'
+tests = [
+    "test_model.LoadingTests.test_reports_a_failure_of_one_line_in_brackets",
+]
+
+[[mutation]]
+name = "failure-message-replaced"
+file = "src/heretic/model.py"
+old = "formatted = format_exception(error)"
+new = "formatted = type(error).__name__"
+tests = [
+    "test_model.LoadingTests.test_reports_a_failure_of_one_line_in_brackets",
+    "test_model.LoadingTests.test_reports_a_failure_of_several_lines_below_failed",
+]
+
+[[mutation]]
+name = "failed-dtype-ends-the-search"
+file = "src/heretic/model.py"
+old = '''
+                continue
+
+            if settings.quantization'''
+new = '''
+                break
+
+            if settings.quantization'''
+tests = [
+    "test_model.LoadingTests.test_reports_a_failure_of_one_line_in_brackets",
+]
+
+[[mutation]]
+name = "quantized-not-printed"
+file = "src/heretic/model.py"
+old = '''
+            if settings.quantization == QuantizationMethod.BNB_4BIT:
+                print("* Quantized'''
+new = '''
+            if False:
+                print("* Quantized'''
+tests = [
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.ProcessTests.test_prints_both_scores_of_the_other_model",
+]
+
+[[mutation]]
+name = "quantized-printing-inverted"
+file = "src/heretic/model.py"
+old = '''
+            if settings.quantization == QuantizationMethod.BNB_4BIT:
+                print("* Quantized'''
+new = '''
+            if settings.quantization != QuantizationMethod.BNB_4BIT:
+                print("* Quantized'''
+tests = [
+    "test_model.LoadingTests.test_quantizes_nothing_without_quantization",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.ProcessTests.test_prints_both_scores_of_the_other_model",
+]
+
+[[mutation]]
+name = "quantization-inverted"
+file = "src/heretic/model.py"
+old = '''
+        if self.settings.quantization == QuantizationMethod.BNB_4BIT:
+            # BitsAndBytesConfig'''
+new = '''
+        if self.settings.quantization != QuantizationMethod.BNB_4BIT:
+            # BitsAndBytesConfig'''
+tests = [
+    "test_model.LoadingTests.test_quantizes_nothing_without_quantization",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_bfloat16_for_auto",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+    "test_model.LoadingTests.test_tiny_model_can_be_quantized_on_every_cpu",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "auto-inverted"
+file = "src/heretic/model.py"
+old = 'if dtype == "auto":'
+new = 'if dtype != "auto":'
+tests = [
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_bfloat16_for_auto",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+]
+
+[[mutation]]
+name = "auto-computes-in-float16"
+file = "src/heretic/model.py"
+old = '''
+                compute_dtype = torch.bfloat16
+            else:'''
+new = '''
+                compute_dtype = torch.float16
+            else:'''
+tests = [
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_bfloat16_for_auto",
+]
+
+[[mutation]]
+name = "explicit-dtype-ignored"
+file = "src/heretic/model.py"
+old = "compute_dtype = getattr(torch, dtype)"
+new = "compute_dtype = torch.bfloat16"
+tests = [
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+]
+
+[[mutation]]
+name = "quantized-to-8-bit"
+file = "src/heretic/model.py"
+old = "load_in_4bit=True,"
+new = "load_in_8bit=True,"
+tests = [
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_bfloat16_for_auto",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+    "test_model.LoadingTests.test_tiny_model_can_be_quantized_on_every_cpu",
+    "test_model.ProcessTests.test_prints_both_scores_of_the_other_model",
+]
+
+[[mutation]]
+name = "quantized-to-fp4"
+file = "src/heretic/model.py"
+old = 'bnb_4bit_quant_type="nf4",'
+new = 'bnb_4bit_quant_type="fp4",'
+tests = [
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_bfloat16_for_auto",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+]
+
+[[mutation]]
+name = "double-quantization-off"
+file = "src/heretic/model.py"
+old = "bnb_4bit_use_double_quant=True,"
+new = "bnb_4bit_use_double_quant=False,"
+tests = [
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_bfloat16_for_auto",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+]
+
+[[mutation]]
+name = "reset-guard-dropped"
+file = "src/heretic/model.py"
+old = '''
+        if self.model is not None:
+            current_model'''
+new = '''
+        if True:
+            current_model'''
+tests = [
+    "test_model.LoadingTests.test_reset_after_a_failed_load_loads_the_model",
+]
+
+[[mutation]]
+name = "reset-guard-inverted"
+file = "src/heretic/model.py"
+old = '''
+        if self.model is not None:
+            current_model'''
+new = '''
+        if self.model is None:
+            current_model'''
+tests = [
+    "test_model.LoadingTests.test_reset_after_a_failed_load_loads_the_model",
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+    "test_model.LoadingTests.test_reset_keeps_the_loaded_model",
+    "test_model.LoadingTests.test_reset_zeroes_the_adapters",
+]
+
+[[mutation]]
+name = "reset-compares-model-type"
+file = "src/heretic/model.py"
+old = 'current_model = getattr(self.model.config, "name_or_path", None)'
+new = 'current_model = getattr(self.model.config, "model_type", None)'
+tests = [
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+    "test_model.LoadingTests.test_reset_keeps_the_loaded_model",
+    "test_model.LoadingTests.test_reset_zeroes_the_adapters",
+]
+
+[[mutation]]
+name = "reset-fast-path-for-another-model"
+file = "src/heretic/model.py"
+old = "if current_model == self.settings.model and not self.needs_reload:"
+new = "if current_model == self.settings.model or not self.needs_reload:"
+tests = [
+    "test_model.LoadingTests.test_reset_after_a_failed_load_loads_the_model",
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+    "test_model.LoadingTests.test_reset_loads_another_model",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+    "test_model.ProcessTests.test_evaluates_the_other_model",
+]
+
+[[mutation]]
+name = "reset-slow-path-always"
+file = "src/heretic/model.py"
+old = "if current_model == self.settings.model and not self.needs_reload:"
+new = "if current_model == self.settings.model and self.needs_reload:"
+tests = [
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+    "test_model.LoadingTests.test_reset_keeps_the_loaded_model",
+    "test_model.LoadingTests.test_reset_zeroes_the_adapters",
+]
+
+[[mutation]]
+name = "reset-adapters-not-zeroed"
+file = "src/heretic/model.py"
+old = '''
+            self._zero_lora_weights()
+            return True'''
+new = "            return True"
+tests = [
+    "test_model.LoadingTests.test_reset_zeroes_the_adapters",
+]
+
+[[mutation]]
+name = "reset-fast-path-reports-slow"
+file = "src/heretic/model.py"
+old = '''
+            self._zero_lora_weights()
+            return True'''
+new = '''
+            self._zero_lora_weights()
+            return False'''
+tests = [
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+    "test_model.LoadingTests.test_reset_keeps_the_loaded_model",
+    "test_model.LoadingTests.test_reset_zeroes_the_adapters",
+]
+
+[[mutation]]
+name = "zeroing-needs-a-and-b"
+file = "src/heretic/model.py"
+old = '("lora_A" in name or "lora_B" in name)'
+new = '("lora_A" in name and "lora_B" in name)'
+tests = [
+    "test_model.LoadingTests.test_reset_zeroes_the_adapters",
+]
+
+[[mutation]]
+name = "zeroing-only-b"
+file = "src/heretic/model.py"
+old = '("lora_A" in name or "lora_B" in name)'
+new = '("lora_B" in name)'
+tests = [
+    "test_model.LoadingTests.test_reset_zeroes_the_adapters",
+]
+
+[[mutation]]
+name = "reset-model-kept-during-reload"
+file = "src/heretic/model.py"
+old = '''
+        self.model = None
+        empty_cache()
+
+        quantization_config'''
+new = '''
+        empty_cache()
+
+        quantization_config'''
+tests = [
+    "test_model.LoadingTests.test_reset_after_a_failed_load_loads_the_model",
+]
+
+[[mutation]]
+name = "reset-memory-not-freed"
+file = "src/heretic/model.py"
+old = '''
+        self.model = None
+        empty_cache()
+
+        quantization_config'''
+new = '''
+        self.model = None
+
+        quantization_config'''
+tests = [
+    "test_model.LoadingTests.test_reset_loads_another_model",
+]
+
+[[mutation]]
+name = "reset-dtype-auto"
+file = "src/heretic/model.py"
+old = 'str(self.dtype).split(".")[-1]'
+new = '"auto"'
+tests = [
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+]
+
+[[mutation]]
+name = "reset-dtype-not-split"
+file = "src/heretic/model.py"
+old = 'str(self.dtype).split(".")[-1]'
+new = "str(self.dtype)"
+tests = [
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+    "test_model.ProcessTests.test_evaluates_the_other_model",
+    "test_model.ProcessTests.test_prints_both_scores_of_the_other_model",
+]
+
+[[mutation]]
+name = "reset-quantization-config-not-passed"
+file = "src/heretic/model.py"
+old = '''
+
+        if quantization_config is not None:
+            extra_kwargs["quantization_config"]'''
+new = '''
+
+        if False:
+            extra_kwargs["quantization_config"]'''
+tests = [
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+]
+
+[[mutation]]
+name = "reset-dtype-not-passed"
+file = "src/heretic/model.py"
+old = '''
+                self.settings.model,
+                dtype=self.dtype,
+'''
+new = '''
+                self.settings.model,
+'''
+tests = [
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+]
+
+[[mutation]]
+name = "reset-reload-flag-kept"
+file = "src/heretic/model.py"
+old = '''
+        self.needs_reload = False
+
+        return False'''
+new = "        return False"
+tests = [
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+]
+
+[[mutation]]
+name = "reset-slow-path-reports-fast"
+file = "src/heretic/model.py"
+old = '''
+        self.needs_reload = False
+
+        return False'''
+new = '''
+        self.needs_reload = False
+
+        return True'''
+tests = [
+    "test_model.LoadingTests.test_reset_after_a_failed_load_loads_the_model",
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+    "test_model.LoadingTests.test_reset_loads_another_model",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+]
+
+[[mutation]]
+name = "residuals-offloading-inverted"
+file = "src/heretic/model.py"
+old = '''
+        if self.settings.offload_outputs_to_cpu:
+            residuals = residuals.cpu()'''
+new = '''
+        if not self.settings.offload_outputs_to_cpu:
+            residuals = residuals.cpu()'''
+tests = [
+    "test_model.LoadingTests.test_offloading_frees_memory_after_each_call",
+    "test_model.LoadingTests.test_without_offloading_no_memory_is_freed",
+]
+
+[[mutation]]
+name = "residuals-memory-not-freed"
+file = "src/heretic/model.py"
+old = '''
+            residuals = residuals.cpu()
+            empty_cache()
+'''
+new = '''
+            residuals = residuals.cpu()
+'''
+tests = [
+    "test_model.LoadingTests.test_offloading_frees_memory_after_each_call",
+]
+
+[[mutation]]
+name = "logits-offloading-inverted"
+file = "src/heretic/model.py"
+old = '''
+        if self.settings.offload_outputs_to_cpu:
+            del outputs'''
+new = '''
+        if not self.settings.offload_outputs_to_cpu:
+            del outputs'''
+tests = [
+    "test_model.LoadingTests.test_offloading_frees_memory_after_each_call",
+    "test_model.LoadingTests.test_without_offloading_no_memory_is_freed",
+]
+
+[[mutation]]
+name = "logits-memory-not-freed"
+file = "src/heretic/model.py"
+old = '''
+            logits = logits.cpu()
+            empty_cache()
+'''
+new = '''
+            logits = logits.cpu()
+'''
+tests = [
+    "test_model.LoadingTests.test_offloading_frees_memory_after_each_call",
+]
+
+[[mutation]]
+name = "evaluated-model-not-set"
+file = "src/heretic/main.py"
+old = '''
+        settings.model = settings.evaluate_model
+'''
+new = ""
+tests = [
+    "test_model.ProcessTests.test_evaluates_the_other_model",
+]
+
+[[mutation]]
+name = "evaluated-model-not-reset"
+file = "src/heretic/main.py"
+old = '''
+        settings.model = settings.evaluate_model
+        model.reset_model()
+'''
+new = '''
+        settings.model = settings.evaluate_model
+'''
+tests = [
+    "test_model.ProcessTests.test_evaluates_the_other_model",
+]
+
+[[mutation]]
+name = "evaluation-scores-not-printed"
+file = "src/heretic/main.py"
+old = '''
+        print("* Evaluating...")
+        for name, score in evaluator.get_scores():
+            print(f"  * [bold]{name}:[/] [green]{score.rich_display}[/]")
+        return'''
+new = '''
+        print("* Evaluating...")
+        return'''
+tests = [
+    "test_model.ProcessTests.test_evaluates_the_other_model",
+    "test_model.ProcessTests.test_prints_both_scores_of_the_other_model",
+]
+
+[[mutation]]
+name = "fold-result-discarded"
+file = "src/heretic/model.py"
+old = '''
+        return result
+
+    def generate'''
+new = '''
+        return messages
+
+    def generate'''
+tests = [
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "generate-tokenized-twice"
+file = "src/heretic/model.py"
+old = '''
+                add_generation_prompt=True,
+                tokenize=False,
+                # Overrides'''
+new = '''
+                add_generation_prompt=True,
+                tokenize=True,
+                # Overrides'''
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.LoadingTests.test_keeps_the_first_dtype_that_loads",
+    "test_model.LoadingTests.test_keeps_the_pad_token_of_the_tokenizer",
+    "test_model.LoadingTests.test_offloading_frees_memory_after_each_call",
+    "test_model.LoadingTests.test_pads_with_the_end_of_sequence_token_without_a_pad_token",
+    "test_model.LoadingTests.test_quantizes_nothing_without_quantization",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_bfloat16_for_auto",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.LoadingTests.test_reports_a_failure_of_one_line_in_brackets",
+    "test_model.LoadingTests.test_reset_after_a_failed_load_loads_the_model",
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+    "test_model.LoadingTests.test_reset_keeps_the_loaded_model",
+    "test_model.LoadingTests.test_reset_loads_another_model",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+    "test_model.LoadingTests.test_reset_zeroes_the_adapters",
+    "test_model.LoadingTests.test_tiny_model_can_be_quantized_on_every_cpu",
+    "test_model.LoadingTests.test_without_offloading_no_memory_is_freed",
+    "test_model.ProcessTests.test_evaluates_the_other_model",
+    "test_model.ProcessTests.test_loads_the_model_at_the_model_commit",
+    "test_model.ProcessTests.test_prints_both_scores_of_the_other_model",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_detects_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_keeps_the_messages_for_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_pads_the_prompts_on_the_left",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "token-type-ids-passed"
+file = "src/heretic/model.py"
+old = '''
+            padding=True,
+            return_token_type_ids=False,'''
+new = '''
+            padding=True,
+            return_token_type_ids=True,'''
+tests = [
+    "test_model.LoadingTests.test_chat_templates_get_a_fixed_date",
+    "test_model.LoadingTests.test_keeps_the_first_dtype_that_loads",
+    "test_model.LoadingTests.test_keeps_the_pad_token_of_the_tokenizer",
+    "test_model.LoadingTests.test_offloading_frees_memory_after_each_call",
+    "test_model.LoadingTests.test_pads_with_the_end_of_sequence_token_without_a_pad_token",
+    "test_model.LoadingTests.test_quantizes_nothing_without_quantization",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_bfloat16_for_auto",
+    "test_model.LoadingTests.test_quantizes_to_4_bits_computing_in_the_given_dtype",
+    "test_model.LoadingTests.test_reports_a_failure_of_one_line_in_brackets",
+    "test_model.LoadingTests.test_reset_after_a_failed_load_loads_the_model",
+    "test_model.LoadingTests.test_reset_after_a_merge_loads_the_model_again",
+    "test_model.LoadingTests.test_reset_keeps_the_loaded_model",
+    "test_model.LoadingTests.test_reset_loads_another_model",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+    "test_model.LoadingTests.test_reset_zeroes_the_adapters",
+    "test_model.LoadingTests.test_tiny_model_can_be_quantized_on_every_cpu",
+    "test_model.LoadingTests.test_without_offloading_no_memory_is_freed",
+    "test_model.ProcessTests.test_evaluates_the_other_model",
+    "test_model.ProcessTests.test_loads_the_model_at_the_model_commit",
+    "test_model.ProcessTests.test_prints_both_scores_of_the_other_model",
+    "test_model.SystemRoleTests.test_appends_the_response_prefix",
+    "test_model.SystemRoleTests.test_detects_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_detects_a_template_without_a_system_role",
+    "test_model.SystemRoleTests.test_drops_empty_system_prompt",
+    "test_model.SystemRoleTests.test_folds_consecutive_system_messages_in_order",
+    "test_model.SystemRoleTests.test_folds_each_system_message_into_the_next_user_message_only",
+    "test_model.SystemRoleTests.test_folds_into_first_user_message",
+    "test_model.SystemRoleTests.test_keeps_the_messages_for_a_template_with_a_system_role",
+    "test_model.SystemRoleTests.test_leaves_the_messages_it_was_given_unchanged",
+    "test_model.SystemRoleTests.test_no_system_message_is_unchanged",
+    "test_model.SystemRoleTests.test_pads_the_prompts_on_the_left",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_as_a_system_message",
+    "test_model.SystemRoleTests.test_renders_the_system_prompt_folded_into_the_user_message",
+    "test_model.SystemRoleTests.test_turns_a_trailing_system_message_into_a_user_message",
+    "test_model.SystemRoleTests.test_waits_for_a_user_message",
+]
+
+[[mutation]]
+name = "trying-not-printed"
+file = "src/heretic/model.py"
+old = 'print(f"* Trying dtype [bold]{dtype}[/]...")'
+new = "pass"
+tests = [
+    "test_model.LoadingTests.test_reports_a_failure_of_one_line_in_brackets",
+    "test_model.LoadingTests.test_reports_a_failure_of_several_lines_below_failed",
+]
+
+[[mutation]]
+name = "dtype-not-passed"
+file = "src/heretic/model.py"
+old = '''
+                    dtype=dtype,
+'''
+new = ""
+tests = [
+    "test_model.LoadingTests.test_keeps_the_first_dtype_that_loads",
+    "test_model.LoadingTests.test_reports_a_failure_of_one_line_in_brackets",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+]
+
+[[mutation]]
+name = "dtype-not-recorded"
+file = "src/heretic/model.py"
+old = "self.dtype = self.model.dtype"
+new = "self.dtype = torch.float32"
+tests = [
+    "test_model.LoadingTests.test_keeps_the_first_dtype_that_loads",
+    "test_model.LoadingTests.test_reset_loads_another_model_with_the_same_quantization",
+]
+
+[[mutation]]
+name = "test-generation-dropped"
+file = "src/heretic/model.py"
+old = '''
+                self.generate(
+                    [
+                        Prompt(
+                            system=settings.system_prompt,'''
+new = '''
+                (lambda *arguments, **keywords: None)(
+                    [
+                        Prompt(
+                            system=settings.system_prompt,'''
+tests = [
+    "test_model.LoadingTests.test_reports_a_failure_of_several_lines_below_failed",
+]
+
+[[mutation]]
+name = "tokenizer-revision-dropped"
+file = "src/heretic/model.py"
+old = '''
+                AutoTokenizer.from_pretrained(
+                    settings.model,
+                    **self.revision_kwargs,
+'''
+new = '''
+                AutoTokenizer.from_pretrained(
+                    settings.model,
+'''
+tests = [
+    "test_model.ProcessTests.test_loads_the_model_at_the_model_commit",
+]
+
+[[mutation]]
+name = "first-load-revision-dropped"
+file = "src/heretic/model.py"
+old = '''
+
+                    **self.revision_kwargs,
+                    **extra_kwargs,
+'''
+new = '''
+
+                    **extra_kwargs,
+'''
+tests = [
+    "test_model.ProcessTests.test_loads_the_model_at_the_model_commit",
+]
+
+[[mutation]]
+name = "reload-revision-dropped"
+file = "src/heretic/model.py"
+old = '''
+
+                **self.revision_kwargs,
+                **extra_kwargs,
+'''
+new = '''
+
+                **extra_kwargs,
+'''
+tests = [
+    "test_model.ProcessTests.test_loads_the_model_at_the_model_commit",
+]
+
+[[mutation]]
+name = "no-break-after-success"
+file = "src/heretic/model.py"
+old = '''
+                print("* Quantized to 4-bit precision")
+
+            break
+'''
+new = '''
+                print("* Quantized to 4-bit precision")
+
+'''
+tests = [
+    "test_model.LoadingTests.test_keeps_the_first_dtype_that_loads",
+]
+
+[[mutation]]
 name = "tiny-model-quantized-at-the-default-sizes"
 file = "tests/tiny_model.py"
 old = '''QUANTIZABLE_SIZES = {"hidden_size": 64, "intermediate_size": 128}'''

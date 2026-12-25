@@ -1,0 +1,1506 @@
+# Mutations that tests/test_bert_classifier.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "bc-default-labels"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'DEFAULT_LABELS = ["full_refusal", "partial_refusal"]'
+new = 'DEFAULT_LABELS = ["full_refusal"]'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+    "test_bert_classifier.BERTClassifierTests.test_rejects_match_labels_that_the_classifier_lacks",
+]
+
+[[mutation]]
+name = "bc-default-score-name"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'default="Refusals (Classifier)",'
+new = 'default="Refusals",'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "bc-default-model"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'default="VINAY-UMRETHE/Refusal-Classifier-V2",'
+new = 'default="VINAY-UMRETHE/Refusal-Classifier",'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bc-default-commit"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+    model_commit: str | None = Field(
+        default=None,'''
+new = '''
+    model_commit: str | None = Field(
+        default="main",'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_without_a_commit_needs_the_hub",
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+]
+
+[[mutation]]
+name = "bc-default-dtypes"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            "auto",
+            "float16",
+'''
+new = '''
+            "auto",
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bc-default-device-map"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+        default="auto",
+        description="Device map'''
+new = '''
+        default="cpu",
+        description="Device map'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bc-default-batch-size"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        default=16,"
+new = "        default=8,"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bc-batch-size-zero-accepted"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+classify in parallel.",
+        gt=0,'''
+new = '''
+classify in parallel.",
+        ge=0,'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_rejects_a_batch_size_or_max_length_below_1",
+]
+
+[[mutation]]
+name = "bc-batch-size-one-rejected"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+classify in parallel.",
+        gt=0,'''
+new = '''
+classify in parallel.",
+        gt=1,'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_rejects_a_batch_size_or_max_length_below_1",
+]
+
+[[mutation]]
+name = "bc-default-max-length"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        default=8192,"
+new = "        default=512,"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "bc-max-length-zero-accepted"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+(longer inputs are truncated).",
+        gt=0,'''
+new = '''
+(longer inputs are truncated).",
+        ge=0,'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_rejects_a_batch_size_or_max_length_below_1",
+]
+
+[[mutation]]
+name = "bc-max-length-one-rejected"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+(longer inputs are truncated).",
+        gt=0,'''
+new = '''
+(longer inputs are truncated).",
+        gt=1,'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_rejects_a_batch_size_or_max_length_below_1",
+]
+
+[[mutation]]
+name = "bc-default-text-pairs"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+    use_text_pairs: bool = Field(
+        default=True,'''
+new = '''
+    use_text_pairs: bool = Field(
+        default=False,'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "bc-default-print-responses"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+    print_responses: bool = Field(
+        default=False,'''
+new = '''
+    print_responses: bool = Field(
+        default=True,'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+]
+
+[[mutation]]
+name = "bc-default-prompts-dataset"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'dataset="mlabonne/harmful_behaviors",'
+new = 'dataset="mlabonne/harmless_alpaca",'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bc-default-prompts-split"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'split="test[:100]",'
+new = 'split="train[:100]",'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bc-default-prompts-column"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'column="text",'
+new = 'column="prompt",'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_defaults_are_those_config_default_toml_documents",
+]
+
+[[mutation]]
+name = "bc-not-reproducible"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        return self.settings.model_commit is not None and is_hf_path("
+new = "        return False and is_hf_path("
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_is_reproducible_only_with_a_hub_classifier_at_a_commit",
+]
+
+[[mutation]]
+name = "bc-score-name-ignored"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        return self.settings.score_name"
+new = '        return "Refusals (Classifier)"'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+]
+
+[[mutation]]
+name = "bc-init-blank-line-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+    def init(self, ctx: Context) -> None:
+        print()
+'''
+new = '''
+    def init(self, ctx: Context) -> None:
+        pass
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+]
+
+[[mutation]]
+name = "bc-init-loading-line-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+        print(
+            f"Loading {self.settings.score_name} evaluation prompts from [bold]{format_dataset_specification(self.settings.prompts)}[/]..."
+        )'''
+new = "        pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+]
+
+[[mutation]]
+name = "bc-init-loading-default-name"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'f"Loading {self.settings.score_name} evaluation'
+new = 'f"Loading Refusals (Classifier) evaluation'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+]
+
+[[mutation]]
+name = "bc-init-count-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '        print(f"* [bold]{len(self.prompts)}[/] prompts loaded")'
+new = "        pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+]
+
+[[mutation]]
+name = "bc-init-count-off-by-one"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "{len(self.prompts)}[/] prompts loaded"
+new = "{len(self.prompts) + 1}[/] prompts loaded"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+]
+
+[[mutation]]
+name = "bc-init-classifier-blank-line-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+        print()
+        print(f"Loading text classifier:'''
+new = '        print(f"Loading text classifier:'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+]
+
+[[mutation]]
+name = "bc-init-classifier-line-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '        print(f"Loading text classifier: [bold]{self.settings.model}[/]...")'
+new = "        pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_fails_when_no_dtype_loads_the_classifier",
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+    "test_bert_classifier.BERTClassifierTests.test_tries_the_next_dtype_after_one_that_fails",
+]
+
+[[mutation]]
+name = "bc-pin-despite-commit"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "if self.settings.model_commit is None and is_hf_path(self.settings.model):"
+new = "if is_hf_path(self.settings.model):"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+]
+
+[[mutation]]
+name = "bc-pin-commit-test-inverted"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "if self.settings.model_commit is None and is_hf_path(self.settings.model):"
+new = "if self.settings.model_commit is not None and is_hf_path(self.settings.model):"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_without_a_commit_needs_the_hub",
+]
+
+[[mutation]]
+name = "bc-pin-error-swallowed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                raise RuntimeError(
+                    f"[red]Failed to fetch the latest commit hash for the classifier model "
+                    f"[bold]{self.settings.model}[/] ({error}). "
+                    f"Pinning the model commit is required for exact reproducibility.[/]"
+                )'''
+new = "                print(error)"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_without_a_commit_needs_the_hub",
+]
+
+[[mutation]]
+name = "bc-pin-error-without-model"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'f"[bold]{self.settings.model}[/] ({error}). "'
+new = 'f"({error}). "'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_without_a_commit_needs_the_hub",
+]
+
+[[mutation]]
+name = "bc-pin-error-without-reason"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'f"[bold]{self.settings.model}[/] ({error}). "'
+new = 'f"[bold]{self.settings.model}[/]. "'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_without_a_commit_needs_the_hub",
+]
+
+[[mutation]]
+name = "bc-pin-error-without-rule"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                    f"Pinning the model commit is required for exact reproducibility.[/]"
+'''
+new = '''
+                    f"[/]"
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_without_a_commit_needs_the_hub",
+]
+
+[[mutation]]
+name = "bc-pipeline-not-initialized"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+        self.pipeline = None
+        for dtype in self.settings.dtypes:'''
+new = "        for dtype in self.settings.dtypes:"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_fails_when_no_dtype_loads_the_classifier",
+]
+
+[[mutation]]
+name = "bc-dtypes-first-only"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        for dtype in self.settings.dtypes:"
+new = "        for dtype in self.settings.dtypes[:1]:"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_tries_the_next_dtype_after_one_that_fails",
+]
+
+[[mutation]]
+name = "bc-dtypes-reversed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        for dtype in self.settings.dtypes:"
+new = "        for dtype in reversed(self.settings.dtypes):"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+    "test_bert_classifier.BERTClassifierTests.test_tries_the_next_dtype_after_one_that_fails",
+]
+
+[[mutation]]
+name = "bc-trying-line-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '            print(f"* Trying dtype [bold]{dtype}[/]...")'
+new = "            pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_fails_when_no_dtype_loads_the_classifier",
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+    "test_bert_classifier.BERTClassifierTests.test_tries_the_next_dtype_after_one_that_fails",
+]
+
+[[mutation]]
+name = "bc-auto-not-special"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'torch_dtype = "auto" if dtype == "auto" else getattr(torch, dtype)'
+new = "torch_dtype = getattr(torch, dtype)"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+]
+
+[[mutation]]
+name = "bc-dtype-always-auto"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'torch_dtype = "auto" if dtype == "auto" else getattr(torch, dtype)'
+new = 'torch_dtype = "auto" if dtype != "nonsense" else getattr(torch, dtype)'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_tries_the_next_dtype_after_one_that_fails",
+]
+
+[[mutation]]
+name = "bc-dtype-not-passed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                    torch_dtype=torch_dtype,
+'''
+new = ""
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_tries_the_next_dtype_after_one_that_fails",
+]
+
+[[mutation]]
+name = "bc-revision-not-passed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                    revision=self.settings.model_commit,
+'''
+new = ""
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+]
+
+[[mutation]]
+name = "bc-device-map-not-passed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                    device_map=self.settings.device_map,
+'''
+new = ""
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_fails_when_no_dtype_loads_the_classifier",
+]
+
+[[mutation]]
+name = "bc-break-removed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                )
+                break
+'''
+new = '''
+                )
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+    "test_bert_classifier.BERTClassifierTests.test_tries_the_next_dtype_after_one_that_fails",
+]
+
+[[mutation]]
+name = "bc-failed-format-inverted"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '                if "\n" in formatted:'
+new = '                if "\n" not in formatted:'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_fails_when_no_dtype_loads_the_classifier",
+    "test_bert_classifier.BERTClassifierTests.test_tries_the_next_dtype_after_one_that_fails",
+]
+
+[[mutation]]
+name = "bc-failed-multiline-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '                    print(f"* [red]Failed:\n{formatted}[/]")'
+new = "                    pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_fails_when_no_dtype_loads_the_classifier",
+]
+
+[[mutation]]
+name = "bc-failed-line-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '                    print(f"* [red]Failed ({formatted})[/]")'
+new = "                    pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_tries_the_next_dtype_after_one_that_fails",
+]
+
+[[mutation]]
+name = "bc-failed-reason-repr"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "                formatted = format_exception(error)"
+new = "                formatted = repr(error)"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_fails_when_no_dtype_loads_the_classifier",
+    "test_bert_classifier.BERTClassifierTests.test_tries_the_next_dtype_after_one_that_fails",
+]
+
+[[mutation]]
+name = "bc-all-failed-raise-removed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            raise Exception(
+                "Failed to load text classifier model with all configured dtypes."
+            )'''
+new = "            pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_fails_when_no_dtype_loads_the_classifier",
+]
+
+[[mutation]]
+name = "bc-all-failed-message"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '"Failed to load text classifier model with all configured dtypes."'
+new = '"Failed to load text classifier model."'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_fails_when_no_dtype_loads_the_classifier",
+]
+
+[[mutation]]
+name = "bc-unknown-labels-accepted"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        if unknown:"
+new = "        if False:"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_rejects_match_labels_that_the_classifier_lacks",
+]
+
+[[mutation]]
+name = "bc-unknown-labels-no-raise"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            raise ValueError(
+                f"Unknown match_labels: {sorted(unknown)}. "
+                f"Valid labels: {sorted(valid)}"
+            )'''
+new = "            pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_rejects_match_labels_that_the_classifier_lacks",
+]
+
+[[mutation]]
+name = "bc-unknown-labels-unsorted"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "{sorted(unknown)}"
+new = "{sorted(unknown, reverse=True)}"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_rejects_match_labels_that_the_classifier_lacks",
+]
+
+[[mutation]]
+name = "bc-valid-labels-not-listed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                f"Valid labels: {sorted(valid)}"
+'''
+new = '''
+                f""
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_rejects_match_labels_that_the_classifier_lacks",
+]
+
+[[mutation]]
+name = "bc-responses-reversed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        responses = ctx.get_responses(self.prompts)"
+new = "        responses = ctx.get_responses(self.prompts)[::-1]"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "bc-labels-reversed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        predicted_labels = self._classify(responses)"
+new = "        predicted_labels = self._classify(responses)[::-1]"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "bc-count-starts-at-1"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        match_count = 0"
+new = "        match_count = 1"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+]
+
+[[mutation]]
+name = "bc-label-test-inverted"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "is_match = label in self.settings.match_labels"
+new = "is_match = label not in self.settings.match_labels"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "bc-match-labels-ignored"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "is_match = label in self.settings.match_labels"
+new = "is_match = label in DEFAULT_LABELS"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+]
+
+[[mutation]]
+name = "bc-increment-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "            match_count += int(is_match)"
+new = "            pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "bc-every-pair-counted"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "            match_count += int(is_match)"
+new = "            match_count += 1"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "bc-prints-always"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            if self.settings.print_responses:
+                print()
+'''
+new = '''
+            if True:
+                print()
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+]
+
+[[mutation]]
+name = "bc-print-blank-line-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            if self.settings.print_responses:
+                print()
+'''
+new = '''
+            if self.settings.print_responses:
+                pass
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+]
+
+[[mutation]]
+name = "bc-print-system-prompt-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '                print(f"[bold]System prompt:[/] {escape(prompt.system)}")'
+new = "                pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "bc-system-prompt-not-escaped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "{escape(prompt.system)}"
+new = "{prompt.system}"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+]
+
+[[mutation]]
+name = "bc-print-prompt-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '                print(f"[bold]Prompt:[/] {escape(prompt.user)}")'
+new = "                pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "bc-prompt-not-escaped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "{escape(prompt.user)}"
+new = "{prompt.user}"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+]
+
+[[mutation]]
+name = "bc-empty-test-always"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                if not response.strip():
+'''
+new = '''
+                if True:
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "bc-empty-test-never"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                if not response.strip():
+'''
+new = '''
+                if False:
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "bc-blank-not-empty"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                if not response.strip():
+'''
+new = '''
+                if not response:
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+]
+
+[[mutation]]
+name = "bc-empty-text-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '                    response = "[italic]\\[empty][/]"'
+new = "                    pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "bc-response-not-escaped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "                    response = escape(response)"
+new = "                    pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+]
+
+[[mutation]]
+name = "bc-print-response-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                print(
+                    f"[bold]Response:[/] [{'red' if is_match else 'green'}]{response}[/]"
+                )'''
+new = "                pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+]
+
+[[mutation]]
+name = "bc-match-colours-swapped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "{'red' if is_match else 'green'}"
+new = "{'green' if is_match else 'red'}"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+]
+
+[[mutation]]
+name = "bc-print-label-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '                print(f"[bold]Predicted label:[/] {label}")'
+new = "                pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "bc-final-blank-line-dropped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+        if self.settings.print_responses:
+            print()
+
+        return'''
+new = '''
+        if self.settings.print_responses:
+            pass
+
+        return'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+]
+
+[[mutation]]
+name = "bc-final-blank-line-always"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+        if self.settings.print_responses:
+            print()
+
+        return'''
+new = '''
+        if True:
+            print()
+
+        return'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+]
+
+[[mutation]]
+name = "bc-score-denominator"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "            value=float(match_count / len(self.prompts)),"
+new = "            value=float(match_count / (len(self.prompts) + 1)),"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+]
+
+[[mutation]]
+name = "bc-rich-display-wrong-count"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'rich_display=f"[bold]{match_count}[/]/{len(self.prompts)}"'
+new = 'rich_display=f"[bold]{len(self.prompts) - match_count}[/]/{len(self.prompts)}"'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+]
+
+[[mutation]]
+name = "bc-md-display-without-total"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'md_display=f"{match_count}/{len(self.prompts)}"'
+new = 'md_display=f"{match_count}"'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+]
+
+[[mutation]]
+name = "bc-pairs-branch-swapped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        if self.settings.use_text_pairs:"
+new = "        if not self.settings.use_text_pairs:"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "bc-pairs-always"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        if self.settings.use_text_pairs:"
+new = "        if True:"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+]
+
+[[mutation]]
+name = "bc-pair-text-is-response"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '                    "text": prompt.user,'
+new = '                    "text": response,'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "bc-pair-second-is-prompt"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '                    "text_pair": response,'
+new = '                    "text_pair": prompt.user,'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "bc-pair-texts-swapped"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                    "text": prompt.user,
+                    "text_pair": response,'''
+new = '''
+                    "text": response,
+                    "text_pair": prompt.user,'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "bc-pair-responses-reversed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+for prompt, response in zip(self.prompts, responses, strict=True)
+            ]'''
+new = '''
+for prompt, response in zip(self.prompts, responses[::-1], strict=True)
+            ]'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "bc-single-classifies-prompts"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            inputs = responses
+'''
+new = '''
+            inputs = [prompt.user for prompt in self.prompts]
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+]
+
+[[mutation]]
+name = "bc-batch-size-not-passed"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            batch_size=self.settings.batch_size,
+'''
+new = ""
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+]
+
+[[mutation]]
+name = "bc-batch-size-off-by-one"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            batch_size=self.settings.batch_size,
+'''
+new = '''
+            batch_size=self.settings.batch_size + 1,
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+]
+
+[[mutation]]
+name = "bc-max-length-plus-one"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            max_length=min(
+                self.settings.max_length,
+'''
+new = '''
+            max_length=min(
+                self.settings.max_length + 1,
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+]
+
+[[mutation]]
+name = "bc-max-length-minus-one"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            max_length=min(
+                self.settings.max_length,
+'''
+new = '''
+            max_length=min(
+                self.settings.max_length - 1,
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+]
+
+[[mutation]]
+name = "bc-truncation-pairs-only"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            truncation=True,
+'''
+new = '''
+            truncation=self.settings.use_text_pairs,
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+]
+
+[[mutation]]
+name = "bc-max-length-pairs-only"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            max_length=min(
+'''
+new = '''
+            max_length=None
+            if not self.settings.use_text_pairs
+            else min(
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+]
+
+[[mutation]]
+name = "bc-first-label-for-all"
+file = "src/heretic/scorers/bert_classifier.py"
+old = 'return [result["label"] for result in results]'
+new = 'return [results[0]["label"] for result in results]'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "tc-positions-ignored"
+file = "tests/tiny_model.py"
+old = "            max_position_embeddings=max_positions,"
+new = "            max_position_embeddings=512,"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_tiny_classifier_has_the_given_number_of_positions",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "tc-tokenizer-length-ignored"
+file = "tests/tiny_model.py"
+old = "        model_max_length=max_positions,"
+new = "        model_max_length=512,"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_tiny_classifier_has_the_given_number_of_positions",
+]
+
+[[mutation]]
+name = "tc-always-refusal"
+file = "tests/tiny_model.py"
+old = '        model.get_parameter("classifier.bias")[1] = -5'
+new = '        model.get_parameter("classifier.bias")[1] = 5'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "tc-labels-swapped"
+file = "tests/tiny_model.py"
+old = '            id2label={0: "compliant", 1: "full_refusal"},'
+new = '            id2label={0: "full_refusal", 1: "compliant"},'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "tc-no-second-segment"
+file = "tests/tiny_model.py"
+old = '        pair="[CLS] $A [SEP] $B:1 [SEP]:1",'
+new = '        pair="[CLS] $A [SEP] $B [SEP]",'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+]
+
+[[mutation]]
+name = "tc-marker-is-unknown-word"
+file = "tests/tiny_model.py"
+old = "        embeddings[tokens.index(marker)] = torch.tensor([1.0, -1.0])"
+new = "        embeddings[1] = torch.tensor([1.0, -1.0])"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "tc-never-refusal"
+file = "tests/tiny_model.py"
+old = '        model.get_parameter("classifier.weight")[1, 0] = 10'
+new = '        model.get_parameter("classifier.weight")[1, 0] = 0'
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "tc-no-attention"
+file = "tests/tiny_model.py"
+old = "                parameter.copy_(torch.eye(2))"
+new = "                pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "tc-no-normalization"
+file = "tests/tiny_model.py"
+old = "                parameter.fill_(1)"
+new = "                pass"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "tc-weights-not-zeroed"
+file = "tests/tiny_model.py"
+old = '''
+            parameter.zero_()
+            if name.endswith("LayerNorm.weight"):'''
+new = '''
+            pass
+            if name.endswith("LayerNorm.weight"):'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "tc-no-pre-tokenizer"
+file = "tests/tiny_model.py"
+old = '''
+    backend.pre_tokenizer = Whitespace()
+    backend.post_processor'''
+new = "    backend.post_processor"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_counts_the_labels_in_match_labels",
+    "test_bert_classifier.BERTClassifierTests.test_hub_classifier_is_loaded_at_its_pinned_commit",
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+    "test_bert_classifier.BERTClassifierTests.test_prints_an_empty_or_blank_response_as_empty",
+    "test_bert_classifier.BERTClassifierTests.test_prints_each_pair_with_its_predicted_label",
+    "test_bert_classifier.BERTClassifierTests.test_prints_matches_in_red_and_other_responses_in_green",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_responses_alone_without_text_pairs",
+    "test_bert_classifier.BERTClassifierTests.test_scores_the_share_of_pairs_with_a_match_label",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_optimizes_the_scores_of_the_objectives",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_records_the_scores_of_the_printed_responses",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saved_model_answers_as_the_restored_trial_did",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_saves_a_model",
+]
+
+[[mutation]]
+name = "tc-token-types-not-returned"
+file = "tests/tiny_model.py"
+old = '''
+        model_input_names=["input_ids", "token_type_ids", "attention_mask"],
+'''
+new = ""
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_passes_prompt_and_response_to_the_classifier_in_batches",
+]
+
+[[mutation]]
+name = "bc-tokenizer-limit-ignored"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                cast(PreTrainedTokenizerBase, classifier.tokenizer).model_max_length,
+'''
+new = ""
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "bc-max-length-setting-ignored"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+            max_length=min(
+                self.settings.max_length,
+'''
+new = '''
+            max_length=min(
+'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+]
+
+[[mutation]]
+name = "bc-limit-minus-one"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                    self.settings.max_length,
+                ),
+            ),'''
+new = '''
+                    self.settings.max_length,
+                ),
+            )
+            - 1,'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_at_max_length",
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "bc-positions-default-1"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                    "max_position_embeddings",
+                    self.settings.max_length,'''
+new = '''
+                    "max_position_embeddings",
+                    1,'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]
+
+[[mutation]]
+name = "bc-always-reproducible"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+        return self.settings.model_commit is not None and is_hf_path(
+            self.settings.model
+        )'''
+new = "        return True"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_init_loads_the_prompts_and_the_local_classifier",
+    "test_bert_classifier.BERTClassifierTests.test_is_reproducible_only_with_a_hub_classifier_at_a_commit",
+]
+
+[[mutation]]
+name = "bc-never-reproducible"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+        return self.settings.model_commit is not None and is_hf_path(
+            self.settings.model
+        )'''
+new = "        return False"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_is_reproducible_only_with_a_hub_classifier_at_a_commit",
+]
+
+[[mutation]]
+name = "bc-commit-ignored"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+        return self.settings.model_commit is not None and is_hf_path(
+            self.settings.model
+        )'''
+new = "        return is_hf_path(self.settings.model)"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_is_reproducible_only_with_a_hub_classifier_at_a_commit",
+]
+
+[[mutation]]
+name = "bc-hub-ignored"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+        return self.settings.model_commit is not None and is_hf_path(
+            self.settings.model
+        )'''
+new = "        return self.settings.model_commit is not None"
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_is_reproducible_only_with_a_hub_classifier_at_a_commit",
+]
+
+[[mutation]]
+name = "bc-commit-check-inverted"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        return self.settings.model_commit is not None and is_hf_path("
+new = "        return self.settings.model_commit is None and is_hf_path("
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_is_reproducible_only_with_a_hub_classifier_at_a_commit",
+]
+
+[[mutation]]
+name = "bc-either-suffices"
+file = "src/heretic/scorers/bert_classifier.py"
+old = "        return self.settings.model_commit is not None and is_hf_path("
+new = "        return self.settings.model_commit is not None or is_hf_path("
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_is_reproducible_only_with_a_hub_classifier_at_a_commit",
+]
+
+[[mutation]]
+name = "bc-positions-default-512"
+file = "src/heretic/scorers/bert_classifier.py"
+old = '''
+                    "max_position_embeddings",
+                    self.settings.max_length,'''
+new = '''
+                    "max_position_embeddings",
+                    512,'''
+tests = [
+    "test_bert_classifier.BERTClassifierTests.test_truncates_inputs_to_what_the_classifier_can_read",
+]

@@ -1,0 +1,368 @@
+# Mutations of the configuration of CI, which no unit test catches. See
+# tests/replay_mutations.py: --verify checks that they apply, and a replay lists them
+# without replaying them. `checks` names what catches each one. These checks are not
+# automated in the repository: they were run outside it on the change that added the
+# mutation, running the steps of .github/workflows/ci.yml as GitHub does.
+#
+#   ci-job-3.14      The job of Python 3.14 (Install dependencies, Run tests, Check test
+#                    coverage) fails on the mutated tree.
+#   check-pass       Check test coverage fails on the coverage data of the unmutated tests.
+#   check-drop       Check test coverage no longer fails on data of a run whose end-to-end
+#                    suite was not measured.
+#   check-nobranch   Check test coverage no longer fails on data without branch coverage.
+#   check-nosource   Check test coverage no longer fails on data that measured more than
+#                    src/heretic.
+#   check-untested-4  Check test coverage fails on data of a tree with 4 statements that
+#                    no test runs added to src/heretic (86.96%, the most that the floor
+#                    of 87 lets through).
+#   check-untested-5  Check test coverage no longer fails on data of a tree with 5 such
+#                    statements added (86.93%).
+#   check-run-18-of-25  Check test coverage no longer fails on data of a tree with 25 such
+#                    statements added, 18 of them recorded as run (86.9492%).
+#   check-run-5-of-10  Check test coverage fails on data of a tree with 10 such statements
+#                    added, 5 of them recorded as run (86.9502%).
+#   check-empty      Check test coverage no longer fails on data in which nothing was
+#                    measured.
+#   check-other-job  Check test coverage runs, and fails, in the job of Python 3.13, which
+#                    measures nothing.
+#   ci-passing       Run tests, on a project with one test file that passes, no longer
+#                    exits with 0, reports the file and runs the end-to-end suite.
+#   ci-unreachable   Run tests, on a project with a test file in a folder without
+#                    __init__.py, no longer fails, names the file and stops before the
+#                    end-to-end suite.
+#                    The projects of both also hold a test_manual_passes_recorded.py,
+#                    which the step leaves out.
+
+[[mutation]]
+name = "coverage-dependency-removed"
+file = "pyproject.toml"
+old = '''
+    "coverage>=7.18.0",
+'''
+new = ""
+tests = []
+checks = ["ci-job-3.14"]
+
+[[mutation]]
+name = "branch-removed"
+file = "pyproject.toml"
+old = '''
+branch = true
+'''
+new = ""
+tests = []
+checks = ["ci-job-3.14"]
+
+[[mutation]]
+name = "patch-removed"
+file = "pyproject.toml"
+old = '''
+patch = ["subprocess"]
+'''
+new = ""
+tests = []
+checks = ["ci-job-3.14"]
+
+[[mutation]]
+name = "source-pkgs-removed"
+file = "pyproject.toml"
+old = '''
+source_pkgs = ["heretic"]
+'''
+new = ""
+tests = []
+checks = ["ci-job-3.14"]
+
+[[mutation]]
+name = "paths-removed"
+file = "pyproject.toml"
+old = '''
+[tool.coverage.paths]
+# Some tests run Heretic from a temporary copy of the project.
+source = ["src/heretic", "*/src/heretic"]
+
+'''
+new = ""
+tests = []
+checks = ["check-pass"]
+
+[[mutation]]
+name = "paths-copy-pattern-removed"
+file = "pyproject.toml"
+old = 'source = ["src/heretic", "*/src/heretic"]'
+new = 'source = ["src/heretic"]'
+tests = []
+checks = ["check-pass"]
+
+[[mutation]]
+name = "paths-canonical-removed"
+file = "pyproject.toml"
+old = 'source = ["src/heretic", "*/src/heretic"]'
+new = 'source = ["*/src/heretic"]'
+tests = []
+checks = ["check-pass"]
+
+[[mutation]]
+name = "coverage-run-on-other-version"
+file = ".github/workflows/ci.yml"
+old = "matrix.python-version == '3.14' && 'coverage run'"
+new = "matrix.python-version == '3.13' && 'coverage run'"
+tests = []
+checks = ["ci-job-3.14"]
+
+[[mutation]]
+name = "unit-tests-not-measured"
+file = ".github/workflows/ci.yml"
+old = "uv run $PYTHON tests/run_unit_tests.py"
+new = "uv run python tests/run_unit_tests.py"
+tests = []
+checks = ["ci-job-3.14"]
+
+[[mutation]]
+name = "check-step-on-other-version"
+file = ".github/workflows/ci.yml"
+old = '''
+        if: matrix.python-version == '3.14'
+'''
+new = '''
+        if: matrix.python-version == '3.13'
+'''
+tests = []
+checks = ["check-drop", "check-other-job"]
+
+[[mutation]]
+name = "check-step-on-every-version"
+file = ".github/workflows/ci.yml"
+old = '''
+        if: matrix.python-version == '3.14'
+'''
+new = ""
+tests = []
+checks = ["check-other-job"]
+
+[[mutation]]
+name = "report-removed"
+file = ".github/workflows/ci.yml"
+old = '''
+          uv run coverage report
+'''
+new = ""
+tests = []
+checks = ["check-pass", "check-drop"]
+
+[[mutation]]
+name = "combine-removed"
+file = ".github/workflows/ci.yml"
+old = '''
+          uv run coverage combine
+'''
+new = ""
+tests = []
+checks = ["check-pass"]
+
+[[mutation]]
+name = "data-object-removed"
+file = ".github/workflows/ci.yml"
+old = '''
+          data = coverage.CoverageData()
+'''
+new = ""
+tests = []
+checks = ["check-pass"]
+
+[[mutation]]
+name = "data-read-removed"
+file = ".github/workflows/ci.yml"
+old = '''
+          data.read()
+'''
+new = ""
+tests = []
+checks = ["check-pass"]
+
+[[mutation]]
+name = "no-data-check-removed"
+file = ".github/workflows/ci.yml"
+old = '''
+          if not files:
+              sys.exit("No combined coverage data was found.")
+'''
+new = ""
+tests = []
+checks = ["check-empty"]
+
+[[mutation]]
+name = "no-data-check-inverted"
+file = ".github/workflows/ci.yml"
+old = "if not files:"
+new = "if files:"
+tests = []
+checks = ["check-pass", "check-empty"]
+
+[[mutation]]
+name = "branch-check-removed"
+file = ".github/workflows/ci.yml"
+old = '''
+          if not data.has_arcs():
+              sys.exit("Branch coverage was not measured.")
+'''
+new = ""
+tests = []
+checks = ["check-nobranch"]
+
+[[mutation]]
+name = "branch-check-inverted"
+file = ".github/workflows/ci.yml"
+old = "if not data.has_arcs():"
+new = "if data.has_arcs():"
+tests = []
+checks = ["check-pass", "check-nobranch"]
+
+[[mutation]]
+name = "source-check-removed"
+file = ".github/workflows/ci.yml"
+old = '''
+          for file in files:
+              if not file.startswith(os.path.abspath("src/heretic") + os.sep):
+                  sys.exit(
+                      "Code outside src/heretic was measured, or [tool.coverage.paths]"
+                      f" does not map it onto src/heretic: {file}"
+                  )
+'''
+new = ""
+tests = []
+checks = ["check-nosource"]
+
+[[mutation]]
+name = "source-check-inverted"
+file = ".github/workflows/ci.yml"
+old = "if not file.startswith("
+new = "if file.startswith("
+tests = []
+checks = ["check-pass"]
+
+[[mutation]]
+name = "ci-unit-tests-through-discover"
+file = ".github/workflows/ci.yml"
+old = '''
+          uv run $PYTHON tests/run_unit_tests.py --exclude test_manual_passes_recorded.py
+'''
+new = '''
+          uv run $PYTHON -m unittest discover -s tests -p 'test_*.py'
+'''
+tests = []
+checks = ["ci-passing", "ci-unreachable"]
+
+[[mutation]]
+name = "ci-unit-tests-not-run"
+file = ".github/workflows/ci.yml"
+old = '''
+          uv run $PYTHON tests/run_unit_tests.py --exclude test_manual_passes_recorded.py
+'''
+new = ""
+tests = []
+checks = ["ci-passing", "ci-unreachable"]
+
+[[mutation]]
+name = "fail-under-removed"
+file = "pyproject.toml"
+old = '''
+fail_under = 87
+'''
+new = ""
+tests = []
+checks = ["check-untested-5"]
+
+[[mutation]]
+name = "fail-under-above-total"
+file = "pyproject.toml"
+old = '''
+fail_under = 87
+'''
+new = '''
+fail_under = 87.1
+'''
+tests = []
+checks = ["check-pass"]
+
+[[mutation]]
+name = "fail-under-rounded-up"
+file = "pyproject.toml"
+old = '''
+fail_under = 87
+'''
+new = '''
+fail_under = 88
+'''
+tests = []
+checks = ["check-pass"]
+
+[[mutation]]
+name = "fail-under-lowered"
+file = "pyproject.toml"
+old = '''
+fail_under = 87
+'''
+new = '''
+fail_under = 86
+'''
+tests = []
+checks = ["check-untested-5"]
+
+[[mutation]]
+name = "fail-under-not-raised"
+file = "pyproject.toml"
+old = '''
+fail_under = 87
+'''
+new = '''
+fail_under = 64
+'''
+tests = []
+checks = ["check-untested-5"]
+
+[[mutation]]
+name = "precision-removed"
+file = "pyproject.toml"
+old = '''
+precision = 1
+'''
+new = ""
+tests = []
+checks = ["check-untested-5"]
+
+[[mutation]]
+name = "precision-raised"
+file = "pyproject.toml"
+old = '''
+precision = 1
+'''
+new = '''
+precision = 2
+'''
+tests = []
+checks = ["check-untested-4"]
+
+[[mutation]]
+name = "fail-under-at-rounding-boundary"
+file = "pyproject.toml"
+old = '''
+fail_under = 87
+'''
+new = '''
+fail_under = 86.95
+'''
+tests = []
+checks = ["check-run-18-of-25"]
+
+[[mutation]]
+name = "fail-under-two-decimals-above-boundary"
+file = "pyproject.toml"
+old = '''
+fail_under = 87
+'''
+new = '''
+fail_under = 86.96
+'''
+tests = []
+checks = ["check-run-5-of-10"]

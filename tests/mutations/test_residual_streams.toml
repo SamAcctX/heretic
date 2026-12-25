@@ -1,0 +1,661 @@
+# Mutations that tests/test_residual_streams.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "text-config-skipped"
+file = "src/heretic/model.py"
+old = '''
+    if callable(get_text_config):
+        config = get_text_config()'''
+new = '''
+    if False:
+        config = get_text_config()'''
+tests = [
+    "test_residual_streams.FlattenedResidualStreamTests.test_uses_text_config",
+]
+
+[[mutation]]
+name = "streams-default-two"
+file = "src/heretic/model.py"
+old = 'streams = getattr(config, "hc_count", 1)'
+new = 'streams = getattr(config, "hc_count", 2)'
+tests = [
+    "test_residual_streams.FlattenedResidualStreamTests.test_leaves_single_stream_models_unchanged",
+]
+
+[[mutation]]
+name = "two-streams-kept"
+file = "src/heretic/model.py"
+old = "if hidden_size is None or streams <= 1:"
+new = "if hidden_size is None or streams <= 2:"
+tests = [
+    "test_residual_streams.FlattenedResidualStreamTests.test_averages_two_streams",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+]
+
+[[mutation]]
+name = "stream-count-check-dropped"
+file = "src/heretic/model.py"
+old = "if hidden_size is None or streams <= 1:"
+new = "if hidden_size is None:"
+tests = [
+    "test_residual_streams.FlattenedResidualStreamTests.test_leaves_single_stream_models_unchanged",
+]
+
+[[mutation]]
+name = "stream-width-one-stream-less"
+file = "src/heretic/model.py"
+old = "width = hidden_size * streams"
+new = "width = hidden_size * (streams - 1)"
+tests = [
+    "test_residual_streams.FlattenedResidualStreamTests.test_averages_flattened_streams",
+    "test_residual_streams.FlattenedResidualStreamTests.test_averages_two_streams",
+    "test_residual_streams.FlattenedResidualStreamTests.test_uses_text_config",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+]
+
+[[mutation]]
+name = "streams-interleaved"
+file = "src/heretic/model.py"
+old = "h.unflatten(-1, (streams, hidden_size)).mean(-2)"
+new = "h.unflatten(-1, (hidden_size, streams)).mean(-1)"
+tests = [
+    "test_residual_streams.FlattenedResidualStreamTests.test_averages_flattened_streams",
+    "test_residual_streams.FlattenedResidualStreamTests.test_averages_two_streams",
+    "test_residual_streams.FlattenedResidualStreamTests.test_uses_text_config",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+]
+
+[[mutation]]
+name = "streams-summed"
+file = "src/heretic/model.py"
+old = "h.unflatten(-1, (streams, hidden_size)).mean(-2)"
+new = "h.unflatten(-1, (streams, hidden_size)).sum(-2)"
+tests = [
+    "test_residual_streams.FlattenedResidualStreamTests.test_averages_flattened_streams",
+    "test_residual_streams.FlattenedResidualStreamTests.test_averages_two_streams",
+    "test_residual_streams.FlattenedResidualStreamTests.test_uses_text_config",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+]
+
+[[mutation]]
+name = "merged-output-collapsed"
+file = "src/heretic/model.py"
+old = "if h.shape[-1] == width else h"
+new = "if h.shape[-1] in (width, hidden_size) else h"
+tests = [
+    "test_residual_streams.FlattenedResidualStreamTests.test_averages_flattened_streams",
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+]
+
+[[mutation]]
+name = "residuals-multistream-mean-of-3d"
+file = "src/heretic/model.py"
+old = '''
+                if layer_hidden_states.dim() == 4
+'''
+new = '''
+                if layer_hidden_states.dim() == 3
+'''
+tests = [
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_float32",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "residuals-collapse-not-called"
+file = "src/heretic/model.py"
+old = '''
+        hidden_states = _collapse_flattened_residual_streams(
+            cast(tuple[FloatTensor, ...], hidden_states),
+            self.model.config,
+        )
+'''
+new = '''
+        hidden_states = cast(tuple[FloatTensor, ...], hidden_states)
+'''
+tests = [
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+]
+
+[[mutation]]
+name = "residuals-collapse-without-config"
+file = "src/heretic/model.py"
+old = '''
+            self.model.config,
+        )
+
+        # The returned tensor'''
+new = '''
+            None,
+        )
+
+        # The returned tensor'''
+tests = [
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+]
+
+[[mutation]]
+name = "residuals-first-position"
+file = "src/heretic/model.py"
+old = "[layer_hidden_states[:, -1, :] for layer_hidden_states in hidden_states]"
+new = "[layer_hidden_states[:, 0, :] for layer_hidden_states in hidden_states]"
+tests = [
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "residuals-embeddings-dropped"
+file = "src/heretic/model.py"
+old = "[layer_hidden_states[:, -1, :] for layer_hidden_states in hidden_states]"
+new = "[layer_hidden_states[:, -1, :] for layer_hidden_states in hidden_states[1:]]"
+tests = [
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "residuals-stacked-by-layer"
+file = "src/heretic/model.py"
+old = '''
+            dim=1,
+        )
+
+        # Upcast'''
+new = '''
+            dim=0,
+        )
+
+        # Upcast'''
+tests = [
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "upcast-dropped"
+file = "src/heretic/model.py"
+old = "residuals = residuals.to(torch.float32)"
+new = "residuals = residuals"
+tests = [
+    "test_residual_streams.ResidualTests.test_residuals_are_float32",
+]
+
+[[mutation]]
+name = "upcast-to-float16"
+file = "src/heretic/model.py"
+old = "residuals = residuals.to(torch.float32)"
+new = "residuals = residuals.to(torch.float16)"
+tests = [
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_float32",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "winsorization-skipped"
+file = "src/heretic/model.py"
+old = "if 0 <= winsorization_quantile < 1:"
+new = "if False:"
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "winsorization-from-above-zero"
+file = "src/heretic/model.py"
+old = "if 0 <= winsorization_quantile < 1:"
+new = "if 0 < winsorization_quantile < 1:"
+tests = [
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+]
+
+[[mutation]]
+name = "winsorization-without-lower-bound"
+file = "src/heretic/model.py"
+old = "if 0 <= winsorization_quantile < 1:"
+new = "if winsorization_quantile < 1:"
+tests = [
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+]
+
+[[mutation]]
+name = "winsorization-always"
+file = "src/heretic/model.py"
+old = "if 0 <= winsorization_quantile < 1:"
+new = "if 0 <= winsorization_quantile:"
+tests = [
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+]
+
+[[mutation]]
+name = "winsorization-of-signed-values"
+file = "src/heretic/model.py"
+old = "abs_residuals = torch.abs(residuals)"
+new = "abs_residuals = residuals"
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "winsorization-quantile-complement"
+file = "src/heretic/model.py"
+old = '''
+                abs_residuals,
+                winsorization_quantile,
+'''
+new = '''
+                abs_residuals,
+                1 - winsorization_quantile,
+'''
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "winsorization-quantile-over-layers"
+file = "src/heretic/model.py"
+old = '''
+                winsorization_quantile,
+                dim=2,
+'''
+new = '''
+                winsorization_quantile,
+                dim=1,
+'''
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "winsorization-quantile-not-kept"
+file = "src/heretic/model.py"
+old = '''
+                keepdim=True,
+'''
+new = '''
+                keepdim=False,
+'''
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "winsorization-negative-clamped-to-zero"
+file = "src/heretic/model.py"
+old = "torch.clamp(residuals, -thresholds, thresholds)"
+new = "torch.clamp(residuals, 0 * thresholds, thresholds)"
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "winsorization-upper-only"
+file = "src/heretic/model.py"
+old = "torch.clamp(residuals, -thresholds, thresholds)"
+new = "torch.clamp(residuals, None, thresholds)"
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "winsorization-drops-sign"
+file = "src/heretic/model.py"
+old = "torch.clamp(residuals, -thresholds, thresholds)"
+new = "torch.clamp(abs_residuals, -thresholds, thresholds)"
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "batched-first-batch"
+file = "src/heretic/model.py"
+old = "return torch.cat(residuals, dim=0)"
+new = "return torch.cat(residuals[:1], dim=0)"
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+]
+
+[[mutation]]
+name = "batched-last-batch"
+file = "src/heretic/model.py"
+old = "return torch.cat(residuals, dim=0)"
+new = "return torch.cat(residuals[-1:], dim=0)"
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+]
+
+[[mutation]]
+name = "batched-reversed"
+file = "src/heretic/model.py"
+old = "return torch.cat(residuals, dim=0)"
+new = "return torch.cat(residuals[::-1], dim=0)"
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+]
+
+[[mutation]]
+name = "batched-concatenated-by-layer"
+file = "src/heretic/model.py"
+old = "return torch.cat(residuals, dim=0)"
+new = "return torch.cat(residuals, dim=1)"
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+]
+
+[[mutation]]
+name = "batched-quantile-dropped"
+file = "src/heretic/model.py"
+old = '''
+                    batch,
+                    winsorization_quantile=winsorization_quantile,
+                )
+            )
+
+        return torch.cat(residuals'''
+new = '''
+                    batch,
+                )
+            )
+
+        return torch.cat(residuals'''
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+]
+
+[[mutation]]
+name = "batched-batch-size-one"
+file = "src/heretic/model.py"
+old = '''
+        for batch in batchify(prompts, self.settings.batch_size):
+            residuals.append('''
+new = '''
+        for batch in batchify(prompts, 1):
+            residuals.append('''
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+]
+
+[[mutation]]
+name = "batched-one-batch"
+file = "src/heretic/model.py"
+old = '''
+        for batch in batchify(prompts, self.settings.batch_size):
+            residuals.append('''
+new = '''
+        for batch in batchify(prompts, len(prompts)):
+            residuals.append('''
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+]
+
+[[mutation]]
+name = "mean-empty-accepted"
+file = "src/heretic/model.py"
+old = '''
+        if not prompts:
+            raise ValueError'''
+new = '''
+        if False:
+            raise ValueError'''
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_of_no_prompts_is_rejected",
+]
+
+[[mutation]]
+name = "mean-empty-not-raised"
+file = "src/heretic/model.py"
+old = 'raise ValueError("prompts must not be empty")'
+new = 'ValueError("prompts must not be empty")'
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_of_no_prompts_is_rejected",
+]
+
+[[mutation]]
+name = "mean-empty-wrong-message"
+file = "src/heretic/model.py"
+old = 'raise ValueError("prompts must not be empty")'
+new = 'raise ValueError("no prompts")'
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_of_no_prompts_is_rejected",
+]
+
+[[mutation]]
+name = "mean-batch-size-one"
+file = "src/heretic/model.py"
+old = '''
+        for batch in batchify(prompts, self.settings.batch_size):
+            batch_residuals'''
+new = '''
+        for batch in batchify(prompts, 1):
+            batch_residuals'''
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+]
+
+[[mutation]]
+name = "mean-quantile-dropped"
+file = "src/heretic/model.py"
+old = '''
+            batch_residuals = self.get_residuals(
+                batch,
+                winsorization_quantile=winsorization_quantile,
+            )'''
+new = '''
+            batch_residuals = self.get_residuals(
+                batch,
+            )'''
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+]
+
+[[mutation]]
+name = "mean-sum-over-layers"
+file = "src/heretic/model.py"
+old = "batch_residuals.sum(dim=0, dtype=torch.float64)"
+new = "batch_residuals.sum(dim=1, dtype=torch.float64)"
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+]
+
+[[mutation]]
+name = "mean-sum-in-float32"
+file = "src/heretic/model.py"
+old = "batch_residuals.sum(dim=0, dtype=torch.float64)"
+new = "batch_residuals.sum(dim=0, dtype=torch.float32)"
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+]
+
+[[mutation]]
+name = "mean-first-batch-only"
+file = "src/heretic/model.py"
+old = '''
+            if running_sum is None:
+                running_sum = batch_sum'''
+new = '''
+            if True:
+                running_sum = batch_sum'''
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+]
+
+[[mutation]]
+name = "mean-sum-reset"
+file = "src/heretic/model.py"
+old = "                running_sum += batch_sum"
+new = "                running_sum = batch_sum"
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+]
+
+[[mutation]]
+name = "mean-counts-batches"
+file = "src/heretic/model.py"
+old = "total_count += batch_residuals.shape[0]"
+new = "total_count += 1"
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+]
+
+[[mutation]]
+name = "mean-counts-last-batch"
+file = "src/heretic/model.py"
+old = "total_count += batch_residuals.shape[0]"
+new = "total_count = batch_residuals.shape[0]"
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+]
+
+[[mutation]]
+name = "mean-in-float64"
+file = "src/heretic/model.py"
+old = "return (running_sum / total_count).to(torch.float32)"
+new = "return running_sum / total_count"
+tests = [
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+]
+
+[[mutation]]
+name = "generate-returns-outputs-first"
+file = "src/heretic/model.py"
+old = "        return inputs, outputs"
+new = "        return outputs, inputs"
+tests = [
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_float32",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]
+
+[[mutation]]
+name = "residuals-two-new-tokens"
+file = "src/heretic/model.py"
+old = '''
+        _, outputs = self.generate(
+            prompts,
+            max_new_tokens=1,
+            output_hidden_states=True,'''
+new = '''
+        _, outputs = self.generate(
+            prompts,
+            max_new_tokens=2,
+            output_hidden_states=True,'''
+tests = [
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+]
+
+[[mutation]]
+name = "residuals-without-hidden-states"
+file = "src/heretic/model.py"
+old = '''
+            max_new_tokens=1,
+            output_hidden_states=True,'''
+new = '''
+            max_new_tokens=1,
+            output_hidden_states=False,'''
+tests = [
+    "test_residual_streams.FlattenedStreamModelTests.test_residuals_are_the_mean_of_the_streams",
+    "test_residual_streams.ResidualTests.test_batched_residuals_are_winsorized",
+    "test_residual_streams.ResidualTests.test_batched_residuals_follow_the_prompts",
+    "test_residual_streams.ResidualTests.test_quantiles_outside_zero_to_one_leave_the_residuals_unchanged",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_accumulated_in_float64",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_the_mean_over_all_prompts",
+    "test_residual_streams.ResidualTests.test_residual_mean_is_winsorized",
+    "test_residual_streams.ResidualTests.test_residuals_are_float32",
+    "test_residual_streams.ResidualTests.test_residuals_are_the_hidden_states_at_the_end_of_each_prompt",
+    "test_residual_streams.ResidualTests.test_winsorization_at_quantile_zero_clamps_to_the_smallest_magnitude",
+    "test_residual_streams.ResidualTests.test_winsorization_clamps_each_layer_to_its_quantile",
+]

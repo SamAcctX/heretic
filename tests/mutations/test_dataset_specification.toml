@@ -1,0 +1,410 @@
+# Mutations that tests/test_dataset_specification.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "local-path-sent-to-hub"
+file = "src/heretic/utils.py"
+old = '''
+    if Path(path).exists():
+        return False
+'''
+new = '''
+    if not Path(path).exists():
+        return False
+'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_folder_created_after_the_lookup_is_local",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_list_requires_every_dataset_to_be_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_local_folder_named_like_a_public_dataset_is_not_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_local_path_is_not_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_pinned_public_dataset_is_reproducible",
+    "test_dataset_specification.IsPublicDatasetTests.test_local_folder_named_like_a_public_dataset_is_not_public",
+    "test_dataset_specification.IsPublicDatasetTests.test_local_path_is_not_public",
+    "test_dataset_specification.IsPublicDatasetTests.test_public_dataset_is_public",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_absolute_path_with_split",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_column_of_a_saved_dataset",
+    "test_load_prompts.DatasetSpecificationCliTests.test_missing_value_of_a_saved_dataset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_config_selects_the_subset",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_is_read_again_after_a_change",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_split_sizes_are_not_verified",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_that_cannot_be_loaded_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_dataset_folder_uses_split_and_column",
+    "test_load_prompts.LoadPromptsTests.test_invalid_split_is_quoted_as_given",
+    "test_load_prompts.LoadPromptsTests.test_list_of_specifications_is_concatenated_in_order",
+    "test_load_prompts.LoadPromptsTests.test_missing_column_names_the_columns_there_are",
+    "test_load_prompts.LoadPromptsTests.test_missing_path_is_reported_as_missing",
+    "test_load_prompts.LoadPromptsTests.test_other_errors_of_a_dataset_folder_are_passed_on",
+    "test_load_prompts.LoadPromptsTests.test_prefix_and_suffix_are_joined_with_a_space",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_dict_with_state_file_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_of_several_parts_selects_only_the_first",
+    "test_load_prompts.LoadPromptsTests.test_saved_dataset_split_slices_the_rows",
+    "test_load_prompts.LoadPromptsTests.test_specification_without_prompts_is_refused",
+    "test_load_prompts.LoadPromptsTests.test_system_prompt_of_the_specification_overrides_the_global_one",
+    "test_load_prompts.LoadPromptsTests.test_values_that_are_not_text_are_refused",
+]
+
+[[mutation]]
+name = "public-guard-dropped"
+file = "src/heretic/utils.py"
+old = '''
+    if not is_hf_path(dataset_id):
+        return False
+'''
+new = ""
+tests = [
+    "test_dataset_specification.IsPublicDatasetTests.test_local_folder_named_like_a_public_dataset_is_not_public",
+]
+
+[[mutation]]
+name = "public-guard-inverted"
+file = "src/heretic/utils.py"
+old = '''
+    if not is_hf_path(dataset_id):
+'''
+new = '''
+    if is_hf_path(dataset_id):
+'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_folder_created_after_the_lookup_is_local",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_list_requires_every_dataset_to_be_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_pinned_public_dataset_is_reproducible",
+    "test_dataset_specification.IsPublicDatasetTests.test_local_folder_named_like_a_public_dataset_is_not_public",
+    "test_dataset_specification.IsPublicDatasetTests.test_public_dataset_is_public",
+]
+
+[[mutation]]
+name = "local-path-public"
+file = "src/heretic/utils.py"
+old = '''
+    if not is_hf_path(dataset_id):
+        return False
+'''
+new = '''
+    if not is_hf_path(dataset_id):
+        return True
+'''
+tests = [
+    "test_dataset_specification.IsPublicDatasetTests.test_local_folder_named_like_a_public_dataset_is_not_public",
+    "test_dataset_specification.IsPublicDatasetTests.test_local_path_is_not_public",
+]
+
+[[mutation]]
+name = "local-path-none"
+file = "src/heretic/utils.py"
+old = '''
+    if not is_hf_path(dataset_id):
+        return False
+'''
+new = '''
+    if not is_hf_path(dataset_id):
+        return None
+'''
+tests = [
+    "test_dataset_specification.IsPublicDatasetTests.test_local_folder_named_like_a_public_dataset_is_not_public",
+    "test_dataset_specification.IsPublicDatasetTests.test_local_path_is_not_public",
+]
+
+[[mutation]]
+name = "private-taken-as-public"
+file = "src/heretic/utils.py"
+old = "return not huggingface_hub.dataset_info(dataset_id).private"
+new = "return huggingface_hub.dataset_info(dataset_id).private"
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_folder_created_after_the_lookup_is_local",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_list_requires_every_dataset_to_be_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_pinned_public_dataset_is_reproducible",
+    "test_dataset_specification.IsPublicDatasetTests.test_public_dataset_is_public",
+]
+
+[[mutation]]
+name = "hidden-taken-as-public"
+file = "src/heretic/utils.py"
+old = '''
+        # If the dataset cannot be inspected, do not claim it is publicly available.
+        return False
+'''
+new = '''
+        # If the dataset cannot be inspected, do not claim it is publicly available.
+        return True
+'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_dataset_is_not_reproducible_offline",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_hidden_dataset_is_not_reproducible",
+    "test_dataset_specification.IsPublicDatasetTests.test_dataset_is_not_public_offline",
+    "test_dataset_specification.IsPublicDatasetTests.test_hidden_dataset_is_not_public",
+]
+
+[[mutation]]
+name = "hidden-none"
+file = "src/heretic/utils.py"
+old = '''
+        # If the dataset cannot be inspected, do not claim it is publicly available.
+        return False
+'''
+new = '''
+        # If the dataset cannot be inspected, do not claim it is publicly available.
+        return None
+'''
+tests = [
+    "test_dataset_specification.IsPublicDatasetTests.test_dataset_is_not_public_offline",
+    "test_dataset_specification.IsPublicDatasetTests.test_hidden_dataset_is_not_public",
+]
+
+[[mutation]]
+name = "lookup-error-narrowed"
+file = "src/heretic/utils.py"
+old = '''
+    except Exception:
+        # If the dataset cannot be inspected'''
+new = '''
+    except huggingface_hub.utils.HfHubHTTPError:
+        # If the dataset cannot be inspected'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_dataset_is_not_reproducible_offline",
+    "test_dataset_specification.IsPublicDatasetTests.test_dataset_is_not_public_offline",
+]
+
+[[mutation]]
+name = "lookup-error-not-caught"
+file = "src/heretic/utils.py"
+old = '''
+    except Exception:
+        # If the dataset cannot be inspected'''
+new = '''
+    except ZeroDivisionError:
+        # If the dataset cannot be inspected'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_dataset_is_not_reproducible_offline",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_hidden_dataset_is_not_reproducible",
+    "test_dataset_specification.IsPublicDatasetTests.test_dataset_is_not_public_offline",
+    "test_dataset_specification.IsPublicDatasetTests.test_hidden_dataset_is_not_public",
+]
+
+[[mutation]]
+name = "lookups-not-cached"
+file = "src/heretic/utils.py"
+old = '''
+@cache
+def _is_public_dataset'''
+new = "def _is_public_dataset"
+tests = [
+    "test_dataset_specification.IsPublicDatasetTests.test_each_dataset_is_looked_up_once",
+]
+
+[[mutation]]
+name = "single-iterated"
+file = "src/heretic/utils.py"
+old = '''
+    if isinstance(specification, SingleDatasetSpecification):
+        yield specification
+'''
+new = '''
+    if not isinstance(specification, SingleDatasetSpecification):
+        yield specification
+'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_dataset_is_not_reproducible_offline",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_folder_created_after_the_lookup_is_local",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_hidden_dataset_is_not_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_list_requires_every_dataset_to_be_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_local_folder_named_like_a_public_dataset_is_not_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_local_path_is_not_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_pinned_public_dataset_is_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_unpinned_dataset_is_not_reproducible",
+    "test_dataset_specification.IterSingleDatasetsTests.test_empty_list_yields_nothing",
+    "test_dataset_specification.IterSingleDatasetsTests.test_list_of_datasets_is_yielded_in_order",
+    "test_dataset_specification.IterSingleDatasetsTests.test_single_dataset_is_yielded_as_is",
+]
+
+[[mutation]]
+name = "list-reversed-in-utils"
+file = "src/heretic/utils.py"
+old = '''
+        yield from specification
+'''
+new = '''
+        yield from reversed(specification)
+'''
+tests = [
+    "test_dataset_specification.IterSingleDatasetsTests.test_list_of_datasets_is_yielded_in_order",
+]
+
+[[mutation]]
+name = "list-first-only"
+file = "src/heretic/utils.py"
+old = '''
+        yield from specification
+'''
+new = '''
+        yield from specification[:1]
+'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_list_requires_every_dataset_to_be_reproducible",
+    "test_dataset_specification.IterSingleDatasetsTests.test_list_of_datasets_is_yielded_in_order",
+]
+
+[[mutation]]
+name = "any-instead-of-all"
+file = "src/heretic/utils.py"
+old = '''
+    return all(
+        is_hf_path(single_dataset.dataset)'''
+new = '''
+    return any(
+        is_hf_path(single_dataset.dataset)'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_list_requires_every_dataset_to_be_reproducible",
+]
+
+[[mutation]]
+name = "chain-local-check-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        is_hf_path(single_dataset.dataset)
+        and _is_public_dataset(single_dataset.dataset)
+'''
+new = '''
+        _is_public_dataset(single_dataset.dataset)
+'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_folder_created_after_the_lookup_is_local",
+]
+
+[[mutation]]
+name = "chain-and-replaced-by-or"
+file = "src/heretic/utils.py"
+old = '''
+        is_hf_path(single_dataset.dataset)
+        and _is_public_dataset(single_dataset.dataset)
+        and single_dataset.commit is not None
+'''
+new = '''
+        is_hf_path(single_dataset.dataset)
+        or _is_public_dataset(single_dataset.dataset)
+        or single_dataset.commit is not None
+'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_dataset_is_not_reproducible_offline",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_folder_created_after_the_lookup_is_local",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_hidden_dataset_is_not_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_list_requires_every_dataset_to_be_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_local_folder_named_like_a_public_dataset_is_not_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_local_path_is_not_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_unpinned_dataset_is_not_reproducible",
+]
+
+[[mutation]]
+name = "both-local-checks-dropped"
+file = "src/heretic/utils.py"
+old = '''
+    if not is_hf_path(dataset_id):
+        return False
+
+    try:
+        return not huggingface_hub.dataset_info(dataset_id).private
+    except Exception:
+        # If the dataset cannot be inspected, do not claim it is publicly available.
+        return False
+
+
+def iter_single_datasets(
+    specification: DatasetSpecification,
+) -> Iterator[SingleDatasetSpecification]:
+    """
+    Flattens a dataset specification into individual dataset entries.
+
+    Args:
+        specification: A single dataset specification or a collection of them.
+
+    Yields:
+        Each `SingleDatasetSpecification` in order.
+    """
+    if isinstance(specification, SingleDatasetSpecification):
+        yield specification
+    else:
+        yield from specification
+
+
+def is_dataset_specification_reproducible(specification: DatasetSpecification) -> bool:
+    """
+    Checks whether all datasets in the specification have a valid Hugging Face
+    repository ID, are publicly accessible, and are pinned to a commit.
+    """
+    return all(
+        is_hf_path(single_dataset.dataset)
+        and _is_public_dataset(single_dataset.dataset)
+'''
+new = '''
+
+    try:
+        return not huggingface_hub.dataset_info(dataset_id).private
+    except Exception:
+        # If the dataset cannot be inspected, do not claim it is publicly available.
+        return False
+
+
+def iter_single_datasets(
+    specification: DatasetSpecification,
+) -> Iterator[SingleDatasetSpecification]:
+    """
+    Flattens a dataset specification into individual dataset entries.
+
+    Args:
+        specification: A single dataset specification or a collection of them.
+
+    Yields:
+        Each `SingleDatasetSpecification` in order.
+    """
+    if isinstance(specification, SingleDatasetSpecification):
+        yield specification
+    else:
+        yield from specification
+
+
+def is_dataset_specification_reproducible(specification: DatasetSpecification) -> bool:
+    """
+    Checks whether all datasets in the specification have a valid Hugging Face
+    repository ID, are publicly accessible, and are pinned to a commit.
+    """
+    return all(
+        _is_public_dataset(single_dataset.dataset)
+'''
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_folder_created_after_the_lookup_is_local",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_local_folder_named_like_a_public_dataset_is_not_reproducible",
+    "test_dataset_specification.IsPublicDatasetTests.test_local_folder_named_like_a_public_dataset_is_not_public",
+]
+
+[[mutation]]
+name = "public-check-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        and _is_public_dataset(single_dataset.dataset)
+'''
+new = ""
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_dataset_is_not_reproducible_offline",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_hidden_dataset_is_not_reproducible",
+]
+
+[[mutation]]
+name = "commit-check-inverted"
+file = "src/heretic/utils.py"
+old = "single_dataset.commit is not None"
+new = "single_dataset.commit is None"
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_list_requires_every_dataset_to_be_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_pinned_public_dataset_is_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_unpinned_dataset_is_not_reproducible",
+]
+
+[[mutation]]
+name = "commit-check-dropped"
+file = "src/heretic/utils.py"
+old = '''
+        and single_dataset.commit is not None
+'''
+new = ""
+tests = [
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_list_requires_every_dataset_to_be_reproducible",
+    "test_dataset_specification.IsDatasetSpecificationReproducibleTests.test_unpinned_dataset_is_not_reproducible",
+]

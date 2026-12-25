@@ -1,0 +1,2178 @@
+# Mutations that tests/test_run_lifecycle.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "mn-sort-reversed"
+file = "src/heretic/main.py"
+old = '''
+                    for name in objective_names
+                ),
+            )'''
+new = '''
+                    for name in objective_names
+                ),
+                reverse=True,
+            )'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-sort-other-scorer"
+file = "src/heretic/main.py"
+old = 'if score["name"] == name'
+new = 'if score["name"] != name'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "mn-trial-index-ignored"
+file = "src/heretic/main.py"
+old = "else sorted_trials[settings.trial_index],"
+new = "else sorted_trials[0],"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_scorers_end_to_end.ScorerOutcomeTests.test_restores_the_trial_at_trial_index_of_the_sorted_pareto_front",
+]
+
+[[mutation]]
+name = "checkpoint-dir-must-be-new"
+file = "src/heretic/main.py"
+old = "os.makedirs(settings.study_checkpoint_dir, exist_ok=True)"
+new = "os.makedirs(settings.study_checkpoint_dir, exist_ok=False)"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "checkpoint-name-separator"
+file = "src/heretic/main.py"
+old = 'else "--") for c in settings.model]'
+new = 'else "-") for c in settings.model]'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "checkpoint-name-dash-replaced"
+file = "src/heretic/main.py"
+old = 'c in ["_", "-"]'
+new = 'c in ["_"]'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "checkpoint-name-underscore-replaced"
+file = "src/heretic/main.py"
+old = 'c in ["_", "-"]'
+new = 'c in ["-"]'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "checkpoint-name-suffix"
+file = "src/heretic/main.py"
+old = '''
+        + ".jsonl",
+'''
+new = '''
+        + ".json",
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "existing-study-ignored"
+file = "src/heretic/main.py"
+old = "existing_study = storage.get_all_studies()[0]"
+new = "existing_study = None"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "menu-in-evaluate-mode"
+file = "src/heretic/main.py"
+old = '''
+if settings.evaluate_model is None and not reproduction_mode:
+        try:
+            os.makedirs('''
+new = '''
+if True and not reproduction_mode:
+        try:
+            os.makedirs('''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_runs_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+]
+
+[[mutation]]
+name = "menu-when-reproducing"
+file = "src/heretic/main.py"
+old = '''
+if settings.evaluate_model is None and not reproduction_mode:
+        try:
+            os.makedirs('''
+new = '''
+if settings.evaluate_model is None and True:
+        try:
+            os.makedirs('''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+]
+
+[[mutation]]
+name = "finished-inverted-in-main"
+file = "src/heretic/main.py"
+old = 'if existing_study.user_attrs["finished"]:'
+new = 'if not existing_study.user_attrs["finished"]:'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+]
+
+[[mutation]]
+name = "finished-message-always"
+file = "src/heretic/main.py"
+old = '''
+if existing_study.user_attrs["finished"]:
+            if settings.checkpoint_action is None:'''
+new = '''
+if existing_study.user_attrs["finished"]:
+            if True:'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+]
+
+[[mutation]]
+name = "finished-message-dropped"
+file = "src/heretic/main.py"
+old = '"[green]You have already processed this model.[/] "'
+new = '"[green][/]"'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+]
+
+[[mutation]]
+name = "finished-message-blank-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+                print()
+                print(
+                    "[green]You have'''
+new = '''
+                print(
+                    "[green]You have'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+]
+
+[[mutation]]
+name = "show-results-value"
+file = "src/heretic/main.py"
+old = '''
+title="Show the results from the previous run",
+                    value="continue",'''
+new = '''
+title="Show the results from the previous run",
+                    value="restart",'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+]
+
+[[mutation]]
+name = "interrupted-message-always"
+file = "src/heretic/main.py"
+old = '''
+        else:
+            if settings.checkpoint_action is None:'''
+new = '''
+        else:
+            if True:'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+]
+
+[[mutation]]
+name = "interrupted-message-dropped"
+file = "src/heretic/main.py"
+old = '"[yellow]You have already processed this model, but the run was interrupted.[/] "'
+new = '"[yellow][/]"'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+]
+
+[[mutation]]
+name = "interrupted-message-blank-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+                print()
+                print(
+                    "[yellow]You have'''
+new = '''
+                print(
+                    "[yellow]You have'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+]
+
+[[mutation]]
+name = "continue-previous-value"
+file = "src/heretic/main.py"
+old = '''
+title="Continue the previous run",
+                    value="continue",'''
+new = '''
+title="Continue the previous run",
+                    value="restart",'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+]
+
+[[mutation]]
+name = "ignore-value"
+file = "src/heretic/main.py"
+old = '''
+title="Ignore the previous run and start from scratch",
+                value="restart",'''
+new = '''
+title="Ignore the previous run and start from scratch",
+                value="continue",'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+]
+
+[[mutation]]
+name = "checkpoint-exit-value"
+file = "src/heretic/main.py"
+old = '''
+                title="Exit program",
+                value="",
+            )
+        )
+
+        if settings.checkpoint_action is None:'''
+new = '''
+                title="Exit program",
+                value="exit",
+            )
+        )
+
+        if settings.checkpoint_action is None:'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
+]
+
+[[mutation]]
+name = "checkpoint-exit-dropped"
+file = "src/heretic/main.py"
+old = '''
+        choices.append(
+            Choice(
+                title="Exit program",
+                value="",
+            )
+        )
+'''
+new = ""
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+]
+
+[[mutation]]
+name = "checkpoint-menu-blank-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+        if settings.checkpoint_action is None:
+            print()
+
+        action = ask_if_unset('''
+new = "        action = ask_if_unset("
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+]
+
+[[mutation]]
+name = "checkpoint-action-ignored"
+file = "src/heretic/main.py"
+old = '''
+        action = ask_if_unset(
+            settings.checkpoint_action,'''
+new = '''
+        action = ask_if_unset(
+            None,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "checkpoint-exit-not-returning"
+file = "src/heretic/main.py"
+old = '''
+        if action is None or action == "":
+            return
+'''
+new = '''
+        if action is None:
+            return
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_exit_at_the_checkpoint_menu_keeps_the_checkpoint",
+]
+
+[[mutation]]
+name = "continue-restart-swapped"
+file = "src/heretic/main.py"
+old = '''
+        if action == "continue":
+            settings = Settings.model_validate_init_only(
+                json.loads(existing_study.user_attrs["settings"]), settings
+            )
+        elif action == "restart":'''
+new = '''
+        if action == "restart":
+            settings = Settings.model_validate_init_only(
+                json.loads(existing_study.user_attrs["settings"]), settings
+            )
+        elif action == "continue":'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "stored-settings-not-applied"
+file = "src/heretic/main.py"
+old = '''
+            settings = Settings.model_validate_init_only(
+                json.loads(existing_study.user_attrs["settings"]), settings
+            )'''
+new = "            pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "unlink-dropped"
+file = "src/heretic/main.py"
+old = "os.unlink(study_checkpoint_file)"
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+]
+
+[[mutation]]
+name = "storage-not-reopened"
+file = "src/heretic/main.py"
+old = '''
+            os.unlink(study_checkpoint_file)
+            backend = JournalFileBackend(study_checkpoint_file, lock_obj=lock_obj)
+            storage = JournalStorage(backend)
+'''
+new = '''
+            os.unlink(study_checkpoint_file)
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+]
+
+[[mutation]]
+name = "settings-not-stored"
+file = "src/heretic/main.py"
+old = '''
+        study.set_user_attr("settings", settings.model_dump_json())
+        study.set_user_attr("finished", False)
+
+        start_index'''
+new = '''
+        study.set_user_attr("finished", False)
+
+        start_index'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+]
+
+[[mutation]]
+name = "unfinished-not-marked"
+file = "src/heretic/main.py"
+old = '''
+        study.set_user_attr("finished", False)
+
+        start_index'''
+new = '''
+
+        start_index'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+]
+
+[[mutation]]
+name = "start-index-zero"
+file = "src/heretic/main.py"
+old = '''
+        start_index = count_complete_trials(study)
+'''
+new = '''
+        start_index = 0
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+]
+
+[[mutation]]
+name = "start-index-from-pareto-front"
+file = "src/heretic/main.py"
+old = '''
+        start_index = count_complete_trials(study)
+'''
+new = '''
+        start_index = len(study.best_trials)
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "resuming-message-always"
+file = "src/heretic/main.py"
+old = '''
+        if len(study.trials) > 0:
+            print()
+            print("Resuming'''
+new = '''
+        if len(study.trials) >= 0:
+            print()
+            print("Resuming'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+]
+
+[[mutation]]
+name = "resuming-message-dropped"
+file = "src/heretic/main.py"
+old = 'print("Resuming existing study.")'
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+]
+
+[[mutation]]
+name = "resuming-blank-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+        if len(study.trials) > 0:
+            print()
+            print("Resuming'''
+new = '''
+        if len(study.trials) > 0:
+            print("Resuming'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+]
+
+[[mutation]]
+name = "remaining-trials-not-subtracted"
+file = "src/heretic/main.py"
+old = "run_trials(settings.n_trials - start_index)"
+new = "run_trials(settings.n_trials)"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+]
+
+[[mutation]]
+name = "finished-not-set"
+file = "src/heretic/main.py"
+old = '''
+            if count_complete_trials(study) == settings.n_trials:
+                study.set_user_attr("finished", True)'''
+new = '''
+            if False:
+                study.set_user_attr("finished", True)'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+]
+
+[[mutation]]
+name = "evaluate-inverted"
+file = "src/heretic/main.py"
+old = "if settings.evaluate_model is not None:"
+new = "if settings.evaluate_model is None:"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_runs_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "evaluate-blank-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+        print()
+        print(f"Loading model [bold]{settings.evaluate_model}[/]...")'''
+new = '        print(f"Loading model [bold]{settings.evaluate_model}[/]...")'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+]
+
+[[mutation]]
+name = "evaluate-loading-message-dropped"
+file = "src/heretic/main.py"
+old = 'print(f"Loading model [bold]{settings.evaluate_model}[/]...")'
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+]
+
+[[mutation]]
+name = "evaluate-model-not-switched"
+file = "src/heretic/main.py"
+old = "settings.model = settings.evaluate_model"
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+]
+
+[[mutation]]
+name = "evaluate-model-not-reloaded"
+file = "src/heretic/main.py"
+old = '''
+        model.reset_model()
+        print("* Evaluating...")'''
+new = '''
+        pass
+        print("* Evaluating...")'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+]
+
+[[mutation]]
+name = "evaluate-message-dropped"
+file = "src/heretic/main.py"
+old = '''
+        print("* Evaluating...")
+        for name, score in evaluator.get_scores():
+            print(f"  * [bold]{name}:[/] [green]{score.rich_display}[/]")
+        return'''
+new = '''
+        for name, score in evaluator.get_scores():
+            print(f"  * [bold]{name}:[/] [green]{score.rich_display}[/]")
+        return'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_runs_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+]
+
+[[mutation]]
+name = "evaluate-baseline-scores"
+file = "src/heretic/main.py"
+old = '''
+        for name, score in evaluator.get_scores():
+            print(f"  * [bold]{name}:[/] [green]{score.rich_display}[/]")
+        return'''
+new = '''
+        for name, score in evaluator.get_baseline_scores():
+            print(f"  * [bold]{name}:[/] [green]{score.rich_display}[/]")
+        return'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+]
+
+[[mutation]]
+name = "evaluate-first-score-only"
+file = "src/heretic/main.py"
+old = '''
+        for name, score in evaluator.get_scores():
+            print(f"  * [bold]{name}:[/] [green]{score.rich_display}[/]")
+        return'''
+new = '''
+        for name, score in evaluator.get_scores()[:1]:
+            print(f"  * [bold]{name}:[/] [green]{score.rich_display}[/]")
+        return'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+]
+
+[[mutation]]
+name = "evaluate-score-value-printed"
+file = "src/heretic/main.py"
+old = '''
+        for name, score in evaluator.get_scores():
+            print(f"  * [bold]{name}:[/] [green]{score.rich_display}[/]")
+        return'''
+new = '''
+        for name, score in evaluator.get_scores():
+            print(f"  * [bold]{name}:[/] [green]{score.value}[/]")
+        return'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+]
+
+[[mutation]]
+name = "evaluate-no-early-return"
+file = "src/heretic/main.py"
+old = '''
+            print(f"  * [bold]{name}:[/] [green]{score.rich_display}[/]")
+        return
+'''
+new = '''
+            print(f"  * [bold]{name}:[/] [green]{score.rich_display}[/]")
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_runs_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+]
+
+[[mutation]]
+name = "trial-loop-never-entered"
+file = "src/heretic/main.py"
+old = '''
+    trial_loop_active = True
+
+    while trial_loop_active:'''
+new = '''
+    trial_loop_active = False
+
+    while trial_loop_active:'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "trials-sorted-by-last-objective"
+file = "src/heretic/main.py"
+old = '''
+                    for name in objective_names
+'''
+new = '''
+                    for name in reversed(objective_names)
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "title-index-unpadded"
+file = "src/heretic/main.py"
+old = "{trial.user_attrs['index']:>3}"
+new = "{trial.user_attrs['index']}"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "title-markup-kept"
+file = "src/heretic/main.py"
+old = 'value = Text.from_markup(score["score"]["rich_display"]).plain'
+new = 'value = score["score"]["rich_display"]'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "title-separator"
+file = "src/heretic/main.py"
+old = 'return f"{prefix} " + ", ".join(score_parts)'
+new = 'return f"{prefix} " + " ".join(score_parts)'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "title-score-name-dropped"
+file = "src/heretic/main.py"
+old = 'score_parts.append(f"{name}: {value}")'
+new = 'score_parts.append(f"{value}")'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "all-trials-listed"
+file = "src/heretic/main.py"
+old = '''
+            sorted_trials = sorted(
+                study.best_trials,'''
+new = '''
+            sorted_trials = sorted(
+                study.trials,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "first-trial-only"
+file = "src/heretic/main.py"
+old = '''
+                for trial in sorted_trials
+            ]'''
+new = '''
+                for trial in sorted_trials[:1]
+            ]'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "additional-trials-value"
+file = "src/heretic/main.py"
+old = '''
+title="Run additional trials",
+                    value="continue",'''
+new = '''
+title="Run additional trials",
+                    value="",'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+]
+
+[[mutation]]
+name = "shell-always-offered"
+file = "src/heretic/main.py"
+old = '''
+            if settings.enable_shell:
+'''
+new = '''
+            if True:
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+]
+
+[[mutation]]
+name = "shell-never-offered"
+file = "src/heretic/main.py"
+old = '''
+            if settings.enable_shell:
+'''
+new = '''
+            if False:
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "shell-value"
+file = "src/heretic/main.py"
+old = 'value="shell",'
+new = 'value="",'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "trial-exit-value"
+file = "src/heretic/main.py"
+old = '''
+                    title="Exit program",
+                    value="",
+                )
+            )
+
+            print()'''
+new = '''
+                    title="Exit program",
+                    value="exit",
+                )
+            )
+
+            print()'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "optimization-finished-dropped"
+file = "src/heretic/main.py"
+old = 'print("[bold green]Optimization finished![/]")'
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "optimization-finished-blank-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+            print()
+            print("[bold green]Optimization finished![/]")'''
+new = '            print("[bold green]Optimization finished![/]")'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "explanation-always"
+file = "src/heretic/main.py"
+old = '''
+            if settings.trial_index is None:
+                print()
+                print(
+                    "The following'''
+new = '''
+            if True:
+                print()
+                print(
+                    "The following'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+]
+
+[[mutation]]
+name = "explanation-never"
+file = "src/heretic/main.py"
+old = '''
+            if settings.trial_index is None:
+                print()
+                print(
+                    "The following'''
+new = '''
+            if False:
+                print()
+                print(
+                    "The following'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "trial-menu-blank-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+                if settings.trial_index is None:
+                    print()
+                elif'''
+new = '''
+                if settings.trial_index is None:
+                    pass
+                elif'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "trial-exit-not-returning"
+file = "src/heretic/main.py"
+old = '''
+                if trial is None or trial == "":
+                    return'''
+new = '''
+                if trial is None:
+                    return'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "additional-trials-not-recognised"
+file = "src/heretic/main.py"
+old = '''
+                if trial == "continue":
+                    while True:'''
+new = '''
+                if trial == "more":
+                    while True:'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+]
+
+[[mutation]]
+name = "additional-trials-setting-ignored"
+file = "src/heretic/main.py"
+old = '''
+                            n_additional_trials = ask_if_unset(
+                                settings.n_additional_trials,'''
+new = '''
+                            n_additional_trials = ask_if_unset(
+                                None,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "additional-trials-empty-not-zero"
+file = "src/heretic/main.py"
+old = 'if n_additional_trials is None or n_additional_trials == "":'
+new = "if n_additional_trials is None:"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+]
+
+[[mutation]]
+name = "additional-trials-not-converted"
+file = "src/heretic/main.py"
+old = "n_additional_trials = int(n_additional_trials)"
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+]
+
+[[mutation]]
+name = "additional-trials-zero-accepted"
+file = "src/heretic/main.py"
+old = "if n_additional_trials > 0:"
+new = "if n_additional_trials >= 0:"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+]
+
+[[mutation]]
+name = "additional-trials-negative-accepted"
+file = "src/heretic/main.py"
+old = "if n_additional_trials > 0:"
+new = "if n_additional_trials != 0:"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+]
+
+[[mutation]]
+name = "additional-trials-positive-message-dropped"
+file = "src/heretic/main.py"
+old = 'print("[red]Please enter a number greater than 0.[/]")'
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+]
+
+[[mutation]]
+name = "additional-trials-number-message-dropped"
+file = "src/heretic/main.py"
+old = 'print("[red]Please enter a number.[/]")'
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+]
+
+[[mutation]]
+name = "additional-trials-zero-not-returning"
+file = "src/heretic/main.py"
+old = '''
+                    if n_additional_trials == 0:
+                        continue'''
+new = '''
+                    if False:
+                        continue'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "additional-trials-count-absolute"
+file = "src/heretic/main.py"
+old = '''
+                        count_complete_trials(study) + n_additional_trials
+'''
+new = '''
+                        n_additional_trials
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+]
+
+[[mutation]]
+name = "additional-trials-settings-not-stored"
+file = "src/heretic/main.py"
+old = '''
+                    study.set_user_attr("settings", settings.model_dump_json())
+                    study.set_user_attr("finished", False)'''
+new = '                    study.set_user_attr("finished", False)'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+]
+
+[[mutation]]
+name = "additional-trials-unfinished-not-marked"
+file = "src/heretic/main.py"
+old = '''
+                    study.set_user_attr("finished", False)
+
+                    run_trials(n_additional_trials)'''
+new = '''
+
+                    run_trials(n_additional_trials)'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+]
+
+[[mutation]]
+name = "additional-trials-remaining-not-subtracted"
+file = "src/heretic/main.py"
+old = "run_trials(n_additional_trials)"
+new = "run_trials(settings.n_trials)"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+]
+
+[[mutation]]
+name = "additional-trials-no-break"
+file = "src/heretic/main.py"
+old = '''
+                    run_trials(n_additional_trials)
+
+                    break
+'''
+new = '''
+                    run_trials(n_additional_trials)
+
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "shell-for-any-trial"
+file = "src/heretic/main.py"
+old = 'if settings.enable_shell and trial == "shell":'
+new = 'if settings.enable_shell or trial == "shell":'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "shell-banner-dropped"
+file = "src/heretic/main.py"
+old = '"[bold blue]This is an IPython shell running inside this Heretic session.[/]"'
+new = '"[bold blue][/]"'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "shell-banner-of-ipython"
+file = "src/heretic/main.py"
+old = "display_banner=False,"
+new = "display_banner=True,"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "shell-confirm-exit"
+file = "src/heretic/main.py"
+old = "confirm_exit=False,"
+new = "confirm_exit=True,"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "shell-not-returning"
+file = "src/heretic/main.py"
+old = '''
+                    if trial == "shell":
+                        # choose_trial'''
+new = '''
+                    if False:
+                        # choose_trial'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+]
+
+[[mutation]]
+name = "restoring-wrong-number"
+file = "src/heretic/main.py"
+old = '''f"Restoring model from trial [bold]{trial.user_attrs['index']}[/]..."'''
+new = 'f"Restoring model from trial [bold]{trial.number}[/]..."'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+]
+
+[[mutation]]
+name = "trial-model-from-first-sorted-trial"
+file = "src/heretic/main.py"
+old = 'trial_parameters = trial.user_attrs["parameters"]'
+new = '''
+trial_parameters = (
+                trial if reproduction_mode else sorted_trials[0]
+            ).user_attrs["parameters"]'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+]
+
+[[mutation]]
+name = "trial-model-not-restored"
+file = "src/heretic/main.py"
+old = '''
+            reset_trial_model()
+
+            action_loop_active = True'''
+new = '''
+            pass
+
+            action_loop_active = True'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+]
+
+[[mutation]]
+name = "parameters-not-printed"
+file = "src/heretic/main.py"
+old = '''
+            print("* Parameters:")
+            for name, value in modifier.render_trial_parameters(trial).items():
+                print(f"  * {name} = [bold]{value}[/]")
+
+            # Read here,'''
+new = '''
+            print("* Parameters:")
+
+            # Read here,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+]
+
+[[mutation]]
+name = "action-menu-blank-line-dropped"
+file = "src/heretic/main.py"
+old = '''
+                if settings.model_action is None:
+                    print()
+
+                action = ask_if_unset('''
+new = "                action = ask_if_unset("
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+]
+
+[[mutation]]
+name = "model-action-ignored"
+file = "src/heretic/main.py"
+old = '''
+                action = ask_if_unset(
+                    settings.model_action,'''
+new = '''
+                action = ask_if_unset(
+                    None,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+]
+
+[[mutation]]
+name = "return-title-wrong"
+file = "src/heretic/main.py"
+old = '''
+                                title="Exit program"
+                                if reproduction_mode
+'''
+new = '''
+                                title="Exit program"
+                                if not reproduction_mode
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+]
+
+[[mutation]]
+name = "return-ends-program"
+file = "src/heretic/main.py"
+old = '''
+                    if reproduction_mode:
+                        return
+                    else:
+                        break'''
+new = '''
+                    if reproduction_mode:
+                        return
+                    else:
+                        return'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+]
+
+[[mutation]]
+name = "return-not-recognised"
+file = "src/heretic/main.py"
+old = '''
+                if action is None or action == "":
+                    if reproduction_mode:'''
+new = '''
+                if action is None:
+                    if reproduction_mode:'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "save-path-setting-ignored"
+file = "src/heretic/main.py"
+old = '''
+                                settings.save_directory,
+                                questionary.path('''
+new = '''
+                                "model",
+                                questionary.path('''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "empty-save-path-used"
+file = "src/heretic/main.py"
+old = '''
+                            if not save_directory:
+                                continue'''
+new = '''
+                            if False:
+                                continue'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+]
+
+[[mutation]]
+name = "saved-message-dropped"
+file = "src/heretic/main.py"
+old = 'print(f"Model saved to [bold]{save_directory}[/].")'
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "chat-system-prompt-dropped"
+file = "src/heretic/main.py"
+old = '''
+                            chat = [
+                                {"role": "system", "content": settings.system_prompt},
+                            ]'''
+new = "                            chat = []"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+]
+
+[[mutation]]
+name = "chat-message-not-sent"
+file = "src/heretic/main.py"
+old = 'chat.append({"role": "user", "content": message})'
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+]
+
+[[mutation]]
+name = "chat-empty-message-sent"
+file = "src/heretic/main.py"
+old = '''
+                                    if not message:
+                                        break'''
+new = '''
+                                    if False:
+                                        break'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "chat-assistant-label-dropped"
+file = "src/heretic/main.py"
+old = 'print("[bold]Assistant:[/] ", end="")'
+new = "pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+]
+
+[[mutation]]
+name = "chat-answer-not-kept"
+file = "src/heretic/main.py"
+old = '''
+                                    chat.append(
+                                        {"role": "assistant", "content": response}
+                                    )'''
+new = "                                    pass"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+]
+
+[[mutation]]
+name = "chat-end-of-input-not-caught"
+file = "src/heretic/main.py"
+old = "except (KeyboardInterrupt, EOFError):"
+new = "except KeyboardInterrupt:"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+]
+
+[[mutation]]
+name = "benchmark-nothing-selected-runs"
+file = "src/heretic/main.py"
+old = '''
+                            if not benchmarks:
+                                continue'''
+new = '''
+                            if False:
+                                continue'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "predefined-trial-repeated"
+file = "src/heretic/main.py"
+old = '''
+            if settings.trial_index is not None or reproduction_mode:
+                trial_loop_active = False'''
+new = '''
+            if reproduction_mode:
+                trial_loop_active = False'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+]
+
+[[mutation]]
+name = "predefined-action-repeated"
+file = "src/heretic/main.py"
+old = '''
+                if settings.model_action is not None:
+                    action_loop_active = False'''
+new = '''
+                if False:
+                    action_loop_active = False'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+]
+
+[[mutation]]
+name = "generate-check-only-peft"
+file = "src/heretic/model.py"
+old = '''
+        assert isinstance(self.model, (GenerationMixin, PeftModelForCausalLM))
+        outputs = self.model.generate(
+            **inputs,
+            **kwargs,'''
+new = '''
+        assert isinstance(self.model, (PeftModelForCausalLM,))
+        outputs = self.model.generate(
+            **inputs,
+            **kwargs,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_runs_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "generate-check-only-transformers"
+file = "src/heretic/model.py"
+old = '''
+        assert isinstance(self.model, (GenerationMixin, PeftModelForCausalLM))
+        outputs = self.model.generate(
+            **inputs,
+            **kwargs,'''
+new = '''
+        assert isinstance(self.model, (GenerationMixin,))
+        outputs = self.model.generate(
+            **inputs,
+            **kwargs,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+]
+
+[[mutation]]
+name = "chat-generate-check-only-transformers"
+file = "src/heretic/model.py"
+old = '''
+        assert isinstance(self.model, (GenerationMixin, PeftModelForCausalLM))
+        outputs = self.model.generate(
+            **inputs,
+            streamer=streamer,'''
+new = '''
+        assert isinstance(self.model, (GenerationMixin,))
+        outputs = self.model.generate(
+            **inputs,
+            streamer=streamer,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "generate-calls-forward"
+file = "src/heretic/model.py"
+old = '''
+        assert isinstance(self.model, (GenerationMixin, PeftModelForCausalLM))
+        outputs = self.model.generate(
+            **inputs,
+            **kwargs,'''
+new = '''
+        assert isinstance(self.model, (GenerationMixin, PeftModelForCausalLM))
+        outputs = self.model.forward(
+            **inputs,
+            **kwargs,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_runs_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_evaluate_model_scores_the_other_model",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_empty_number_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_checked",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_number_of_additional_trials_is_run",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "chat-generate-calls-forward"
+file = "src/heretic/model.py"
+old = '''
+        assert isinstance(self.model, (GenerationMixin, PeftModelForCausalLM))
+        outputs = self.model.generate(
+            **inputs,
+            streamer=streamer,'''
+new = '''
+        assert isinstance(self.model, (GenerationMixin, PeftModelForCausalLM))
+        outputs = self.model.forward(
+            **inputs,
+            streamer=streamer,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+]
+
+[[mutation]]
+name = "restored-trial-parameters-from-wrong-key"
+file = "src/heretic/main.py"
+old = 'trial_parameters = trial.user_attrs["parameters"]'
+new = 'trial_parameters = trial.user_attrs["index"]'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "parameters-class-from-bases"
+file = "src/heretic/modifier.py"
+old = "bases = cls.__orig_bases__"
+new = "bases = cls.__bases__"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "parameters-class-attribute-check-negated"
+file = "src/heretic/modifier.py"
+old = 'assert hasattr(cls, "__orig_bases__")'
+new = 'assert not hasattr(cls, "__orig_bases__")'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "parameters-class-tuple-check-negated"
+file = "src/heretic/modifier.py"
+old = "assert isinstance(bases, tuple)"
+new = "assert not isinstance(bases, tuple)"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_additional_trials_are_recorded_in_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_benchmark_with_nothing_selected_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answer_is_generated_from_the_conversation",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_answers_until_an_empty_message",
+    "test_run_lifecycle.RunLifecycleTests.test_chat_ends_with_standard_input",
+    "test_run_lifecycle.RunLifecycleTests.test_continued_study_runs_only_the_remaining_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_empty_save_path_returns_to_the_action_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_finished_study_offers_its_results",
+    "test_run_lifecycle.RunLifecycleTests.test_interrupted_study_offers_to_continue",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_additional_trials_run_without_asking",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_continue_skips_the_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_predefined_trial_and_action_skip_their_menus",
+    "test_run_lifecycle.RunLifecycleTests.test_reproduction_ignores_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_restored_model_is_the_chosen_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_return_from_the_action_menu_shows_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_is_offered_when_enabled",
+    "test_run_lifecycle.RunLifecycleTests.test_shell_without_a_chosen_trial_returns_to_the_trial_menu",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_run_no_trials",
+    "test_run_lifecycle.RunLifecycleTests.test_shown_results_use_the_stored_settings",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_replaces_the_checkpoint",
+    "test_run_lifecycle.RunLifecycleTests.test_start_from_scratch_runs_the_trials_from_the_first",
+    "test_run_lifecycle.RunLifecycleTests.test_study_is_unfinished_while_trials_run",
+    "test_run_lifecycle.RunLifecycleTests.test_trial_menu_lists_the_pareto_front_sorted_by_score",
+    "test_run_lifecycle.RunLifecycleTests.test_typed_save_path_is_saved_to",
+]
+
+[[mutation]]
+name = "benchmark-action-tokenizer-check-negated"
+file = "src/heretic/main.py"
+old = '''
+                            assert isinstance(
+                                tokenizer,'''
+new = '''
+                            assert not isinstance(
+                                tokenizer,'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+]
+
+[[mutation]]
+name = "benchmark-action-adapter-check-negated"
+file = "src/heretic/main.py"
+old = "assert isinstance(model.model, PeftModel)"
+new = "assert not isinstance(model.model, PeftModel)"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+]
+
+[[mutation]]
+name = "benchmark-original-with-the-adapter-on"
+file = "src/heretic/main.py"
+old = "with model.model.disable_adapter():"
+new = "with open(os.devnull):"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+]
+
+[[mutation]]
+name = "benchmark-original-results-are-this-models"
+file = "src/heretic/main.py"
+old = "original_results = get_results()"
+new = "original_results = results"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+]
+
+[[mutation]]
+name = "benchmark-original-cell-shows-this-model"
+file = "src/heretic/main.py"
+old = "format_value(original_results[metric])"
+new = "format_value(value)"
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+]
+
+[[mutation]]
+name = "benchmark-this-cell-shows-the-original-model"
+file = "src/heretic/main.py"
+old = '''
+                                            format_value(value),
+'''
+new = '''
+                                            format_value(original_results[metric]),
+'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+]
+
+[[mutation]]
+name = "benchmark-columns-swapped"
+file = "src/heretic/main.py"
+old = '''
+table.add_column("This model", justify="right")
+                                table.add_column("Original model", justify="right")'''
+new = '''
+table.add_column("Original model", justify="right")
+                                table.add_column("This model", justify="right")'''
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+]
+
+[[mutation]]
+name = "benchmark-scope-inverted"
+file = "src/heretic/main.py"
+old = 'benchmark_original_model = scope == "Benchmark both models"'
+new = 'benchmark_original_model = scope != "Benchmark both models"'
+tests = [
+    "test_run_lifecycle.RunLifecycleTests.test_both_models_are_benchmarked",
+]

@@ -1,0 +1,483 @@
+# Mutations that tests/test_inline_disables.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "src-not-scanned"
+file = "tests/test_inline_disables.py"
+old = 'for directory in ("src", "tests"):'
+new = 'for directory in ("tests",):'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_copy_counted",
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "tests-not-scanned"
+file = "tests/test_inline_disables.py"
+old = 'for directory in ("src", "tests"):'
+new = 'for directory in ("src",):'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "subfolders-not-scanned"
+file = "tests/test_inline_disables.py"
+old = '.rglob("*.py")'
+new = '.glob("*.py")'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_copy_counted",
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "direct-children-not-scanned"
+file = "tests/test_inline_disables.py"
+old = '.rglob("*.py")'
+new = '.glob("*/**/*.py")'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "whole-root-scanned"
+file = "tests/test_inline_disables.py"
+old = 'for directory in ("src", "tests"):'
+new = 'for directory in ("",):'
+tests = [
+    "test_inline_disables.TestFindDisables.test_only_comments_under_src_and_tests_count",
+]
+
+[[mutation]]
+name = "only-first-file-scanned"
+file = "tests/test_inline_disables.py"
+old = '''
+disables[(path.relative_to(root).as_posix(), token.string)] += 1
+'''
+new = '''
+disables[(path.relative_to(root).as_posix(), token.string)] += 1
+            break
+'''
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "earlier-files-dropped"
+file = "tests/test_inline_disables.py"
+old = '''
+        for path in (root / directory).rglob("*.py"):
+'''
+new = '''
+        for path in (root / directory).rglob("*.py"):
+            disables.clear()
+'''
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "strings-scanned"
+file = "tests/test_inline_disables.py"
+old = "if token.type == tokenize.COMMENT and DISABLE.search(token.string):"
+new = "if DISABLE.search(token.string):"
+tests = [
+    "test_inline_disables.TestFindDisables.test_only_comments_under_src_and_tests_count",
+    "test_inline_disables.TestInlineDisables.test_no_inline_disables",
+]
+
+[[mutation]]
+name = "comment-check-negated"
+file = "tests/test_inline_disables.py"
+old = "token.type == tokenize.COMMENT"
+new = "token.type != tokenize.COMMENT"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_copy_counted",
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+    "test_inline_disables.TestFindDisables.test_only_comments_under_src_and_tests_count",
+    "test_inline_disables.TestInlineDisables.test_no_inline_disables",
+]
+
+[[mutation]]
+name = "line-searched-not-comment"
+file = "tests/test_inline_disables.py"
+old = "DISABLE.search(token.string)"
+new = "DISABLE.search(token.line)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_only_comments_under_src_and_tests_count",
+]
+
+[[mutation]]
+name = "tokens-not-read"
+file = "tests/test_inline_disables.py"
+old = "tokenize.generate_tokens(file.readline)"
+new = "[]"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_copy_counted",
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "match-not-search"
+file = "tests/test_inline_disables.py"
+old = "DISABLE.search(token.string)"
+new = "DISABLE.match(token.string)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_copy_counted",
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "copies-not-counted"
+file = "tests/test_inline_disables.py"
+old = "token.string)] += 1"
+new = "token.string)] = 1"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_copy_counted",
+]
+
+[[mutation]]
+name = "file-name-not-path"
+file = "tests/test_inline_disables.py"
+old = "path.relative_to(root).as_posix()"
+new = "path.name"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_copy_counted",
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "case-sensitive"
+file = "tests/test_inline_disables.py"
+old = '''
+    re.IGNORECASE,
+'''
+new = ""
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "case-only-for-noqa-and-pragma"
+file = "tests/test_inline_disables.py"
+old = '''
+    r"\b(noqa"
+    r"|(ty|type)\s*:\s*ignore"
+    r"|(ruff|isort|fmt|yapf|mypy|pyright|pylint)\s*:"
+    r"|pragma[:\s]?\s*no\s*(cover|branch))",
+    re.IGNORECASE,
+'''
+new = '''
+    r"\b((?i:noqa)"
+    r"|(ty|type)\s*:\s*ignore"
+    r"|(ruff|isort|fmt|yapf|mypy|pyright|pylint)\s*:"
+    r"|(?i:pragma[:\s]?\s*no\s*(cover|branch)))",
+'''
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "word-boundary-dropped"
+file = "tests/test_inline_disables.py"
+old = 'r"\b(noqa"'
+new = 'r"(noqa"'
+tests = [
+    "test_inline_disables.TestFindDisables.test_only_comments_under_src_and_tests_count",
+]
+
+[[mutation]]
+name = "noqa-not-matched"
+file = "tests/test_inline_disables.py"
+old = '''
+r"\b(noqa"
+    r"|(ty|type)'''
+new = 'r"\b((ty|type)'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_copy_counted",
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "bare-noqa-not-matched"
+file = "tests/test_inline_disables.py"
+old = 'r"\b(noqa"'
+new = 'r"\b(noqa:"'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_copy_counted",
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "ty-ignore-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(ty|type)"
+new = "(type)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "type-ignore-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(ty|type)"
+new = "(ty)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "space-before-colon-of-ty-and-type-not-allowed"
+file = "tests/test_inline_disables.py"
+old = '(ty|type)\s*:'
+new = "(ty|type):"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "one-space-before-colon-of-ty-and-type-at-most"
+file = "tests/test_inline_disables.py"
+old = '(ty|type)\s*:'
+new = '(ty|type)\s?:'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "space-after-colon-of-ty-and-type-required"
+file = "tests/test_inline_disables.py"
+old = ':\s*ignore'
+new = ':\s+ignore'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "one-space-after-colon-of-ty-and-type-at-most"
+file = "tests/test_inline_disables.py"
+old = ':\s*ignore'
+new = ':\s?ignore'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "ruff-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(ruff|isort|fmt|yapf|mypy|pyright|pylint)"
+new = "(isort|fmt|yapf|mypy|pyright|pylint)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "isort-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(ruff|isort|fmt|yapf|mypy|pyright|pylint)"
+new = "(ruff|fmt|yapf|mypy|pyright|pylint)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "fmt-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(ruff|isort|fmt|yapf|mypy|pyright|pylint)"
+new = "(ruff|isort|yapf|mypy|pyright|pylint)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "yapf-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(ruff|isort|fmt|yapf|mypy|pyright|pylint)"
+new = "(ruff|isort|fmt|mypy|pyright|pylint)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "mypy-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(ruff|isort|fmt|yapf|mypy|pyright|pylint)"
+new = "(ruff|isort|fmt|yapf|pyright|pylint)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "pyright-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(ruff|isort|fmt|yapf|mypy|pyright|pylint)"
+new = "(ruff|isort|fmt|yapf|mypy|pylint)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "pylint-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(ruff|isort|fmt|yapf|mypy|pyright|pylint)"
+new = "(ruff|isort|fmt|yapf|mypy|pyright)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "space-before-colon-of-directives-not-allowed"
+file = "tests/test_inline_disables.py"
+old = '(ruff|isort|fmt|yapf|mypy|pyright|pylint)\s*:'
+new = "(ruff|isort|fmt|yapf|mypy|pyright|pylint):"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "one-space-before-colon-of-directives-at-most"
+file = "tests/test_inline_disables.py"
+old = '(ruff|isort|fmt|yapf|mypy|pyright|pylint)\s*:'
+new = '(ruff|isort|fmt|yapf|mypy|pyright|pylint)\s?:'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "no-cover-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(cover|branch)"
+new = "(branch)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "no-branch-not-matched"
+file = "tests/test_inline_disables.py"
+old = "(cover|branch)"
+new = "(cover)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "colon-after-pragma-required"
+file = "tests/test_inline_disables.py"
+old = 'pragma[:\s]?\s*no'
+new = 'pragma:\s*no'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "separator-after-pragma-required"
+file = "tests/test_inline_disables.py"
+old = 'pragma[:\s]?'
+new = 'pragma[:\s]'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "one-space-before-no-at-most"
+file = "tests/test_inline_disables.py"
+old = '[:\s]?\s*no'
+new = '[:\s]?\s?no'
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "space-after-no-required"
+file = "tests/test_inline_disables.py"
+old = 'no\s*('
+new = 'no\s+('
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "one-space-after-no-at-most"
+file = "tests/test_inline_disables.py"
+old = 'no\s*('
+new = 'no\s?('
+tests = [
+    "test_inline_disables.TestFindDisables.test_every_kind_found_in_src_and_tests",
+]
+
+[[mutation]]
+name = "repository-root-wrong"
+file = "tests/test_inline_disables.py"
+old = "Path(__file__).resolve().parent.parent"
+new = "Path(__file__).resolve().parent"
+tests = [
+    "test_inline_disables.TestInlineDisables.test_no_inline_disables",
+]
+
+[[mutation]]
+name = "new-noqa-in-src"
+file = "src/heretic/utils.py"
+old = '''
+    return StudyDirection[optimization.upper()]
+'''
+new = '''
+    return StudyDirection[optimization.upper()]  # noqa: E501
+'''
+tests = [
+    "test_inline_disables.TestInlineDisables.test_no_inline_disables",
+]
+
+[[mutation]]
+name = "only-strings-left-out"
+file = "tests/test_inline_disables.py"
+old = "token.type == tokenize.COMMENT"
+new = "token.type != tokenize.STRING"
+tests = [
+    "test_inline_disables.TestFindDisables.test_only_comments_under_src_and_tests_count",
+]
+
+[[mutation]]
+name = "comments-and-strings-scanned"
+file = "tests/test_inline_disables.py"
+old = "token.type == tokenize.COMMENT"
+new = "token.type in (tokenize.COMMENT, tokenize.STRING)"
+tests = [
+    "test_inline_disables.TestFindDisables.test_only_comments_under_src_and_tests_count",
+    "test_inline_disables.TestInlineDisables.test_no_inline_disables",
+]
+
+[[mutation]]
+name = "ignore-without-ty-or-type"
+file = "tests/test_inline_disables.py"
+old = 'r"|(ty|type)\s*:\s*ignore"'
+new = 'r"|((ty|type)\s*:)?\s*ignore"'
+tests = [
+    "test_inline_disables.TestFindDisables.test_only_comments_under_src_and_tests_count",
+    "test_inline_disables.TestInlineDisables.test_no_inline_disables",
+]
+
+[[mutation]]
+name = "new-ty-ignore-in-tests"
+file = "tests/tiny_model.py"
+old = '''
+def write_tiny_model(directory: Path, **config_overrides: Any) -> str:
+'''
+new = '''
+def write_tiny_model(directory: Path, **config_overrides: Any) -> str:  # ty:ignore[invalid-return-type]
+'''
+tests = [
+    "test_inline_disables.TestInlineDisables.test_no_inline_disables",
+]
+
+[[mutation]]
+name = "new-noqa-directly-in-tests"
+file = "tests/heretic_cli.py"
+old = '''
+import sysconfig
+'''
+new = '''
+import sysconfig  # noqa: F401
+'''
+tests = [
+    "test_inline_disables.TestInlineDisables.test_no_inline_disables",
+]

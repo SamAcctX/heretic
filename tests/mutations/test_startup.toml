@@ -1,0 +1,1245 @@
+# Mutations that tests/test_startup.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "import-gc-dropped"
+file = "src/heretic/main.py"
+old = '''
+import gc
+import json
+'''
+new = '''
+import json
+'''
+tests = [
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_import_time_heap_is_frozen",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+]
+
+[[mutation]]
+name = "freeze-replaced-by-disable"
+file = "src/heretic/main.py"
+old = '''
+
+gc.freeze()
+'''
+new = '''
+
+gc.disable()
+'''
+tests = [
+    "test_startup.ImportHeapTests.test_import_time_heap_is_frozen",
+]
+
+[[mutation]]
+name = "freeze-replaced-by-collect"
+file = "src/heretic/main.py"
+old = '''
+
+gc.freeze()
+'''
+new = '''
+
+gc.collect()
+'''
+tests = [
+    "test_startup.ImportHeapTests.test_import_time_heap_is_frozen",
+]
+
+[[mutation]]
+name = "freeze-above-heavy-imports"
+file = "src/heretic/main.py"
+old = '''
+import gc
+import json
+import logging
+import math
+import random
+import re
+import time
+import warnings
+from os.path import commonprefix
+from pathlib import Path
+from typing import Any, cast
+
+import huggingface_hub
+import IPython
+import lm_eval
+import numpy as np
+import optuna
+import questionary
+import rich.traceback
+import torch
+import transformers
+from huggingface_hub import HfApi, ModelCard, ModelCardData
+from huggingface_hub.errors import HFValidationError
+from lm_eval.models.huggingface import HFLM
+from optuna import Study, Trial, TrialPruned
+from optuna.exceptions import ExperimentalWarning
+from optuna.samplers import TPESampler
+from optuna.storages import JournalStorage
+from optuna.storages.journal import JournalFileBackend, JournalFileOpenLock
+from optuna.trial import FrozenTrial, TrialState, create_trial
+from peft import PeftModel
+from pydantic import ValidationError
+from questionary import Choice, Style
+from rich.markup import escape
+from rich.table import Table
+from rich.text import Text
+from transformers import PreTrainedTokenizer, PreTrainedTokenizerFast
+from transformers.utils import PushToHubMixin
+
+from .config import (
+    DatasetSpecification,
+    ExportStrategy,
+    QuantizationMethod,
+)
+from .errors import ConfigurationError, HereticError, exit_with_error
+from .evaluator import Evaluator
+from .model import Model, get_model_class
+from .modifier import load_and_init_modifiers
+from .plugin import Context, is_builtin_plugin
+from .reproduce import (
+    check_environment,
+    collect_reproducibles,
+    invalid_reproduction_information,
+    load_reproduction_information,
+)
+from .system import empty_cache, get_accelerator_info
+from .utils import (
+    ask_if_unset,
+    format_dataset_specification,
+    format_duration,
+    format_exception,
+    get_file_sha256,
+    get_readme_intro,
+    is_dataset_specification_reproducible,
+    is_hf_path,
+    iter_single_datasets,
+    load_prompts,
+    print,
+    print_memory_usage,
+    upload_reproduce_folder,
+)
+
+# The objects created by the imports above live as long as the process. Freezing them
+# keeps every garbage collection (empty_cache() runs two) from walking them again.
+gc.freeze()
+'''
+new = '''
+import gc
+gc.freeze()
+import json
+import logging
+import math
+import random
+import re
+import time
+import warnings
+from os.path import commonprefix
+from pathlib import Path
+from typing import Any, cast
+
+import huggingface_hub
+import IPython
+import lm_eval
+import numpy as np
+import optuna
+import questionary
+import rich.traceback
+import torch
+import transformers
+from huggingface_hub import HfApi, ModelCard, ModelCardData
+from huggingface_hub.errors import HFValidationError
+from lm_eval.models.huggingface import HFLM
+from optuna import Study, Trial, TrialPruned
+from optuna.exceptions import ExperimentalWarning
+from optuna.samplers import TPESampler
+from optuna.storages import JournalStorage
+from optuna.storages.journal import JournalFileBackend, JournalFileOpenLock
+from optuna.trial import FrozenTrial, TrialState, create_trial
+from peft import PeftModel
+from pydantic import ValidationError
+from questionary import Choice, Style
+from rich.markup import escape
+from rich.table import Table
+from rich.text import Text
+from transformers import PreTrainedTokenizer, PreTrainedTokenizerFast
+from transformers.utils import PushToHubMixin
+
+from .config import (
+    DatasetSpecification,
+    ExportStrategy,
+    QuantizationMethod,
+)
+from .errors import ConfigurationError, HereticError, exit_with_error
+from .evaluator import Evaluator
+from .model import Model, get_model_class
+from .modifier import load_and_init_modifiers
+from .plugin import Context, is_builtin_plugin
+from .reproduce import (
+    check_environment,
+    collect_reproducibles,
+    invalid_reproduction_information,
+    load_reproduction_information,
+)
+from .system import empty_cache, get_accelerator_info
+from .utils import (
+    ask_if_unset,
+    format_dataset_specification,
+    format_duration,
+    format_exception,
+    get_file_sha256,
+    get_readme_intro,
+    is_dataset_specification_reproducible,
+    is_hf_path,
+    iter_single_datasets,
+    load_prompts,
+    print,
+    print_memory_usage,
+    upload_reproduce_folder,
+)
+'''
+tests = [
+    "test_startup.ImportHeapTests.test_import_time_heap_is_frozen",
+]
+
+[[mutation]]
+name = "freeze-before-own-modules"
+file = "src/heretic/main.py"
+old = '''
+import gc
+import json
+import logging
+import math
+import random
+import re
+import time
+import warnings
+from os.path import commonprefix
+from pathlib import Path
+from typing import Any, cast
+
+import huggingface_hub
+import IPython
+import lm_eval
+import numpy as np
+import optuna
+import questionary
+import rich.traceback
+import torch
+import transformers
+from huggingface_hub import HfApi, ModelCard, ModelCardData
+from huggingface_hub.errors import HFValidationError
+from lm_eval.models.huggingface import HFLM
+from optuna import Study, Trial, TrialPruned
+from optuna.exceptions import ExperimentalWarning
+from optuna.samplers import TPESampler
+from optuna.storages import JournalStorage
+from optuna.storages.journal import JournalFileBackend, JournalFileOpenLock
+from optuna.trial import FrozenTrial, TrialState, create_trial
+from peft import PeftModel
+from pydantic import ValidationError
+from questionary import Choice, Style
+from rich.markup import escape
+from rich.table import Table
+from rich.text import Text
+from transformers import PreTrainedTokenizer, PreTrainedTokenizerFast
+from transformers.utils import PushToHubMixin
+
+from .config import (
+    DatasetSpecification,
+    ExportStrategy,
+    QuantizationMethod,
+)
+from .errors import ConfigurationError, HereticError, exit_with_error
+from .evaluator import Evaluator
+from .model import Model, get_model_class
+from .modifier import load_and_init_modifiers
+from .plugin import Context, is_builtin_plugin
+from .reproduce import (
+    check_environment,
+    collect_reproducibles,
+    invalid_reproduction_information,
+    load_reproduction_information,
+)
+from .system import empty_cache, get_accelerator_info
+from .utils import (
+    ask_if_unset,
+    format_dataset_specification,
+    format_duration,
+    format_exception,
+    get_file_sha256,
+    get_readme_intro,
+    is_dataset_specification_reproducible,
+    is_hf_path,
+    iter_single_datasets,
+    load_prompts,
+    print,
+    print_memory_usage,
+    upload_reproduce_folder,
+)
+
+# The objects created by the imports above live as long as the process. Freezing them
+# keeps every garbage collection (empty_cache() runs two) from walking them again.
+gc.freeze()
+'''
+new = '''
+import gc
+import json
+import logging
+import math
+import random
+import re
+import time
+import warnings
+from os.path import commonprefix
+from pathlib import Path
+from typing import Any, cast
+
+import huggingface_hub
+import IPython
+import lm_eval
+import numpy as np
+import optuna
+import questionary
+import rich.traceback
+import torch
+import transformers
+from huggingface_hub import HfApi, ModelCard, ModelCardData
+from huggingface_hub.errors import HFValidationError
+from lm_eval.models.huggingface import HFLM
+from optuna import Study, Trial, TrialPruned
+from optuna.exceptions import ExperimentalWarning
+from optuna.samplers import TPESampler
+from optuna.storages import JournalStorage
+from optuna.storages.journal import JournalFileBackend, JournalFileOpenLock
+from optuna.trial import FrozenTrial, TrialState, create_trial
+from peft import PeftModel
+from pydantic import ValidationError
+from questionary import Choice, Style
+from rich.markup import escape
+from rich.table import Table
+from rich.text import Text
+from transformers import PreTrainedTokenizer, PreTrainedTokenizerFast
+from transformers.utils import PushToHubMixin
+
+gc.freeze()
+from .config import (
+    DatasetSpecification,
+    ExportStrategy,
+    QuantizationMethod,
+)
+from .errors import ConfigurationError, HereticError, exit_with_error
+from .evaluator import Evaluator
+from .model import Model, get_model_class
+from .modifier import load_and_init_modifiers
+from .plugin import Context, is_builtin_plugin
+from .reproduce import (
+    check_environment,
+    collect_reproducibles,
+    invalid_reproduction_information,
+    load_reproduction_information,
+)
+from .system import empty_cache, get_accelerator_info
+from .utils import (
+    ask_if_unset,
+    format_dataset_specification,
+    format_duration,
+    format_exception,
+    get_file_sha256,
+    get_readme_intro,
+    is_dataset_specification_reproducible,
+    is_hf_path,
+    iter_single_datasets,
+    load_prompts,
+    print,
+    print_memory_usage,
+    upload_reproduce_folder,
+)
+'''
+tests = [
+    "test_startup.ImportHeapTests.test_import_time_heap_is_frozen",
+]
+
+[[mutation]]
+name = "freeze-before-reproduce"
+file = "src/heretic/main.py"
+old = '''
+import gc
+import json
+import logging
+import math
+import random
+import re
+import time
+import warnings
+from os.path import commonprefix
+from pathlib import Path
+from typing import Any, cast
+
+import huggingface_hub
+import IPython
+import lm_eval
+import numpy as np
+import optuna
+import questionary
+import rich.traceback
+import torch
+import transformers
+from huggingface_hub import HfApi, ModelCard, ModelCardData
+from huggingface_hub.errors import HFValidationError
+from lm_eval.models.huggingface import HFLM
+from optuna import Study, Trial, TrialPruned
+from optuna.exceptions import ExperimentalWarning
+from optuna.samplers import TPESampler
+from optuna.storages import JournalStorage
+from optuna.storages.journal import JournalFileBackend, JournalFileOpenLock
+from optuna.trial import FrozenTrial, TrialState, create_trial
+from peft import PeftModel
+from pydantic import ValidationError
+from questionary import Choice, Style
+from rich.markup import escape
+from rich.table import Table
+from rich.text import Text
+from transformers import PreTrainedTokenizer, PreTrainedTokenizerFast
+from transformers.utils import PushToHubMixin
+
+from .config import (
+    DatasetSpecification,
+    ExportStrategy,
+    QuantizationMethod,
+)
+from .errors import ConfigurationError, HereticError, exit_with_error
+from .evaluator import Evaluator
+from .model import Model, get_model_class
+from .modifier import load_and_init_modifiers
+from .plugin import Context, is_builtin_plugin
+from .reproduce import (
+    check_environment,
+    collect_reproducibles,
+    invalid_reproduction_information,
+    load_reproduction_information,
+)
+from .system import empty_cache, get_accelerator_info
+from .utils import (
+    ask_if_unset,
+    format_dataset_specification,
+    format_duration,
+    format_exception,
+    get_file_sha256,
+    get_readme_intro,
+    is_dataset_specification_reproducible,
+    is_hf_path,
+    iter_single_datasets,
+    load_prompts,
+    print,
+    print_memory_usage,
+    upload_reproduce_folder,
+)
+
+# The objects created by the imports above live as long as the process. Freezing them
+# keeps every garbage collection (empty_cache() runs two) from walking them again.
+gc.freeze()
+'''
+new = '''
+import gc
+import json
+import logging
+import math
+import random
+import re
+import time
+import warnings
+from os.path import commonprefix
+from pathlib import Path
+from typing import Any, cast
+
+import huggingface_hub
+import IPython
+import lm_eval
+import numpy as np
+import optuna
+import questionary
+import rich.traceback
+import torch
+import transformers
+from huggingface_hub import HfApi, ModelCard, ModelCardData
+from huggingface_hub.errors import HFValidationError
+from lm_eval.models.huggingface import HFLM
+from optuna import Study, Trial, TrialPruned
+from optuna.exceptions import ExperimentalWarning
+from optuna.samplers import TPESampler
+from optuna.storages import JournalStorage
+from optuna.storages.journal import JournalFileBackend, JournalFileOpenLock
+from optuna.trial import FrozenTrial, TrialState, create_trial
+from peft import PeftModel
+from pydantic import ValidationError
+from questionary import Choice, Style
+from rich.markup import escape
+from rich.table import Table
+from rich.text import Text
+from transformers import PreTrainedTokenizer, PreTrainedTokenizerFast
+from transformers.utils import PushToHubMixin
+
+from .config import (
+    DatasetSpecification,
+    ExportStrategy,
+    QuantizationMethod,
+)
+from .errors import ConfigurationError, HereticError, exit_with_error
+from .evaluator import Evaluator
+from .model import Model, get_model_class
+from .modifier import load_and_init_modifiers
+from .plugin import Context, is_builtin_plugin
+gc.freeze()
+from .reproduce import (
+    check_environment,
+    collect_reproducibles,
+    invalid_reproduction_information,
+    load_reproduction_information,
+)
+from .system import empty_cache, get_accelerator_info
+from .utils import (
+    ask_if_unset,
+    format_dataset_specification,
+    format_duration,
+    format_exception,
+    get_file_sha256,
+    get_readme_intro,
+    is_dataset_specification_reproducible,
+    is_hf_path,
+    iter_single_datasets,
+    load_prompts,
+    print,
+    print_memory_usage,
+    upload_reproduce_folder,
+)
+'''
+tests = [
+    "test_startup.ImportHeapTests.test_import_time_heap_is_frozen",
+]
+
+[[mutation]]
+name = "entry-imports-torch"
+file = "src/heretic/cli.py"
+old = '''
+from importlib.metadata import version
+'''
+new = '''
+from importlib.metadata import version
+
+import torch
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_imports_nothing_heavy",
+    "test_startup.EarlyStartTests.test_default_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_help_imports_nothing_heavy",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+]
+
+[[mutation]]
+name = "validation-behind-import"
+file = "src/heretic/cli.py"
+old = '''
+    settings = load_settings()
+
+    # Only now that the configuration is valid, import the heavyweight dependencies.
+    from .main import main as run_heretic
+'''
+new = '''
+    # Only now that the configuration is valid, import the heavyweight dependencies.
+    from .main import main as run_heretic
+
+    settings = load_settings()
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_imports_nothing_heavy",
+    "test_startup.EarlyStartTests.test_help_imports_nothing_heavy",
+]
+
+[[mutation]]
+name = "settings-validator-imports-torch"
+file = "src/heretic/config.py"
+old = '''
+def _config_file_settings(settings_cls: type[BaseSettings]) -> TomlConfigSettingsSource:
+'''
+new = '''
+def _config_file_settings(settings_cls: type[BaseSettings]) -> TomlConfigSettingsSource:
+    import torch
+
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_imports_nothing_heavy",
+    "test_startup.EarlyStartTests.test_default_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+]
+
+[[mutation]]
+name = "utf8-loop-dropped"
+file = "src/heretic/cli.py"
+old = "for stream in (sys.stdout, sys.stderr):"
+new = "for stream in ():"
+tests = [
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]
+
+[[mutation]]
+name = "utf8-stdout-only"
+file = "src/heretic/cli.py"
+old = "for stream in (sys.stdout, sys.stderr):"
+new = "for stream in (sys.stdout,):"
+tests = [
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]
+
+[[mutation]]
+name = "utf8-stderr-only"
+file = "src/heretic/cli.py"
+old = "for stream in (sys.stdout, sys.stderr):"
+new = "for stream in (sys.stderr,):"
+tests = [
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]
+
+[[mutation]]
+name = "utf8-condition-negated"
+file = "src/heretic/cli.py"
+old = '.lower() != "utf-8"'
+new = '.lower() == "utf-8"'
+tests = [
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]
+
+[[mutation]]
+name = "utf8-wrong-encoding"
+file = "src/heretic/cli.py"
+old = 'stream.reconfigure(encoding="utf-8")'
+new = 'stream.reconfigure(encoding="latin-1")'
+tests = [
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]
+
+[[mutation]]
+name = "utf8-hasattr-dropped"
+file = "src/heretic/cli.py"
+old = '''
+        isinstance(stream, io.TextIOWrapper)
+        and '''
+new = "        "
+tests = [
+    "test_startup.EarlyStartTests.test_import_with_captured_output",
+]
+
+[[mutation]]
+name = "console-highlight"
+file = "src/heretic/cli.py"
+old = "print = Console(highlight=False).print"
+new = "print = Console(highlight=True).print"
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+]
+
+[[mutation]]
+name = "console-to-stderr"
+file = "src/heretic/cli.py"
+old = "print = Console(highlight=False).print"
+new = "print = Console(highlight=False, stderr=True).print"
+tests = [
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+]
+
+[[mutation]]
+name = "utf8-only-ascii-streams"
+file = "src/heretic/cli.py"
+old = '.lower() != "utf-8"'
+new = '.lower() == "ascii"'
+tests = [
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]
+
+[[mutation]]
+name = "help-short-option-dropped"
+file = "src/heretic/cli.py"
+old = 'return "-h" in args or "--help" in args'
+new = 'return "--help" in args'
+tests = [
+    "test_startup.LoadSettingsTests.test_short_help_without_banner",
+]
+
+[[mutation]]
+name = "help-long-option-dropped"
+file = "src/heretic/cli.py"
+old = 'return "-h" in args or "--help" in args'
+new = 'return "-h" in args'
+tests = [
+    "test_startup.EarlyStartTests.test_help_without_banner",
+]
+
+[[mutation]]
+name = "help-or-and"
+file = "src/heretic/cli.py"
+old = 'return "-h" in args or "--help" in args'
+new = 'return "-h" in args and "--help" in args'
+tests = [
+    "test_startup.EarlyStartTests.test_help_without_banner",
+    "test_startup.LoadSettingsTests.test_short_help_without_banner",
+]
+
+[[mutation]]
+name = "help-check-dropped"
+file = "src/heretic/cli.py"
+old = '''
+    if _is_help_invocation():
+        Settings()
+'''
+new = ""
+tests = [
+    "test_startup.EarlyStartTests.test_help_without_banner",
+    "test_startup.LoadSettingsTests.test_short_help_without_banner",
+]
+
+[[mutation]]
+name = "help-after-banner"
+file = "src/heretic/cli.py"
+old = '''
+    # Parse and handle CLI help before printing the banner.
+    if _is_help_invocation():
+        Settings()
+
+    # Modified "Pagga" font from https://budavariam.github.io/asciiart-text/
+    print(f"[cyan]█░█░█▀▀░█▀▄░█▀▀░▀█▀░█░█▀▀[/]  v{version('heretic-llm')}")
+    print(
+        "[cyan]█▀█░█▀▀░█▀▄░█▀▀░░█░░█░█░░[/]  [blue underline]https://heretic-project.org[/]"
+    )
+    print(
+        "[cyan]▀░▀░▀▀▀░▀░▀░▀▀▀░░▀░░▀░▀▀▀[/]  [blue underline]https://github.com/Vinay-Umrethe/heretic[/]"
+    )
+    print()
+
+'''
+new = '''
+    # Modified "Pagga" font from https://budavariam.github.io/asciiart-text/
+    print(f"[cyan]█░█░█▀▀░█▀▄░█▀▀░▀█▀░█░█▀▀[/]  v{version('heretic-llm')}")
+    print(
+        "[cyan]█▀█░█▀▀░█▀▄░█▀▀░░█░░█░█░░[/]  [blue underline]https://heretic-project.org[/]"
+    )
+    print(
+        "[cyan]▀░▀░▀▀▀░▀░▀░▀▀▀░░▀░░▀░▀▀▀[/]  [blue underline]https://github.com/Vinay-Umrethe/heretic[/]"
+    )
+    print()
+
+    # Parse and handle CLI help before printing the banner.
+    if _is_help_invocation():
+        Settings()
+
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_help_without_banner",
+    "test_startup.LoadSettingsTests.test_short_help_without_banner",
+]
+
+[[mutation]]
+name = "banner-dropped-in-cli"
+file = "src/heretic/cli.py"
+old = '''
+    print(f"[cyan]█░█░█▀▀░█▀▄░█▀▀░▀█▀░█░█▀▀[/]  v{version('heretic-llm')}")
+'''
+new = ""
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+]
+
+[[mutation]]
+name = "banner-wrong-version"
+file = "src/heretic/cli.py"
+old = "v{version('heretic-llm')}"
+new = "v{version('pydantic')}"
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+]
+
+[[mutation]]
+name = "report-count-1"
+file = "src/heretic/cli.py"
+old = "{error.error_count()}"
+new = "1"
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "report-count-distinct-fields"
+file = "src/heretic/cli.py"
+old = "{error.error_count()}"
+new = "{len({e['loc'][0] for e in error.errors()})}"
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "report-one-error-per-field"
+file = "src/heretic/cli.py"
+old = "for error_details in error.errors():"
+new = "for error_details in {e['loc'][0]: e for e in error.errors()}.values():"
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "report-blank-line-dropped"
+file = "src/heretic/cli.py"
+old = '''
+        print()
+        print(
+            "Run [bold]heretic --help[/]'''
+new = '''
+        print(
+            "Run [bold]heretic --help[/]'''
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "report-no-exit"
+file = "src/heretic/cli.py"
+old = "raise SystemExit(2) from None"
+new = "return None"
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_imports_nothing_heavy",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+]
+
+[[mutation]]
+name = "settings-not-returned"
+file = "src/heretic/cli.py"
+old = '''
+    return settings
+'''
+new = ""
+tests = [
+    "test_startup.EarlyStartTests.test_default_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "argv-guess-model-guard-dropped"
+file = "src/heretic/cli.py"
+old = '''
+    if "--model" in options:
+        return
+'''
+new = ""
+tests = [
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "argv-guess-flag-guard-dropped"
+file = "src/heretic/cli.py"
+old = '''
+        if option.startswith("-"):
+'''
+new = '''
+        if False:
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "argv-guess-flag-guard-negated"
+file = "src/heretic/cli.py"
+old = 'if option.startswith("-"):'
+new = 'if not option.startswith("-"):'
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "argv-guess-insert-first"
+file = "src/heretic/cli.py"
+old = 'sys.argv.insert(models[0], "--model")'
+new = 'sys.argv.insert(0, "--model")'
+tests = [
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "argv-placeholder-collect-dropped"
+file = "src/heretic/cli.py"
+old = '"--collect-reproducibles" in options or "--reproduce" in options'
+new = '"--reproduce" in options'
+tests = [
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "argv-placeholder-reproduce-dropped"
+file = "src/heretic/cli.py"
+old = '"--collect-reproducibles" in options or "--reproduce" in options'
+new = '"--collect-reproducibles" in options'
+tests = [
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "argv-placeholder-not-empty"
+file = "src/heretic/cli.py"
+old = 'sys.argv.extend(["--model", ""])'
+new = 'sys.argv.extend(["--model", "placeholder"])'
+tests = [
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "traceback-not-installed"
+file = "src/heretic/cli.py"
+old = '''
+def main():
+    rich.traceback.install()
+'''
+new = '''
+def main():
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_early_crash_has_rich_traceback",
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]
+
+[[mutation]]
+name = "traceback-installed-after-validation"
+file = "src/heretic/cli.py"
+old = '''
+    rich.traceback.install()
+
+    settings = load_settings()
+'''
+new = '''
+    settings = load_settings()
+    rich.traceback.install()
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_early_crash_has_rich_traceback",
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]
+
+[[mutation]]
+name = "settings-not-handed-on"
+file = "src/heretic/cli.py"
+old = '''
+    run_heretic(settings)
+'''
+new = '''
+    run_heretic()
+'''
+tests = [
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+]
+
+[[mutation]]
+name = "main-ignores-settings"
+file = "src/heretic/main.py"
+old = "run(load_settings() if settings is None else settings)"
+new = "run(load_settings())"
+tests = [
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+]
+
+[[mutation]]
+name = "main-without-settings-broken"
+file = "src/heretic/main.py"
+old = "run(load_settings() if settings is None else settings)"
+new = "run(settings)"
+tests = [
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+]
+
+[[mutation]]
+name = "main-none-check-negated"
+file = "src/heretic/main.py"
+old = "if settings is None else settings"
+new = "if settings is not None else settings"
+tests = [
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+]
+
+[[mutation]]
+name = "main-settings-required"
+file = "src/heretic/main.py"
+old = "def main(settings: Settings | None = None):"
+new = "def main(settings: Settings | None):"
+tests = [
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+]
+
+[[mutation]]
+name = "run-validates-again"
+file = "src/heretic/main.py"
+old = '''
+def run(settings: Settings):
+'''
+new = '''
+def run(settings: Settings):
+    settings = load_settings()
+'''
+tests = [
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+]
+
+[[mutation]]
+name = "freeze-dropped"
+file = "src/heretic/main.py"
+old = '''
+
+gc.freeze()
+'''
+new = '''
+
+'''
+tests = [
+    "test_startup.ImportHeapTests.test_import_time_heap_is_frozen",
+]
+
+[[mutation]]
+name = "placeholder-not-empty"
+file = "src/heretic/cli.py"
+old = '''
+        sys.argv.extend(["--model", ""])
+'''
+new = '''
+        sys.argv.extend(["--model", "placeholder"])
+'''
+tests = [
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "banner-after-validation"
+file = "src/heretic/cli.py"
+old = '''
+    # Modified "Pagga" font from https://budavariam.github.io/asciiart-text/
+    print(f"[cyan]█░█░█▀▀░█▀▄░█▀▀░▀█▀░█░█▀▀[/]  v{version('heretic-llm')}")
+    print(
+        "[cyan]█▀█░█▀▀░█▀▄░█▀▀░░█░░█░█░░[/]  [blue underline]https://heretic-project.org[/]"
+    )
+    print(
+        "[cyan]▀░▀░▀▀▀░▀░▀░▀▀▀░░▀░░▀░▀▀▀[/]  [blue underline]https://github.com/Vinay-Umrethe/heretic[/]"
+    )
+    print()
+
+    _insert_model_option()
+
+    try:
+        # The required argument "model" must be provided by the user,
+        # either on the command line or in the configuration file.
+        settings = Settings()
+    except ValidationError as error:
+        print(f"[red]Configuration contains [bold]{error.error_count()}[/] errors:[/]")
+
+        for error_details in error.errors():
+            location = ".".join(map(str, error_details["loc"]))
+            # Both can hold text from the configuration, such as a key with square
+            # brackets, which must be printed as it is, not as markup.
+            print(
+                f"[bold]{escape(location)}[/]: [yellow]{escape(error_details['msg'])}[/]"
+            )
+
+        print()
+        print(
+            "Run [bold]heretic --help[/] or see [bold]config.default.toml[/] for details about configuration parameters."
+        )
+        raise SystemExit(2) from None
+    # A problem with the configuration file itself.
+    except ConfigurationError as error:
+        exit_with_error(error)
+'''
+new = '''
+    _insert_model_option()
+
+    try:
+        # The required argument "model" must be provided by the user,
+        # either on the command line or in the configuration file.
+        settings = Settings()
+    except ValidationError as error:
+        print(f"[red]Configuration contains [bold]{error.error_count()}[/] errors:[/]")
+
+        for error_details in error.errors():
+            location = ".".join(map(str, error_details["loc"]))
+            # Both can hold text from the configuration, such as a key with square
+            # brackets, which must be printed as it is, not as markup.
+            print(
+                f"[bold]{escape(location)}[/]: [yellow]{escape(error_details['msg'])}[/]"
+            )
+
+        print()
+        print(
+            "Run [bold]heretic --help[/] or see [bold]config.default.toml[/] for details about configuration parameters."
+        )
+        raise SystemExit(2) from None
+    # A problem with the configuration file itself.
+    except ConfigurationError as error:
+        exit_with_error(error)
+
+    # Modified "Pagga" font from https://budavariam.github.io/asciiart-text/
+    print(f"[cyan]█░█░█▀▀░█▀▄░█▀▀░▀█▀░█░█▀▀[/]  v{version('heretic-llm')}")
+    print(
+        "[cyan]█▀█░█▀▀░█▀▄░█▀▀░░█░░█░█░░[/]  [blue underline]https://heretic-project.org[/]"
+    )
+    print(
+        "[cyan]▀░▀░▀▀▀░▀░▀░▀▀▀░░▀░░▀░▀▀▀[/]  [blue underline]https://github.com/Vinay-Umrethe/heretic[/]"
+    )
+    print()
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]
+
+[[mutation]]
+name = "dtypes-auto-refused"
+file = "src/heretic/config.py"
+old = 'if dtype not in cls.model_fields["dtypes"].default:'
+new = 'if dtype not in cls.model_fields["dtypes"].default[1:]:'
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_imports_nothing_heavy",
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+    "test_startup.EarlyStartTests.test_default_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "dtypes-defaults-checked-with-torch"
+file = "src/heretic/config.py"
+old = 'if dtype not in cls.model_fields["dtypes"].default:'
+new = 'if dtype != "auto":'
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_imports_nothing_heavy",
+    "test_startup.EarlyStartTests.test_default_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+]
+
+[[mutation]]
+name = "booleans-check-refuses-integers"
+file = "src/heretic/config.py"
+old = '''
+    if isinstance(value, bool):
+        raise PydanticKnownError'''
+new = '''
+    if isinstance(value, int):
+        raise PydanticKnownError'''
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_report",
+    "test_startup.EarlyStartTests.test_default_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_tiny_model_settings_import_nothing_heavy",
+    "test_startup.EarlyStartTests.test_torch_environment_is_set_before_validation_imports_torch",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "integers-strict"
+file = "src/heretic/config.py"
+old = "Integer = Annotated[int, BeforeValidator(_reject_boolean)]"
+new = "Integer = Annotated[int, Field(strict=True), BeforeValidator(_reject_boolean)]"
+tests = [
+    "test_startup.EarlyStartTests.test_configuration_error_in_colour_is_not_highlighted",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "empty-model-refused-when-collecting"
+file = "src/heretic/config.py"
+old = '''
+            and self.collect_reproducibles is None
+'''
+new = ""
+tests = [
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "alloc-conf-default-dropped"
+file = "src/heretic/cli.py"
+old = '''
+    os.environ["PYTORCH_ALLOC_CONF"] = "expandable_segments:True"
+'''
+new = '''
+    pass
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_torch_environment_is_set_before_validation_imports_torch",
+]
+
+[[mutation]]
+name = "cpp-log-level-default-dropped"
+file = "src/heretic/cli.py"
+old = '''
+    os.environ["TORCH_CPP_LOG_LEVEL"] = "ERROR"
+'''
+new = '''
+    pass
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_torch_environment_is_set_before_validation_imports_torch",
+]
+
+[[mutation]]
+name = "implicit-config-must-exist"
+file = "src/heretic/config.py"
+old = '''
+    elif "HERETIC_CONFIG_FILE" in os.environ:
+'''
+new = '''
+    else:
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_early_crash_has_rich_traceback",
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+    "test_startup.ImportHeapTests.test_console_script_settings_are_not_built_again",
+    "test_startup.ImportHeapTests.test_main_without_settings_builds_them",
+    "test_startup.LoadSettingsTests.test_command_line_forms",
+]
+
+[[mutation]]
+name = "streams-reconfigured-only-if-not-text-wrappers"
+file = "src/heretic/cli.py"
+old = '''
+        isinstance(stream, io.TextIOWrapper)
+'''
+new = '''
+        not isinstance(stream, io.TextIOWrapper)
+'''
+tests = [
+    "test_startup.EarlyStartTests.test_import_with_captured_output",
+    "test_startup.EarlyStartTests.test_output_is_utf8_on_any_encoding",
+]

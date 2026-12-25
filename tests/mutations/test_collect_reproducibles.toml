@@ -1,0 +1,554 @@
+# Mutations that tests/test_collect_reproducibles.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "header-dropped-in-reproduce"
+file = "src/heretic/reproduce.py"
+old = '''
+    print(
+        f"Collecting [bold]reproduce.json[/] files from Hugging Face and storing them in [bold]{path}[/]..."
+    )
+    print()
+'''
+new = '''
+    print()
+'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "blank-after-header-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+    )
+    print()
+
+    api = HfApi()'''
+new = '''
+    )
+
+    api = HfApi()'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "listing-without-reproducible-tag"
+file = "src/heretic/reproduce.py"
+old = 'filter=["heretic", "reproducible"],'
+new = 'filter=["heretic"],'
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
+]
+
+[[mutation]]
+name = "listing-unsorted"
+file = "src/heretic/reproduce.py"
+old = '''
+        sort="created_at",
+'''
+new = ""
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "gated-not-expanded"
+file = "src/heretic/reproduce.py"
+old = 'expand=["gated", "tags"],'
+new = 'expand=["tags"],'
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "oldest-first"
+file = "src/heretic/reproduce.py"
+old = '''
+        for model in models:
+'''
+new = '''
+        for model in reversed(list(models)):
+'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "gated-error-swallowed"
+file = "src/heretic/reproduce.py"
+old = '''
+except GatedRepoError:
+                    continue
+'''
+new = '''
+except GatedRepoError:
+                    pass
+'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "auth-check-dropped"
+file = "src/heretic/reproduce.py"
+old = '''
+                    api.auth_check(model.id, repo_type="model")
+'''
+new = '''
+                    pass
+'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "gated-error-not-caught"
+file = "src/heretic/reproduce.py"
+old = "except GatedRepoError:"
+new = "except ZeroDivisionError:"
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "id-not-printed"
+file = "src/heretic/reproduce.py"
+old = 'print(f"[bold]{model.id}[/]...", end="")'
+new = "pass"
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "id-on-a-line-of-its-own"
+file = "src/heretic/reproduce.py"
+old = 'print(f"[bold]{model.id}[/]...", end="")'
+new = 'print(f"[bold]{model.id}[/]...")'
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "user-and-repository-swapped"
+file = "src/heretic/reproduce.py"
+old = 'user, repository = model.id.split("/")'
+new = 'repository, user = model.id.split("/")'
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "paths-info-not-expanded"
+file = "src/heretic/reproduce.py"
+old = '''
+                expand=True,
+'''
+new = ""
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "missing-inverted"
+file = "src/heretic/reproduce.py"
+old = '''
+            if not paths_info:
+'''
+new = '''
+            if paths_info:
+'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "missing-not-reported"
+file = "src/heretic/reproduce.py"
+old = 'print(" [yellow]no reproduce.json found[/]")'
+new = "pass"
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "missing-not-skipped"
+file = "src/heretic/reproduce.py"
+old = '''
+no reproduce.json found[/]")
+                continue
+'''
+new = '''
+no reproduce.json found[/]")
+'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "short-commit-hash"
+file = "src/heretic/reproduce.py"
+old = "commit_hash = cast(LastCommitInfo, paths_info[0].last_commit).oid"
+new = "commit_hash = cast(LastCommitInfo, paths_info[0].last_commit).oid[:7]"
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "other-host-folder"
+file = "src/heretic/reproduce.py"
+old = '''
+/ "huggingface.co"
+'''
+new = '''
+/ "hf.co"
+'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "filename-without-extension"
+file = "src/heretic/reproduce.py"
+old = 'f"{repository}-{commit_hash}.json"'
+new = 'f"{repository}-{commit_hash}"'
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "stored-check-inverted"
+file = "src/heretic/reproduce.py"
+old = "if file_path.exists():"
+new = "if not file_path.exists():"
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "user-folder-taken-as-stored"
+file = "src/heretic/reproduce.py"
+old = "if file_path.exists():"
+new = "if file_path.parent.exists():"
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "any-revision-taken-as-stored"
+file = "src/heretic/reproduce.py"
+old = "if file_path.exists():"
+new = 'if any(file_path.parent.glob(f"{repository}-*.json")):'
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "downloaded-at-head"
+file = "src/heretic/reproduce.py"
+old = '''
+                revision=commit_hash,
+'''
+new = ""
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+]
+
+[[mutation]]
+name = "download-of-another-file"
+file = "src/heretic/reproduce.py"
+old = '''
+                model.id,
+                "reproduce/reproduce.json",
+                revision=commit_hash,'''
+new = '''
+                model.id,
+                "reproduce/README.md",
+                revision=commit_hash,'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "folder-not-created"
+file = "src/heretic/reproduce.py"
+old = '''
+            file_path.parent.mkdir(parents=True, exist_ok=True)
+'''
+new = ""
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+]
+
+[[mutation]]
+name = "folder-parents-not-created"
+file = "src/heretic/reproduce.py"
+old = "file_path.parent.mkdir(parents=True, exist_ok=True)"
+new = "file_path.parent.mkdir(exist_ok=True)"
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+]
+
+[[mutation]]
+name = "copied-straight-into-the-archive"
+file = "src/heretic/reproduce.py"
+old = '''
+                shutil.copyfile(cache_path, staged)
+                staged.replace(file_path)
+'''
+new = '''
+                shutil.copyfile(cache_path, file_path)
+'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+]
+
+[[mutation]]
+name = "renamed-before-the-copy"
+file = "src/heretic/reproduce.py"
+old = '''
+                shutil.copyfile(cache_path, staged)
+                staged.replace(file_path)
+'''
+new = '''
+                staged.replace(file_path)
+                shutil.copyfile(cache_path, staged)
+'''
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_gated_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_of_another_commit_is_kept_and_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_quantized_repositories_are_skipped",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
+]
+
+[[mutation]]
+name = "never-renamed"
+file = "src/heretic/reproduce.py"
+old = '''
+                staged.replace(file_path)
+'''
+new = ""
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_leftover_of_an_interrupted_copy_is_not_taken_as_stored",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_renamed_into_place_once_copied",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_manifest_is_stored_under_its_commit",
+]
+
+[[mutation]]
+name = "staging-folder-kept"
+file = "src/heretic/reproduce.py"
+old = "with TemporaryDirectory(dir=file_path.parent) as directory:"
+new = 'for directory in [__import__("tempfile").mkdtemp(dir=file_path.parent)]:'
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_copies_leave_no_folders_behind",
+]
+
+[[mutation]]
+name = "hub-home-not-set"
+file = "tests/heretic_cli.py"
+old = '''
+        environment["HF_HOME"] = str(hub_home)
+'''
+new = ""
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+    "test_harness.HereticCliTests.test_hub_environment",
+]
+
+[[mutation]]
+name = "hub-home-outside-the-run"
+file = "tests/heretic_cli.py"
+old = 'hub_home=directory / "huggingface" if hub else None'
+new = 'hub_home=directory.parent / "huggingface" if hub else None'
+tests = [
+    "test_collect_reproducibles.CollectReproduciblesTests.test_manifest_is_downloaded_at_its_commit",
+    "test_collect_reproducibles.CollectReproduciblesTests.test_new_archive",
+]

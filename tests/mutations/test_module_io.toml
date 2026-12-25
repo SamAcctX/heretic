@@ -1,0 +1,420 @@
+# Mutations that tests/test_module_io.py catches. See tests/replay_mutations.py.
+
+[[mutation]]
+name = "one-d-taken-as-2d"
+file = "src/heretic/model.py"
+old = '''
+            if tensor.dim() == 2:
+                row_count = tensor.shape[0]'''
+new = '''
+            if tensor.dim() <= 2:
+                row_count = tensor.shape[0]'''
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+]
+
+[[mutation]]
+name = "divisibility-check-dropped"
+file = "src/heretic/model.py"
+old = "if row_count % len(prompts) != 0:"
+new = "if False:"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+]
+
+[[mutation]]
+name = "divisibility-not-raised"
+file = "src/heretic/model.py"
+old = '''
+                    raise ValueError(
+                        f"2D module I/O has'''
+new = '''
+                    ValueError(
+                        f"2D module I/O has'''
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+]
+
+[[mutation]]
+name = "divisibility-message-prompts"
+file = "src/heretic/model.py"
+old = 'f"divisible by {len(prompts)} prompts"'
+new = 'f"divisible by {len(prompts) + 1} prompts"'
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+]
+
+[[mutation]]
+name = "flattened-rows-position-major"
+file = "src/heretic/model.py"
+old = "tensor = tensor.unflatten(0, (len(prompts), -1))"
+new = "tensor = tensor.unflatten(0, (-1, len(prompts)))"
+tests = [
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+]
+
+[[mutation]]
+name = "flattened-first-position"
+file = "src/heretic/model.py"
+old = "return tensor[:, -1, :], row_count"
+new = "return tensor[:, 0, :], row_count"
+tests = [
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+]
+
+[[mutation]]
+name = "dimension-check-dropped"
+file = "src/heretic/model.py"
+old = '''
+            if tensor.dim() != 3:
+                raise ValueError('''
+new = '''
+            if False:
+                raise ValueError('''
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "dimension-not-raised"
+file = "src/heretic/model.py"
+old = '''
+                raise ValueError(
+                    f"Expected 2D or 3D module I/O'''
+new = '''
+                ValueError(
+                    f"Expected 2D or 3D module I/O'''
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "dimension-message-dims"
+file = "src/heretic/model.py"
+old = 'got {tensor.dim()}D "'
+new = 'got {tensor.dim() + 1}D "'
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "dimension-message-shape"
+file = "src/heretic/model.py"
+old = 'f"with shape {tuple(tensor.shape)}"'
+new = 'f"with shape {tensor.shape}"'
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "mixed-check-dropped"
+file = "src/heretic/model.py"
+old = "if (input_row_count is None) != (output_row_count is None):"
+new = "if False:"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+]
+
+[[mutation]]
+name = "mixed-not-raised"
+file = "src/heretic/model.py"
+old = '''
+                    raise ValueError(
+                        f"Expected module input'''
+new = '''
+                    ValueError(
+                        f"Expected module input'''
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+]
+
+[[mutation]]
+name = "mixed-message-module-index"
+file = "src/heretic/model.py"
+old = 'f"{module_index}, got {inputs[0].dim()}D input with "'
+new = 'f"{layer_index}, got {inputs[0].dim()}D input with "'
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+]
+
+[[mutation]]
+name = "mixed-message-input-shape"
+file = "src/heretic/model.py"
+old = 'f"shape {tuple(inputs[0].shape)} and {outputs.dim()}D "'
+new = 'f"shape {tuple(outputs.shape)} and {outputs.dim()}D "'
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+]
+
+[[mutation]]
+name = "row-count-key-layer"
+file = "src/heretic/model.py"
+old = "key = (layer_index, component, module_index)"
+new = "key = (0, component, module_index)"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-count-input-only"
+file = "src/heretic/model.py"
+old = "for row_count in (input_row_count, output_row_count)"
+new = "for row_count in (input_row_count,)"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "input-not-copied"
+file = "src/heretic/model.py"
+old = "input = input.detach().clone().cpu()"
+new = "input = input.detach().cpu()"
+tests = [
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+]
+
+[[mutation]]
+name = "output-not-copied"
+file = "src/heretic/model.py"
+old = "output = output.detach().clone().cpu()"
+new = "output = output.detach().cpu()"
+tests = [
+    "test_module_io.ModuleIOTests.test_captured_io_is_unaffected_by_later_in_place_changes",
+]
+
+[[mutation]]
+name = "row-check-first-module-only"
+file = "src/heretic/model.py"
+old = "for module_key, row_counts in flattened_row_counts.items():"
+new = "for module_key, row_counts in list(flattened_row_counts.items())[:1]:"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+]
+
+[[mutation]]
+name = "row-check-break"
+file = "src/heretic/model.py"
+old = '''
+                continue
+            layer_index, component, module_index = module_key'''
+new = '''
+                break
+            layer_index, component, module_index = module_key'''
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+]
+
+[[mutation]]
+name = "first-module-only"
+file = "src/heretic/model.py"
+old = '''
+                for module_index, module in enumerate(modules):
+                    hook_handles.append('''
+new = '''
+                for module_index, module in enumerate(modules[:1]):
+                    hook_handles.append('''
+tests = [
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+]
+
+[[mutation]]
+name = "module-index-ignored"
+file = "src/heretic/model.py"
+old = "get_hook(layer_index, component, module_index)"
+new = "get_hook(layer_index, component, 0)"
+tests = [
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+]
+
+[[mutation]]
+name = "hooks-removed-only-on-success"
+file = "src/heretic/model.py"
+old = '''
+        try:
+            inputs, _ = self.generate(
+                prompts,
+                max_new_tokens=1,
+                use_cache=False,
+            )
+        finally:
+            for hook_handle in hook_handles:
+                hook_handle.remove()'''
+new = '''
+        inputs, _ = self.generate(
+            prompts,
+            max_new_tokens=1,
+            use_cache=False,
+        )
+        for hook_handle in hook_handles:
+            hook_handle.remove()'''
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_1d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_not_divisible_by_the_prompt_count",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+    "test_module_io.ModuleIOTests.test_rejects_4d_module_io",
+]
+
+[[mutation]]
+name = "row-check-no-continue"
+file = "src/heretic/model.py"
+old = '''
+                continue
+            layer_index, component, module_index = module_key'''
+new = '''
+                pass
+            layer_index, component, module_index = module_key'''
+tests = [
+    "test_module_io.ModuleIOTests.test_captures_flattened_2d_module_io",
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+]
+
+[[mutation]]
+name = "row-message-layer"
+file = "src/heretic/model.py"
+old = "layer_index, component, module_index = module_key"
+new = "module_index, component, layer_index = module_key"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "placeholders-from-first-batch"
+file = "src/heretic/model.py"
+old = '''
+            for module_io_batch in module_io_batches:
+                for component, io_map'''
+new = '''
+            for module_io_batch in module_io_batches[:1]:
+                for component, io_map'''
+tests = [
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "placeholders-from-last-batch"
+file = "src/heretic/model.py"
+old = '''
+            for module_io_batch in module_io_batches:
+                for component, io_map'''
+new = '''
+            for module_io_batch in module_io_batches[-1:]:
+                for component, io_map'''
+tests = [
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "component-placeholders-reset"
+file = "src/heretic/model.py"
+old = '''
+                    if component not in module_io[layer_index]:
+'''
+new = '''
+                    if True:
+'''
+tests = [
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "component-filter-dropped"
+file = "src/heretic/model.py"
+old = '''
+                        if component in module_io_batch[layer_index]
+                        and module_index in module_io_batch[layer_index][component]'''
+new = "                        if module_index in module_io_batch[layer_index][component]"
+tests = [
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "module-filter-dropped"
+file = "src/heretic/model.py"
+old = '''
+                        if component in module_io_batch[layer_index]
+                        and module_index in module_io_batch[layer_index][component]'''
+new = "                        if component in module_io_batch[layer_index]"
+tests = [
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "placeholders-from-layer-0"
+file = "src/heretic/model.py"
+old = "                for component, io_map in module_io_batch[layer_index].items():"
+new = "                for component, io_map in module_io_batch[0].items():"
+tests = [
+    "test_module_io.ModuleIOTests.test_batched_capture_merges_modules_missing_from_some_batches",
+]
+
+[[mutation]]
+name = "mixed-check-only-3d-in-2d-out"
+file = "src/heretic/model.py"
+old = "if (input_row_count is None) != (output_row_count is None):"
+new = "if input_row_count is None and output_row_count is not None:"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_3d_output_of_a_2d_input",
+]
+
+[[mutation]]
+name = "mixed-check-only-2d-in-3d-out"
+file = "src/heretic/model.py"
+old = "if (input_row_count is None) != (output_row_count is None):"
+new = "if input_row_count is not None and output_row_count is None:"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_of_a_3d_input",
+]
+
+[[mutation]]
+name = "row-count-key-module-0"
+file = "src/heretic/model.py"
+old = "key = (layer_index, component, module_index)"
+new = "key = (layer_index, component, 0)"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+]
+
+[[mutation]]
+name = "row-count-output-only"
+file = "src/heretic/model.py"
+old = '''
+                    flattened_row_counts.setdefault(key, set()).update(
+                        row_count
+                        for row_count in (input_row_count, output_row_count)
+                        if row_count is not None
+                    )'''
+new = "                    flattened_row_counts.setdefault(key, set()).add(output_row_count)"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-check-above-grid-accepted"
+file = "src/heretic/model.py"
+old = "if row_counts == {expected_row_count}:"
+new = "if min(row_counts) >= expected_row_count:"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_output_with_more_rows_than_its_2d_input",
+]
+
+[[mutation]]
+name = "row-check-any-single-count"
+file = "src/heretic/model.py"
+old = "if row_counts == {expected_row_count}:"
+new = "if len(row_counts) == 1:"
+tests = [
+    "test_module_io.ModuleIOTests.test_rejects_2d_module_io_with_fewer_rows_than_the_tokenized_grid",
+]
