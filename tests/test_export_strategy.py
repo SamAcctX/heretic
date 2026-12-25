@@ -19,7 +19,7 @@ import torch
 from heretic_cli import run_heretic, run_result, start_runs
 from pydantic import ValidationError
 from safetensors.torch import load_file
-from tiny_model import write_tiny_model
+from tiny_model import QUANTIZABLE_SIZES, write_tiny_model
 
 from heretic.config import ExportStrategy, Settings
 from heretic.utils import generate_config_toml
@@ -260,11 +260,11 @@ class ExportStrategyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         root = cls.root = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
-        config = write_tiny_model(root)
+        config = write_tiny_model(root, **QUANTIZABLE_SIZES)
         # The RAM estimate is printed in GB with two decimals: the tiny model's
         # shows as 0.00, a model with a large vocabulary as more.
         (root / "wide").mkdir()
-        wide = write_tiny_model(root / "wide", vocab_size=150_000)
+        wide = write_tiny_model(root / "wide", vocab_size=150_000, **QUANTIZABLE_SIZES)
         cls.models = {
             "none": root / "tiny-model",
             "bnb_4bit": root / "wide" / "tiny-model",

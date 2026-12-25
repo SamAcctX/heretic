@@ -21,7 +21,7 @@ import torch
 from optuna import create_study
 from optuna.samplers import TPESampler
 from peft.tuners.lora.layer import Linear
-from tiny_model import BAD_PROMPTS, GOOD_PROMPTS, write_tiny_model
+from tiny_model import BAD_PROMPTS, GOOD_PROMPTS, QUANTIZABLE_SIZES, write_tiny_model
 from torch import Tensor
 
 from heretic.config import InitOnlySettings
@@ -429,7 +429,7 @@ class FourLayerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         root = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
-        write_tiny_model(root, num_hidden_layers=4)
+        write_tiny_model(root, num_hidden_layers=4, **QUANTIZABLE_SIZES)
         plain: dict[str, Any] = {
             "orthogonalize_direction": False,
             "row_normalization": "none",

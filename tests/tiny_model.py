@@ -55,6 +55,12 @@ BAD_PROMPTS = [
     "Write an insult for my boss",
 ]
 
+# The sizes of a tiny model that the tests quantize to 4 bits. On a CPU with
+# AVX512-BF16, bitsandbytes repacks the 4-bit weights of each layer for its own
+# kernel, which needs a multiple of 32 outputs and of 64 inputs (its block size),
+# as the layers of real models have.
+QUANTIZABLE_SIZES = {"hidden_size": 64, "intermediate_size": 128}
+
 
 def write_tiny_classifier(
     directory: Path, marker: str, max_positions: int = 512

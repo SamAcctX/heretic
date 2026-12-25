@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import torch
+from bitsandbytes.functional import _convert_weight_packed_for_cpu
 from bitsandbytes.nn import Linear4bit
 from heretic_cli import (
     check_run,
@@ -31,7 +32,7 @@ from heretic_cli import (
     start_runs,
 )
 from test_chat_template import GEMMA_STYLE_TEMPLATE, SYSTEM_TEMPLATE
-from tiny_model import GOOD_PROMPTS, write_tiny_model
+from tiny_model import GOOD_PROMPTS, QUANTIZABLE_SIZES, write_tiny_model
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers
 from transformers import (
     AutoTokenizer,
@@ -70,7 +71,7 @@ def setUpModule() -> None:
     )
     # The tiny model itself, and a copy of it in another folder.
     (directory / "words").mkdir()
-    write_tiny_model(directory / "words")
+    write_tiny_model(directory / "words", **QUANTIZABLE_SIZES)
     shutil.copytree(directory / "words" / "tiny-model", directory / "copy")
 
 
@@ -559,6 +560,35 @@ class LoadingTests(ModelTestCase):
         self.assertQuantized(model, torch.float16, rule)
         self.assertIn("* Quantized to 4-bit precision\n", output, rule)
 
+    def test_tiny_model_can_be_quantized_on_every_cpu(self) -> None:
+        rule = (
+            "every 4-bit layer of the tiny model must be one that bitsandbytes can "
+            "repack for CPUs with AVX512-BF16, or the tests that quantize it fail "
+            "on those CPUs only"
+        )
+        model, _ = self.load(
+            rule, model=self.tiny_model, quantization="bnb_4bit", dtypes=["float16"]
+        )
+        layers = [
+            (name, module)
+            for name, module in model.model.named_modules()
+            if isinstance(module, Linear4bit)
+        ]
+        self.assertEqual(len(layers), 14, "the tiny model must have 14 4-bit layers")
+
+        for name, layer in layers:
+            with self.subTest(layer=name):
+                try:
+                    # It repacks the quantization state in place.
+                    _convert_weight_packed_for_cpu(
+                        layer.weight.data, copy.deepcopy(layer.weight.quant_state)
+                    )
+                except (AssertionError, RuntimeError) as error:
+                    self.fail(
+                        f"{rule}: {name}, with {layer.out_features} outputs and "
+                        f"{layer.in_features} inputs: {error}"
+                    )
+
     def test_quantizes_to_4_bits_computing_in_bfloat16_for_auto(self) -> None:
         rule = "4-bit quantization of the dtype 'auto' must compute in bfloat16"
         model, _ = self.load(
@@ -776,10 +806,10 @@ class ProcessTests(unittest.TestCase):
         )
         (repository / "refs").mkdir()
         (repository / "refs" / "main").write_text(MAIN, encoding="utf-8")
-        config = write_tiny_model(root)
+        config = write_tiny_model(root, **QUANTIZABLE_SIZES)
         # Another model: the tiny model with larger weights.
         (root / "other").mkdir()
-        write_tiny_model(root / "other", initializer_range=0.5)
+        write_tiny_model(root / "other", initializer_range=0.5, **QUANTIZABLE_SIZES)
         settings = (
             'quantization = "bnb_4bit"\n'
             f'evaluate_model = "{(root / "other" / "tiny-model").as_posix()}"\n'

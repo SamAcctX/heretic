@@ -23,7 +23,7 @@ from optuna import create_study
 from optuna.distributions import FloatDistribution, IntDistribution
 from peft.tuners.lora.layer import Linear
 from safetensors.torch import load_file, save_file
-from tiny_model import BAD_PROMPTS, GOOD_PROMPTS, write_tiny_model
+from tiny_model import BAD_PROMPTS, GOOD_PROMPTS, QUANTIZABLE_SIZES, write_tiny_model
 from torch import Tensor
 
 from heretic.config import InitOnlySettings
@@ -233,6 +233,7 @@ class ARATests(unittest.TestCase):
                 num_hidden_layers=LAYER_COUNT,
                 attention_bias=biases,
                 mlp_bias=biases,
+                **QUANTIZABLE_SIZES,
             )
 
         # Transformers initializes biases to zero, which would make leaving
