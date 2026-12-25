@@ -994,10 +994,10 @@ class RunUnitTestsTests(unittest.TestCase):
         output = self.results["excluding"].result().stdout
 
         self.assertEqual(
-            re.findall(r"\S*excluded\.py", output),
-            [],
-            "the runner must not run a test file whose name --exclude gives, also "
-            f"one in a package\n\n{output}",
+            sorted(set(re.findall(r"^[A-Z]+ +(\S+):", output, re.MULTILINE))),
+            ["tests/test_1_passes.py", "tests/test_3_passes.py"],
+            "the runner must run every test file but those whose names --exclude "
+            f"gives, also one in a package\n\n{output}",
         )
 
     def test_refused_runs(self) -> None:

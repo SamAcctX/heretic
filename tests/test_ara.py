@@ -90,8 +90,7 @@ VARIANTS = {
         {"preserve_row_magnitudes": False, "print_loss": True, **ONE_ITERATION},
         Parameters(1, 3, 0.5, 0.5, 0.0, 2),
     ),
-    # Without biases, so that the output of a 4-bit module for the identity
-    # is its weight exactly.
+    # Quantized to 4 bits, on the model without biases.
     "4-bit": Variant(
         "plain",
         6,
@@ -280,11 +279,17 @@ class ARATests(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.runs.clear()
 
-    def build_run(self, variant: Variant, repacked: bool = False) -> Run:
+    def build_run(
+        self,
+        variant: Variant,
+        repacked: bool = False,
+        rule: str = "ARA must initialize on the model and modify it, as a trial does",
+    ) -> Run:
         """
         Initializes ARA on the variant's own model and modifies the model once. If
         `repacked`, the 4-bit weights are repacked in between, as bitsandbytes does
-        on a CPU with AVX512-BF16 when a layer runs.
+        on a CPU with AVX512-BF16 when a layer runs. An exception that ARA raises
+        fails the test with the rule.
         """
 
         settings = InitOnlySettings.model_validate(
@@ -322,16 +327,19 @@ class ARATests(unittest.TestCase):
             context = Context(settings, model)
             ara = ARA(heretic_settings=settings, settings=ara_settings)
 
-        with (
-            contextlib.redirect_stdout(init_printed),
-            contextlib.redirect_stderr(io.StringIO()),
-        ):
-            ara.init(context)
+        try:
+            with (
+                contextlib.redirect_stdout(init_printed),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                ara.init(context)
 
-        repacked_weights = repack_4_bit_weights(model) if repacked else []
+            repacked_weights = repack_4_bit_weights(model) if repacked else []
 
-        with contextlib.redirect_stdout(printed):
-            ara.modify_model(context, variant.parameters)
+            with contextlib.redirect_stdout(printed):
+                ara.modify_model(context, variant.parameters)
+        except Exception as error:
+            self.fail(f"{rule}, instead of raising {error!r}")
 
         return Run(
             variant,
@@ -346,7 +354,7 @@ class ARATests(unittest.TestCase):
     def run_variant(self, name: str) -> Run:
         """
         The variant's run, built in the first test that needs it, inside that test's
-        subtest of the variant, so that an error fails that subtest and not the class
+        subtest of the variant, so that a failure fails that subtest and not the class
         or the other variants.
         """
 
@@ -680,8 +688,8 @@ class ARATests(unittest.TestCase):
             "ARA must start from the loss of the weights that a 4-bit module had "
             "before bitsandbytes repacked them"
         )
-        run = self.build_run(REPACKED)
-        repacked = self.build_run(REPACKED, repacked=True)
+        run = self.build_run(REPACKED, rule=rule)
+        repacked = self.build_run(REPACKED, repacked=True, rule=rule)
         self.assertEqual(
             len(repacked.repacked_weights),
             28,

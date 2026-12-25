@@ -1087,3 +1087,25 @@ new = '''
 tests = [
     "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
 ]
+
+[[mutation]]
+name = "unpacked-weights-unpacked-again-for-ara"
+file = "src/heretic/model.py"
+old = '''
+    if getattr(quant_state, "packing_format_for_cpu", False):
+'''
+new = '''
+    if not getattr(quant_state, "packing_format_for_cpu", False):
+'''
+tests = [
+    "test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized",
+    "test_ara.ARATests.test_init_prints_the_prompt_counts",
+    "test_ara.ARATests.test_no_gradients_are_left_on_the_model",
+    "test_ara.ARATests.test_only_the_layers_in_the_range_are_modified",
+    "test_ara.ARATests.test_print_loss_off_prints_nothing",
+    "test_ara.ARATests.test_repacked_4_bit_weights_are_read_as_they_were",
+    "test_ara.ARATests.test_the_adapters_have_the_rank_lora_rank_sets",
+    "test_ara.ARATests.test_the_first_step_follows_the_loss_that_preserve_row_magnitudes_selects",
+    "test_ara.ARATests.test_the_loss_decreases",
+    "test_ara.ARATests.test_the_module_io_of_every_prompt_is_captured",
+]

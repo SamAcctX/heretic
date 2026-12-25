@@ -440,6 +440,7 @@ file = "tests/run_unit_tests.py"
 old = "str(file.relative_to(directory.parent))"
 new = "str(file.relative_to(directory))"
 tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_excluded_files_are_not_run",
     "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
     "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
     "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
@@ -503,6 +504,7 @@ new = '''
         default=Path(__file__).parent,
 '''
 tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_excluded_files_are_not_run",
     "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
     "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
     "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
@@ -537,6 +539,7 @@ old = '''
 '''
 new = ""
 tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_excluded_files_are_not_run",
     "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
     "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
     "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
@@ -567,6 +570,7 @@ old = '''
 '''
 new = ""
 tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_excluded_files_are_not_run",
     "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
     "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
     "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
@@ -685,6 +689,7 @@ file = "tests/run_unit_tests.py"
 old = 'directory.rglob("test_*.py")'
 new = 'directory.glob("test_*.py")'
 tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_excluded_files_are_not_run",
     "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
     "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
     "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
@@ -702,6 +707,7 @@ file = "tests/run_unit_tests.py"
 old = 'directory.rglob("test_*.py")'
 new = 'directory.rglob("*.py")'
 tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_excluded_files_are_not_run",
     "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
     "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
     "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
@@ -804,6 +810,7 @@ file = "tests/run_unit_tests.py"
 old = "if names.count(file.name) > 1"
 new = "if names.count(file.name) > 0"
 tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_excluded_files_are_not_run",
     "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
     "test_run_unit_tests.RunUnitTestsTests.test_files_start_in_order_of_expected_duration",
     "test_run_unit_tests.RunUnitTestsTests.test_hanging_file_is_stopped_at_the_time_limit",
@@ -1453,6 +1460,7 @@ new = '''
         action="store",
 '''
 tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_excluded_files_are_not_run",
     "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
     "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
     "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
@@ -1484,5 +1492,25 @@ tests = [
     "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
     "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
     "test_run_unit_tests.RunUnitTestsTests.test_stopped_file_takes_its_processes_with_it",
+    "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
+]
+
+[[mutation]]
+name = "excluded-run-runs-nothing"
+file = "tests/run_unit_tests.py"
+old = '''
+    files = [file for file in files if file.name not in arguments.exclude]
+'''
+new = '''
+    files = [file for file in files if not arguments.exclude]
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_excluded_files_are_not_run",
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_has_nothing_else",
     "test_run_unit_tests.RunUnitTestsTests.test_token_is_new_for_every_run",
 ]
