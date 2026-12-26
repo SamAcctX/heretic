@@ -1004,21 +1004,13 @@ class RunLifecycleTests(unittest.TestCase):
             "This model": perplexity(self.root / "actions" / "out"),
             "Original model": perplexity(self.root / "tiny_models" / "tiny-model"),
         }
-        # Shown with four decimals, and computed there in batches and, for the
-        # decensored model, with the adapter not merged: the last digits can differ.
-        tolerance = 0.001
+        # assert_shown() allows the larger of 0.001 and 1 in 100,000 of each score.
         self.assertGreater(
             abs(expected["This model"] - expected["Original model"]),
-            10 * tolerance,
+            10 * max(0.001, *(value * 1e-5 for value in expected.values())),
             "the test's own data: the trial must change the perplexity",
         )
-        for (column, value), text in zip(expected.items(), shown.groups()):
-            self.assertAlmostEqual(
-                float(text),
-                value,
-                delta=tolerance,
-                msg=f"{rule}: {column} must be {value:.4f}\n\n{output}",
-            )
+        self.assert_shown(shown.groups(), expected, rule, output)
 
     def test_benchmarks_of_both_models_are_shown_apart(self) -> None:
         rule = (
