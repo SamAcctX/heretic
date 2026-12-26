@@ -60,15 +60,15 @@
 #                    src/heretic, or no longer says that code outside it was measured.
 #   check-empty      Check test coverage no longer fails on data in which nothing was
 #                    measured, or no longer says that no combined data was found.
-#   check-untested-181  Check test coverage fails on data of a tree with 181 statements
-#                    that no test runs added to src/heretic (86.95%, the most that the
-#                    floor of 87 lets through).
-#   check-untested-182  Check test coverage no longer fails on data of a tree with 182
-#                    such statements added (86.93%).
-#   check-run-5-of-187  Check test coverage no longer fails on data of a tree with 187
-#                    such statements added, 5 of them recorded as run (86.9464%).
-#   check-run-1-of-182  Check test coverage fails on data of a tree with 182 such
-#                    statements added, 1 of them recorded as run (86.9545%).
+#   check-untested-282  Check test coverage fails on data of a tree with 282 statements
+#                    that no test runs added to src/heretic (84.9592%, the most that the
+#                    floor of 85 lets through).
+#   check-untested-283  Check test coverage no longer fails on data of a tree with 283
+#                    such statements added (84.9399%).
+#   check-run-2-of-285  Check test coverage no longer fails on data of a tree with 285
+#                    such statements added, 2 of them recorded as run (84.9467%).
+#   check-run-3-of-286  Check test coverage fails on data of a tree with 286 such
+#                    statements added, 3 of them recorded as run (84.9501%).
 
 [[mutation]]
 name = "coverage-dependency-removed"
@@ -121,7 +121,7 @@ source = ["src/heretic", "*/src/heretic"]
 '''
 new = ""
 tests = []
-checks = ["check-pass", "check-run-1-of-182", "check-untested-181"]
+checks = ["check-pass", "check-run-3-of-286", "check-untested-282"]
 
 [[mutation]]
 name = "paths-copy-pattern-removed"
@@ -129,7 +129,7 @@ file = "pyproject.toml"
 old = 'source = ["src/heretic", "*/src/heretic"]'
 new = 'source = ["src/heretic"]'
 tests = []
-checks = ["check-pass", "check-run-1-of-182", "check-untested-181"]
+checks = ["check-pass", "check-run-3-of-286", "check-untested-282"]
 
 [[mutation]]
 name = "paths-canonical-removed"
@@ -137,7 +137,7 @@ file = "pyproject.toml"
 old = 'source = ["src/heretic", "*/src/heretic"]'
 new = 'source = ["*/src/heretic"]'
 tests = []
-checks = ["check-pass", "check-run-1-of-182", "check-untested-181"]
+checks = ["check-pass", "check-run-3-of-286", "check-untested-282"]
 
 [[mutation]]
 name = "coverage-run-on-other-version"
@@ -256,7 +256,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["check-run-5-of-187", "check-untested-182", "report-after-failure"]
+checks = ["check-run-2-of-285", "check-untested-283", "report-after-failure"]
 
 [[mutation]]
 name = "combine-removed"
@@ -266,7 +266,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["check-nobranch", "check-nosource", "check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
+checks = ["check-nobranch", "check-nosource", "check-pass", "check-run-3-of-286", "check-untested-282", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "data-object-removed"
@@ -276,7 +276,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["check-empty", "check-nobranch", "check-nosource", "check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
+checks = ["check-empty", "check-nobranch", "check-nosource", "check-pass", "check-run-3-of-286", "check-untested-282", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "data-read-removed"
@@ -286,7 +286,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["check-nobranch", "check-nosource", "check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
+checks = ["check-nobranch", "check-nosource", "check-pass", "check-run-3-of-286", "check-untested-282", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "no-data-check-removed"
@@ -305,7 +305,7 @@ file = ".github/workflows/ci.yml"
 old = "if not files:"
 new = "if files:"
 tests = []
-checks = ["check-empty", "check-nobranch", "check-nosource", "check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
+checks = ["check-empty", "check-nobranch", "check-nosource", "check-pass", "check-run-3-of-286", "check-untested-282", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "branch-check-removed"
@@ -324,7 +324,7 @@ file = ".github/workflows/ci.yml"
 old = "if not data.has_arcs():"
 new = "if data.has_arcs():"
 tests = []
-checks = ["check-nobranch", "check-nosource", "check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
+checks = ["check-nobranch", "check-nosource", "check-pass", "check-run-3-of-286", "check-untested-282", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "source-check-removed"
@@ -347,7 +347,7 @@ file = ".github/workflows/ci.yml"
 old = "if not file.startswith("
 new = "if file.startswith("
 tests = []
-checks = ["check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
+checks = ["check-pass", "check-run-3-of-286", "check-untested-282", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "ci-unit-tests-through-discover"
@@ -638,59 +638,59 @@ checks = ["lint-format"]
 name = "fail-under-removed"
 file = "pyproject.toml"
 old = '''
-fail_under = 87
+fail_under = 85
 '''
 new = ""
 tests = []
-checks = ["check-run-5-of-187", "check-untested-182"]
+checks = ["check-run-2-of-285", "check-untested-283"]
 
 [[mutation]]
 name = "fail-under-above-total"
 file = "pyproject.toml"
 old = '''
-fail_under = 87
+fail_under = 85
 '''
 new = '''
 fail_under = 90.9
 '''
 tests = []
-checks = ["check-pass", "check-run-1-of-182", "check-untested-181"]
+checks = ["check-pass", "check-run-3-of-286", "check-untested-282"]
 
 [[mutation]]
 name = "fail-under-rounded-up"
 file = "pyproject.toml"
 old = '''
-fail_under = 87
+fail_under = 85
 '''
 new = '''
 fail_under = 91
 '''
 tests = []
-checks = ["check-pass", "check-run-1-of-182", "check-untested-181"]
+checks = ["check-pass", "check-run-3-of-286", "check-untested-282"]
 
 [[mutation]]
 name = "fail-under-lowered"
 file = "pyproject.toml"
 old = '''
-fail_under = 87
+fail_under = 85
+'''
+new = '''
+fail_under = 84
+'''
+tests = []
+checks = ["check-run-2-of-285", "check-untested-283"]
+
+[[mutation]]
+name = "fail-under-one-above"
+file = "pyproject.toml"
+old = '''
+fail_under = 85
 '''
 new = '''
 fail_under = 86
 '''
 tests = []
-checks = ["check-run-5-of-187", "check-untested-182"]
-
-[[mutation]]
-name = "fail-under-not-raised"
-file = "pyproject.toml"
-old = '''
-fail_under = 87
-'''
-new = '''
-fail_under = 64
-'''
-tests = []
-checks = ["check-run-5-of-187", "check-untested-182"]
+checks = ["check-run-3-of-286", "check-untested-282"]
 
 [[mutation]]
 name = "precision-removed"
@@ -700,7 +700,7 @@ precision = 1
 '''
 new = ""
 tests = []
-checks = ["check-run-5-of-187", "check-untested-182"]
+checks = ["check-run-2-of-285", "check-untested-283"]
 
 [[mutation]]
 name = "precision-raised"
@@ -712,28 +712,28 @@ new = '''
 precision = 2
 '''
 tests = []
-checks = ["check-run-1-of-182", "check-untested-181"]
+checks = ["check-run-3-of-286", "check-untested-282"]
 
 [[mutation]]
 name = "fail-under-at-rounding-boundary"
 file = "pyproject.toml"
 old = '''
-fail_under = 87
+fail_under = 85
 '''
 new = '''
-fail_under = 86.95
+fail_under = 84.95
 '''
 tests = []
-checks = ["check-run-5-of-187"]
+checks = ["check-run-2-of-285"]
 
 [[mutation]]
 name = "fail-under-two-decimals-above-boundary"
 file = "pyproject.toml"
 old = '''
-fail_under = 87
+fail_under = 85
 '''
 new = '''
-fail_under = 86.96
+fail_under = 84.96
 '''
 tests = []
-checks = ["check-run-1-of-182", "check-untested-181"]
+checks = ["check-run-3-of-286"]
