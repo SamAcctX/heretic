@@ -7,14 +7,15 @@
 # path, and the artifacts that they upload and download).
 #
 # Most of them run the jobs on a small project: this tree with its unit test files
-# cut to test_cli_arguments.py and test_deprecated.py (a Python that it starts imports
-# a module of src/heretic that raises a DeprecationWarning), a
-# test_manual_passes_recorded.py that fails, and its end-to-end tests cut to qwen2.5.
+# cut to test_cli_arguments.py, test_chat_template.py (which tiny_model.py imports) and
+# test_deprecated.py (a Python that it starts imports a module of src/heretic that
+# raises a DeprecationWarning), a test_manual_passes_recorded.py that fails, and its
+# end-to-end tests cut to qwen2.5. Its floor is 42.5: reported on Python 3.14, its unit
+# tests alone measure 10.57%, its end-to-end test alone 42.27%, both 43.46%.
 #
-#   coverage-jobs    On the small project, with a floor between the totals of each
-#                    suite alone and of both, the jobs Unit tests and End-to-end tests
-#                    of Python 3.14 pass, and the coverage check of the job Report on
-#                    what they uploaded passes.
+#   coverage-jobs    On the small project, the jobs Unit tests and End-to-end tests of
+#                    Python 3.14 pass, and the coverage check of the job Report on what
+#                    they uploaded passes.
 #   report-page      On the small project, the tests of Python 3.12 and 3.14 and then
 #                    the job Report pass, and the report on the summary page has the
 #                    counts of the tests of both versions, the end-to-end test, the
@@ -50,14 +51,15 @@
 #
 # The checks of coverage's data run the step Check test coverage of the job Report on
 # the raw coverage data that the jobs Unit tests and End-to-end tests of Python 3.14
-# recorded when they ran on this tree (90.77%):
+# uploaded in a run of this tree on GitHub (90.77%, reported on Python 3.14):
 #
 #   check-pass       Check test coverage fails on the coverage data of the unmutated tests.
-#   check-nobranch   Check test coverage no longer fails on data without branch coverage.
+#   check-nobranch   Check test coverage no longer fails on data without branch coverage,
+#                    or no longer says that branch coverage was not measured.
 #   check-nosource   Check test coverage no longer fails on data that measured more than
-#                    src/heretic.
+#                    src/heretic, or no longer says that code outside it was measured.
 #   check-empty      Check test coverage no longer fails on data in which nothing was
-#                    measured.
+#                    measured, or no longer says that no combined data was found.
 #   check-untested-181  Check test coverage fails on data of a tree with 181 statements
 #                    that no test runs added to src/heretic (86.95%, the most that the
 #                    floor of 87 lets through).
@@ -76,7 +78,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "deprecations-recorded", "report-after-failure", "report-artifacts", "report-page"]
 
 [[mutation]]
 name = "branch-removed"
@@ -86,7 +88,7 @@ branch = true
 '''
 new = ""
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "patch-removed"
@@ -96,7 +98,7 @@ patch = ["subprocess"]
 '''
 new = ""
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "report-after-failure", "report-artifacts", "report-page"]
 
 [[mutation]]
 name = "source-pkgs-removed"
@@ -106,7 +108,7 @@ source_pkgs = ["heretic"]
 '''
 new = ""
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "report-after-failure", "report-artifacts", "report-page"]
 
 [[mutation]]
 name = "paths-removed"
@@ -119,7 +121,7 @@ source = ["src/heretic", "*/src/heretic"]
 '''
 new = ""
 tests = []
-checks = ["check-pass"]
+checks = ["check-pass", "check-run-1-of-182", "check-untested-181"]
 
 [[mutation]]
 name = "paths-copy-pattern-removed"
@@ -127,7 +129,7 @@ file = "pyproject.toml"
 old = 'source = ["src/heretic", "*/src/heretic"]'
 new = 'source = ["src/heretic"]'
 tests = []
-checks = ["check-pass"]
+checks = ["check-pass", "check-run-1-of-182", "check-untested-181"]
 
 [[mutation]]
 name = "paths-canonical-removed"
@@ -135,7 +137,7 @@ file = "pyproject.toml"
 old = 'source = ["src/heretic", "*/src/heretic"]'
 new = 'source = ["*/src/heretic"]'
 tests = []
-checks = ["check-pass"]
+checks = ["check-pass", "check-run-1-of-182", "check-untested-181"]
 
 [[mutation]]
 name = "coverage-run-on-other-version"
@@ -149,7 +151,7 @@ new = '''
           PYTHON: ${{ matrix.python-version == '3.13' && 'coverage run' || 'python' }}
 '''
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "report-after-failure", "report-page"]
 
 [[mutation]]
 name = "unit-tests-not-measured"
@@ -157,7 +159,7 @@ file = ".github/workflows/ci.yml"
 old = "uv run $PYTHON tests/run_unit_tests.py"
 new = "uv run python tests/run_unit_tests.py"
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "report-after-failure", "report-page"]
 
 [[mutation]]
 name = "e2e-tests-not-measured"
@@ -165,7 +167,7 @@ file = ".github/workflows/ci.yml"
 old = "uv run $PYTHON tests/run_tests.py"
 new = "uv run python tests/run_tests.py"
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "report-after-failure", "report-page"]
 
 [[mutation]]
 name = "unit-coverage-on-other-version"
@@ -183,7 +185,7 @@ new = '''
           name: coverage-unit
 '''
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "unit-coverage-without-hidden-files"
@@ -198,7 +200,7 @@ new = '''
           path: .coverage.*
 '''
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "report-after-failure", "report-page"]
 
 [[mutation]]
 name = "e2e-coverage-without-hidden-files"
@@ -213,7 +215,7 @@ new = '''
           path: .coverage.*
 '''
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "report-after-failure", "report-page"]
 
 [[mutation]]
 name = "unit-coverage-not-after-failure"
@@ -244,7 +246,7 @@ new = '''
           pattern: coverage-*
 '''
 tests = []
-checks = ["coverage-jobs"]
+checks = ["coverage-jobs", "report-after-failure", "report-artifacts", "report-page"]
 
 [[mutation]]
 name = "report-removed"
@@ -254,7 +256,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["check-untested-182", "check-run-5-of-187"]
+checks = ["check-run-5-of-187", "check-untested-182", "report-after-failure"]
 
 [[mutation]]
 name = "combine-removed"
@@ -264,7 +266,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["check-pass"]
+checks = ["check-nobranch", "check-nosource", "check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "data-object-removed"
@@ -274,7 +276,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["check-pass"]
+checks = ["check-empty", "check-nobranch", "check-nosource", "check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "data-read-removed"
@@ -284,7 +286,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["check-pass"]
+checks = ["check-nobranch", "check-nosource", "check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "no-data-check-removed"
@@ -303,7 +305,7 @@ file = ".github/workflows/ci.yml"
 old = "if not files:"
 new = "if files:"
 tests = []
-checks = ["check-pass", "check-empty"]
+checks = ["check-empty", "check-nobranch", "check-nosource", "check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "branch-check-removed"
@@ -322,7 +324,7 @@ file = ".github/workflows/ci.yml"
 old = "if not data.has_arcs():"
 new = "if data.has_arcs():"
 tests = []
-checks = ["check-pass", "check-nobranch"]
+checks = ["check-nobranch", "check-nosource", "check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "source-check-removed"
@@ -345,7 +347,7 @@ file = ".github/workflows/ci.yml"
 old = "if not file.startswith("
 new = "if file.startswith("
 tests = []
-checks = ["check-pass"]
+checks = ["check-pass", "check-run-1-of-182", "check-untested-181", "coverage-jobs", "report-page"]
 
 [[mutation]]
 name = "ci-unit-tests-through-discover"
@@ -358,7 +360,7 @@ new = '''
           uv run $PYTHON -m unittest discover -s tests -p 'test_*.py'
 '''
 tests = []
-checks = ["unit-passing", "unit-unreachable"]
+checks = ["coverage-jobs", "report-after-failure", "report-artifacts", "report-page", "unit-passing", "unit-unreachable"]
 
 [[mutation]]
 name = "ci-unit-tests-not-run"
@@ -371,7 +373,7 @@ new = '''
           true
 '''
 tests = []
-checks = ["unit-passing", "unit-unreachable"]
+checks = ["coverage-jobs", "deprecations-recorded", "report-after-failure", "report-artifacts", "report-page", "unit-passing", "unit-unreachable"]
 
 [[mutation]]
 name = "manual-passes-not-excluded"
@@ -379,7 +381,7 @@ file = ".github/workflows/ci.yml"
 old = " --exclude test_manual_passes_recorded.py \\\n"
 new = " \\\n"
 tests = []
-checks = ["unit-passing"]
+checks = ["coverage-jobs", "report-page", "unit-passing"]
 
 [[mutation]]
 name = "unit-results-not-written"
@@ -392,7 +394,7 @@ new = '''
 
 '''
 tests = []
-checks = ["unit-passing"]
+checks = ["report-after-failure", "report-artifacts", "report-missing-results", "report-page", "unit-passing", "unit-unreachable"]
 
 [[mutation]]
 name = "ci-e2e-results-not-written"
@@ -404,7 +406,7 @@ new = '''
  2>&1
 '''
 tests = []
-checks = ["report-page"]
+checks = ["coverage-jobs", "report-after-failure", "report-artifacts", "report-page"]
 
 [[mutation]]
 name = "unit-results-not-after-failure"
@@ -419,7 +421,7 @@ new = '''
         with:
           name: results-unit-'''
 tests = []
-checks = ["report-after-failure"]
+checks = ["report-after-failure", "unit-unreachable"]
 
 [[mutation]]
 name = "e2e-results-not-after-failure"
@@ -447,7 +449,7 @@ new = '''
           pattern: results-*
 '''
 tests = []
-checks = ["report-page"]
+checks = ["deprecations-recorded", "report-after-failure", "report-artifacts", "report-page"]
 
 [[mutation]]
 name = "report-not-after-failure"
@@ -458,7 +460,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["report-after-failure"]
+checks = ["report-after-failure", "report-missing-results"]
 
 [[mutation]]
 name = "coverage-html-not-written"
@@ -468,7 +470,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["report-artifacts"]
+checks = ["report-after-failure", "report-artifacts"]
 
 [[mutation]]
 name = "coverage-xml-not-written"
@@ -499,7 +501,7 @@ new = '''
       - name: List the jobs of the run
 '''
 tests = []
-checks = ["report-after-failure"]
+checks = ["report-after-failure", "report-missing-results"]
 
 [[mutation]]
 name = "report-not-written-after-failure"
@@ -512,7 +514,7 @@ new = '''
       - name: Write the report to the summary of the run
 '''
 tests = []
-checks = ["report-after-failure"]
+checks = ["report-after-failure", "report-missing-results"]
 
 [[mutation]]
 name = "report-not-on-the-page"
@@ -522,7 +524,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["report-page", "report-after-failure"]
+checks = ["deprecations-recorded", "report-after-failure", "report-missing-results", "report-page"]
 
 [[mutation]]
 name = "report-status-ignored"
@@ -542,7 +544,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["report-page", "report-after-failure"]
+checks = ["deprecations-recorded", "report-after-failure", "report-missing-results", "report-page"]
 
 [[mutation]]
 name = "reports-not-uploaded-after-failure"
@@ -599,7 +601,7 @@ new = '''
       - name: Run unit tests
 '''
 tests = []
-checks = ["deprecations-recorded"]
+checks = ["deprecations-recorded", "report-page"]
 
 [[mutation]]
 name = "unit-deprecations-hidden"
@@ -612,7 +614,7 @@ new = '''
       # for the report (see tests/record_deprecations.py).
 '''
 tests = []
-checks = ["deprecations-recorded"]
+checks = ["deprecations-recorded", "report-page"]
 
 [[mutation]]
 name = "unit-deprecations-folder-unset"
@@ -622,7 +624,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["deprecations-recorded"]
+checks = ["deprecations-recorded", "report-page"]
 
 [[mutation]]
 name = "format-not-checked"
@@ -640,7 +642,7 @@ fail_under = 87
 '''
 new = ""
 tests = []
-checks = ["check-untested-182"]
+checks = ["check-run-5-of-187", "check-untested-182"]
 
 [[mutation]]
 name = "fail-under-above-total"
@@ -652,7 +654,7 @@ new = '''
 fail_under = 90.9
 '''
 tests = []
-checks = ["check-pass"]
+checks = ["check-pass", "check-run-1-of-182", "check-untested-181"]
 
 [[mutation]]
 name = "fail-under-rounded-up"
@@ -664,7 +666,7 @@ new = '''
 fail_under = 91
 '''
 tests = []
-checks = ["check-pass"]
+checks = ["check-pass", "check-run-1-of-182", "check-untested-181"]
 
 [[mutation]]
 name = "fail-under-lowered"
@@ -676,7 +678,7 @@ new = '''
 fail_under = 86
 '''
 tests = []
-checks = ["check-untested-182"]
+checks = ["check-run-5-of-187", "check-untested-182"]
 
 [[mutation]]
 name = "fail-under-not-raised"
@@ -688,7 +690,7 @@ new = '''
 fail_under = 64
 '''
 tests = []
-checks = ["check-untested-182"]
+checks = ["check-run-5-of-187", "check-untested-182"]
 
 [[mutation]]
 name = "precision-removed"
@@ -698,7 +700,7 @@ precision = 1
 '''
 new = ""
 tests = []
-checks = ["check-untested-182"]
+checks = ["check-run-5-of-187", "check-untested-182"]
 
 [[mutation]]
 name = "precision-raised"
@@ -710,7 +712,7 @@ new = '''
 precision = 2
 '''
 tests = []
-checks = ["check-untested-181"]
+checks = ["check-run-1-of-182", "check-untested-181"]
 
 [[mutation]]
 name = "fail-under-at-rounding-boundary"
@@ -734,4 +736,4 @@ new = '''
 fail_under = 86.96
 '''
 tests = []
-checks = ["check-run-1-of-182"]
+checks = ["check-run-1-of-182", "check-untested-181"]
