@@ -50,7 +50,7 @@
 #
 # The checks of coverage's data run the step Check test coverage of the job Report on
 # the raw coverage data that the jobs Unit tests and End-to-end tests of Python 3.14
-# recorded when they ran on this tree (89.55%):
+# recorded when they ran on this tree (90.77%):
 #
 #   check-pass       Check test coverage fails on the coverage data of the unmutated tests.
 #   check-nobranch   Check test coverage no longer fails on data without branch coverage.
@@ -58,14 +58,14 @@
 #                    src/heretic.
 #   check-empty      Check test coverage no longer fails on data in which nothing was
 #                    measured.
-#   check-untested-125  Check test coverage fails on data of a tree with 125 statements
+#   check-untested-181  Check test coverage fails on data of a tree with 181 statements
 #                    that no test runs added to src/heretic (86.95%, the most that the
 #                    floor of 87 lets through).
-#   check-untested-126  Check test coverage no longer fails on data of a tree with 126
+#   check-untested-182  Check test coverage no longer fails on data of a tree with 182
 #                    such statements added (86.93%).
-#   check-run-5-of-131  Check test coverage no longer fails on data of a tree with 131
+#   check-run-5-of-187  Check test coverage no longer fails on data of a tree with 187
 #                    such statements added, 5 of them recorded as run (86.9464%).
-#   check-run-1-of-126  Check test coverage fails on data of a tree with 126 such
+#   check-run-1-of-182  Check test coverage fails on data of a tree with 182 such
 #                    statements added, 1 of them recorded as run (86.9545%).
 
 [[mutation]]
@@ -254,7 +254,7 @@ old = '''
 '''
 new = ""
 tests = []
-checks = ["check-untested-126", "check-run-5-of-131"]
+checks = ["check-untested-182", "check-run-5-of-187"]
 
 [[mutation]]
 name = "combine-removed"
@@ -640,7 +640,7 @@ fail_under = 87
 '''
 new = ""
 tests = []
-checks = ["check-untested-126"]
+checks = ["check-untested-182"]
 
 [[mutation]]
 name = "fail-under-above-total"
@@ -649,7 +649,7 @@ old = '''
 fail_under = 87
 '''
 new = '''
-fail_under = 89.7
+fail_under = 90.9
 '''
 tests = []
 checks = ["check-pass"]
@@ -661,7 +661,7 @@ old = '''
 fail_under = 87
 '''
 new = '''
-fail_under = 90
+fail_under = 91
 '''
 tests = []
 checks = ["check-pass"]
@@ -676,7 +676,7 @@ new = '''
 fail_under = 86
 '''
 tests = []
-checks = ["check-untested-126"]
+checks = ["check-untested-182"]
 
 [[mutation]]
 name = "fail-under-not-raised"
@@ -688,7 +688,7 @@ new = '''
 fail_under = 64
 '''
 tests = []
-checks = ["check-untested-126"]
+checks = ["check-untested-182"]
 
 [[mutation]]
 name = "precision-removed"
@@ -698,7 +698,7 @@ precision = 1
 '''
 new = ""
 tests = []
-checks = ["check-untested-126"]
+checks = ["check-untested-182"]
 
 [[mutation]]
 name = "precision-raised"
@@ -710,7 +710,7 @@ new = '''
 precision = 2
 '''
 tests = []
-checks = ["check-untested-125"]
+checks = ["check-untested-181"]
 
 [[mutation]]
 name = "fail-under-at-rounding-boundary"
@@ -722,7 +722,7 @@ new = '''
 fail_under = 86.95
 '''
 tests = []
-checks = ["check-run-5-of-131"]
+checks = ["check-run-5-of-187"]
 
 [[mutation]]
 name = "fail-under-two-decimals-above-boundary"
@@ -734,4 +734,4 @@ new = '''
 fail_under = 86.96
 '''
 tests = []
-checks = ["check-run-1-of-126"]
+checks = ["check-run-1-of-182"]

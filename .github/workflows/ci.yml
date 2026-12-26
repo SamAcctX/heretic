@@ -283,6 +283,11 @@ jobs:
       actions: read
       contents: read
 
+    env:
+      # The version that measured the coverage. Another one finds other lines to
+      # run in the same code, and the total would drop.
+      UV_PYTHON: "3.14"
+
     steps:
       - name: Check out code
         uses: actions/checkout@v6
