@@ -30,6 +30,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
     "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
@@ -53,6 +54,7 @@ new = '''
 '''
 tests = [
     "test_run_tests.RunTestsTests.test_directory_without_config_and_hash_file_is_ignored",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
 ]
@@ -68,6 +70,7 @@ new = '''
 '''
 tests = [
     "test_run_tests.RunTestsTests.test_nothing_is_reported_as_skipped_when_no_test_was_skipped",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
     "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
@@ -83,6 +86,7 @@ new = '''
             pass
 '''
 tests = [
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
     "test_run_tests.RunTestsTests.test_skipped_tests_are_reported_with_how_to_run_them",
@@ -108,6 +112,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_matching_output_passes",
     "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
@@ -167,6 +172,7 @@ new = '''
 '''
 tests = [
     "test_run_tests.RunTestsTests.test_directory_without_config_and_hash_file_is_ignored",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
 
@@ -183,6 +189,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
     "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
@@ -265,6 +272,7 @@ new = '''
         if config_file.is_file():
 '''
 tests = [
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_run_with_only_skipped_tests_fails",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
@@ -309,6 +317,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
@@ -517,6 +526,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
     "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
@@ -601,6 +611,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_matching_output_passes",
     "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
@@ -645,6 +656,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
@@ -824,6 +836,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_matching_output_passes",
     "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
     "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
@@ -1097,6 +1110,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
     "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
 ]
@@ -1114,6 +1128,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hash_file_that_cannot_be_read_fails_the_test",
     "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
 ]
@@ -1130,6 +1145,7 @@ new = '''
 tests = [
     "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
 
@@ -1144,6 +1160,7 @@ new = '''
 '''
 tests = [
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
 
@@ -1271,6 +1288,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
     "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
@@ -1337,6 +1355,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_directory_among_output_files_is_reported_as_missing",
     "test_run_tests.RunTestsTests.test_failed_test_does_not_abort_the_remaining_tests",
     "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_summary_names_the_failed_files",
@@ -1385,6 +1404,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_heretic_is_run_with_two_threads",
     "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
 ]
@@ -1595,6 +1615,7 @@ new = '''
         hash_files = list(test_directory.glob("SHA256SUMS*"))
 '''
 tests = [
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
 ]
@@ -1637,6 +1658,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_output_directory_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
@@ -1665,6 +1687,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
     "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
@@ -1685,6 +1708,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_heretic_is_run_from_the_project_in_the_test_directory",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
 ]
@@ -1770,6 +1794,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hash_mismatch_message_gives_the_valid_and_the_actual_hash",
     "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
@@ -2216,6 +2241,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_heretic_is_run_with_two_threads",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_unlisted_output_file_is_reported",
 ]
@@ -2279,6 +2305,7 @@ new = '''
 '''
 tests = [
     "test_run_tests.RunTestsTests.test_directory_without_config_and_hash_file_is_ignored",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_test_without_hash_file_is_skipped",
 ]
@@ -2448,6 +2475,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_name_that_is_too_long_for_a_file_is_reported_as_missing",
     "test_run_tests.RunTestsTests.test_nonzero_exit_of_heretic_fails_the_test",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_stale_output_is_not_accepted",
@@ -2557,6 +2585,7 @@ old = '''
 new = ""
 tests = [
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
 
@@ -2823,6 +2852,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
     "test_run_tests.RunTestsTests.test_heretic_is_run_with_two_threads",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
 
@@ -2837,6 +2867,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
     "test_run_tests.RunTestsTests.test_heretic_is_run_with_two_threads",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
 
@@ -2849,6 +2880,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
     "test_run_tests.RunTestsTests.test_heretic_is_run_with_two_threads",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
 
@@ -2861,6 +2893,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
     "test_run_tests.RunTestsTests.test_heretic_is_run_with_two_threads",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
 
@@ -2873,6 +2906,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
     "test_run_tests.RunTestsTests.test_heretic_is_run_with_two_threads",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
 
@@ -2887,6 +2921,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_hashes_of_one_test_are_not_used_for_another",
     "test_run_tests.RunTestsTests.test_heretic_is_run_with_two_threads",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
 ]
 
@@ -2914,6 +2949,7 @@ tests = [
     "test_run_tests.RunTestsTests.test_output_is_not_checked_after_nonzero_exit",
     "test_run_tests.RunTestsTests.test_output_that_cannot_be_removed_fails_the_test",
     "test_run_tests.RunTestsTests.test_passed_test_does_not_end_the_run",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_fails_when_a_test_failed",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_skipped_test_is_reported_when_another_test_failed",
@@ -2935,6 +2971,7 @@ new = 'heretic_environment = {"PATH": os.environ["PATH"]}'
 tests = [
     "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
     "test_run_tests.RunTestsTests.test_matching_output_passes",
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
     "test_run_tests.RunTestsTests.test_runner_succeeds_when_no_test_failed",
     "test_run_tests.RunTestsTests.test_uv_and_heretic_get_the_environment_of_the_runner",
 ]
@@ -2947,4 +2984,13 @@ new = 'heretic_environment = {name: value for name, value in os.environ.items() 
 tests = [
     "test_run_tests.RunTestsTests.test_exit_code_of_another_failure_fails_the_test",
     "test_run_tests.RunTestsTests.test_uv_and_heretic_get_the_environment_of_the_runner",
+]
+
+[[mutation]]
+name = "e2e-passed-not-written"
+file = "tests/run_tests.py"
+old = '"passed": passed_tests'
+new = '"passed": []'
+tests = [
+    "test_run_tests.RunTestsTests.test_results_are_written_to_the_file_that_json_names",
 ]

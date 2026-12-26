@@ -2,6 +2,7 @@
 # Copyright (C) 2025-2026  Philipp Emanuel Weidmann <pew@worldwidemann.com> + contributors
 
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -87,11 +88,13 @@ def run(
     )
 
 
-def run_tests(directory: Path, **variables: str) -> subprocess.CompletedProcess[str]:
+def run_tests(
+    directory: Path, *arguments: str, **variables: str
+) -> subprocess.CompletedProcess[str]:
     # A copy of the runner runs the tests next to it, with heretic from the project
     # that holds its directory. It is started from that project's directory.
     runner = shutil.copy(RUNNER, directory)
-    return run([sys.executable, runner], directory.parent, **variables)
+    return run([sys.executable, runner, *arguments], directory.parent, **variables)
 
 
 def add_failing_test(directory: Path, hash_files: dict[str, dict[str, str]]) -> None:
@@ -325,7 +328,8 @@ class RunTestsTests(unittest.TestCase):
 
         failing_run = pool.submit(run_tests, failing)
 
-        # Second run of the test runner: two tests pass, three are skipped.
+        # Second run of the test runner: two tests pass, three are skipped. It writes
+        # its results to a file as well.
         passing = cls.root / "passing"
         # Two hash files of pass each have the only right hash for some of the files,
         # and a wrong hash for a file that the other one gets right. One of the right
@@ -377,7 +381,9 @@ class RunTestsTests(unittest.TestCase):
             '[project]\nname = "other"\nversion = "0"\n', encoding="utf-8"
         )
 
-        passing_run = pool.submit(run_tests, passing)
+        passing_run = pool.submit(
+            run_tests, passing, "--json", str(cls.root / "passing.json")
+        )
 
         # Third run of the test runner: a single test, which has no hash file.
         add_test(cls.root / "unrun" / "t1", config, {})
@@ -857,6 +863,21 @@ class RunTestsTests(unittest.TestCase):
             self.passing,
             "The runner must report how many tests were run and skipped, "
             "and exit with code 0, when no test failed.",
+        )
+
+    def test_results_are_written_to_the_file_that_json_names(self) -> None:
+        text = (self.root / "passing.json").read_text(encoding="utf-8")
+        # Empty if the runner ended before it wrote them.
+        results = json.loads(text or "{}")
+        self.assertEqual(
+            {name: sorted(tests) for name, tests in results.items()},
+            {
+                "passed": ["pass", "pass-2"],
+                "failed": [],
+                "skipped": ["nohash-1", "nohash-2", "nohash-3"],
+            },
+            "with --json, the runner must write the tests that passed, failed and "
+            "were skipped to that file",
         )
 
     def test_test_without_hash_file_is_skipped(self) -> None:

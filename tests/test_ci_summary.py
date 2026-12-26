@@ -118,6 +118,8 @@ with open(__main__.path, "w", encoding="utf-8") as file:
 
 os._exit(6)
 """,
+    # Ends with status 0 before its tests have run.
+    "test_7_exits_silently.py": "import os\n\nos._exit(0)\n",
 }
 
 PASSING_FILES = {
@@ -132,8 +134,9 @@ class Tests(unittest.TestCase):
 """,
 }
 
-# Raises warnings in a virtual environment with the recorder, and starts a Python that
-# raises one more. Its line numbers are those that the recorder must record.
+# Raises warnings in a virtual environment with the recorder, one of them of a subclass
+# of DeprecationWarning, as pydantic's are, and starts a Python that raises one more.
+# Its line numbers are those that the recorder must record.
 PROBE = """\
 import subprocess
 import sys
@@ -144,7 +147,7 @@ from pathlib import Path
 sys.path[:0] = ["src", str(Path(sysconfig.get_path("purelib")).parent)]
 import heretic.sample
 import oldstd
-import olddep
+import olddep.tests.olddep
 
 for number in (0, 1, 1):
     warnings.warn(f"number {number}", DeprecationWarning)
@@ -154,9 +157,11 @@ with warnings.catch_warnings(record=True):
     warnings.warn("caught", DeprecationWarning)
 code = "import warnings; warnings.warn('in another process', DeprecationWarning)"
 subprocess.run([sys.executable, "-c", code], check=True)
+warnings.warn("\\nof a subclass", type("SubclassWarning", (DeprecationWarning,), {}))
 """
 
-# The modules that it imports: its own, one of the standard library and a dependency.
+# The modules that it imports: its own, one of the standard library and one of a
+# dependency, in a tests folder of that dependency.
 PROBED = {
     "src/heretic/__init__.py": "",
     "src/heretic/sample.py": "import warnings\n\n"
@@ -483,7 +488,7 @@ class CISummaryTests(unittest.TestCase):
         cls.install = run(root, venv_python, TESTS / "record_deprecations.py")
         write(
             packages.parent,
-            {"oldstd.py": STANDARD, "site-packages/olddep.py": DEPENDENCY},
+            {"oldstd.py": STANDARD, "site-packages/olddep/tests/olddep.py": DEPENDENCY},
         )
         probed = root / "probed"
         write(probed, PROBED | {"tests/probe.py": PROBE})
@@ -555,6 +560,9 @@ class CISummaryTests(unittest.TestCase):
                         "skipped": ["a-nohash"],
                     }
                 ),
+                # Left by jobs that were stopped while they ran.
+                "unit-3.13/unit-tests.json": "",
+                "e2e-3.13/e2e-tests.json": '{"passed": ["a-',
             },
         )
         write(
@@ -581,6 +589,7 @@ class CISummaryTests(unittest.TestCase):
             | {
                 "Typing": "failure",
                 "Unit tests (Python 3.12)": "failure",
+                "Unit tests (Python 3.13)": "skipped",
                 "End-to-end tests (Python 3.12)": "cancelled",
             },
         )
@@ -691,7 +700,7 @@ class CISummaryTests(unittest.TestCase):
                 | Python | Passed | Failed | Errors | Test files | Did not pass |
                 |---|--:|--:|--:|--:|--:|
                 | 3.11 | 4 | 0 | 0 | 2 | 0 |
-                | 3.12 | 5 | 5 | 2 | 6 | 5 |
+                | 3.12 | 5 | 5 | 2 | 7 | 6 |
                 | 3.13 | no results: the job **failed** | | | | |
 
                 | Python | Test | First line of its message |
@@ -707,6 +716,7 @@ class CISummaryTests(unittest.TestCase):
                 | 3.12 | tests/test_4_fails_at_exit.py | FAIL, exit status 4: no test failed |
                 | 3.12 | tests/test_5_hangs.py | TIMEOUT, exit status -9: it recorded no results |
                 | 3.12 | tests/test_6_ends_while_writing.py | FAIL, exit status 6: it recorded no results |
+                | 3.12 | tests/test_7_exits_silently.py | FAIL, exit status 0: it recorded no results |
 
                 <details><summary>Python 3.11: each test file</summary>
 
@@ -727,6 +737,7 @@ class CISummaryTests(unittest.TestCase):
                 | tests/test_4_fails_at_exit.py | 1 | 0 | 0 | S | FAIL |
                 | tests/test_5_hangs.py | - | - | - | S | TIMEOUT |
                 | tests/test_6_ends_while_writing.py | - | - | - | S | FAIL |
+                | tests/test_7_exits_silently.py | - | - | - | S | FAIL |
 
                 </details>
                 """),
@@ -846,8 +857,9 @@ class CISummaryTests(unittest.TestCase):
 
     def test_recorder_records_each_deprecation_warning_once_per_place(self) -> None:
         rule = (
-            "each DeprecationWarning and PendingDeprecationWarning that a process of "
-            "the environment shows must be recorded once per message and place, with its "
+            "each DeprecationWarning and PendingDeprecationWarning, or warning of a "
+            "subclass of them, that a process of the environment shows must be recorded "
+            "once per message and place, with its "
             "category, file, line and message, in a file of each process"
         )
         self.assertEqual(
@@ -867,6 +879,7 @@ class CISummaryTests(unittest.TestCase):
                     ("DeprecationWarning", "probe.py", 13, "number 1"),
                     ("DeprecationWarning", "probe.py", 14, "first line\nsecond line"),
                     ("PendingDeprecationWarning", "sample.py", 3, "pending"),
+                    ("SubclassWarning", "probe.py", 20, "\nof a subclass"),
                 ],
             ],
             rule,
@@ -904,15 +917,16 @@ class CISummaryTests(unittest.TestCase):
             textwrap.dedent(f"""\
                 ## Deprecation warnings
 
-                Those that ty reported, which fail the job Typing, and those that Python raised while the tests ran, which fail nothing, by the place that raised them. Recorded in the jobs of these tests: e2e 3.11, e2e 3.12, unit 3.11, unit 3.12.
+                Those that ty reported, which fail the job Typing, and those that Python raised while the tests ran, which fail nothing, by the place that raised them. Recorded in the jobs of these tests: e2e 3.11, e2e 3.12, e2e 3.13, unit 3.11, unit 3.12, unit 3.13.
 
-                **In heretic's code: 4.**
+                **In heretic's code: 5.**
 
                 | Where | Warning | Message | Python |
                 |---|---|---|---|
                 | src/heretic/sample.py:3 | PendingDeprecationWarning | pending | 3.11, 3.12 |
                 | tests/probe.py:13 | DeprecationWarning | number 0 | 3.11, 3.12 |
                 | tests/probe.py:14 | DeprecationWarning | first line | 3.11, 3.12 |
+                | tests/probe.py:20 | SubclassWarning | of a subclass | 3.11, 3.12 |
                 | typed.py:3 | ty | {typed} | 3.15 |
 
                 **In dependencies: 3.**
@@ -922,7 +936,7 @@ class CISummaryTests(unittest.TestCase):
                 | Where | Warning | Message | Python |
                 |---|---|---|---|
                 | <string>:1 | DeprecationWarning | in another process | 3.11, 3.12 |
-                | olddep.py:4 | DeprecationWarning | old package | 3.11, 3.12 |
+                | olddep/tests/olddep.py:4 | DeprecationWarning | old package | 3.11, 3.12 |
                 | oldstd.py:3 | DeprecationWarning | old module | 3.11, 3.12 |
 
                 </details>
@@ -1028,6 +1042,7 @@ class CISummaryTests(unittest.TestCase):
                     | Python | Passed | Failed | Errors | Test files | Did not pass |
                     |---|--:|--:|--:|--:|--:|
                     | 3.12 | no results: the job **failed** | | | | |
+                    | 3.13 | no results: the job did not run | | | | |
                     """),
                 "End-to-end tests": textwrap.dedent("""\
                     ## End-to-end tests
@@ -1041,8 +1056,8 @@ class CISummaryTests(unittest.TestCase):
                     """),
                 "Typing": "## Typing\n\nNo results: the job Typing **failed**.\n",
             },
-            "a job that failed before it uploaded its results must be reported so, "
-            "without results that it does not have",
+            "a job that failed, was cancelled or did not run, and uploaded no results, "
+            "must be reported so, without results that it does not have",
         )
 
     def test_results_of_a_job_that_passed_must_be_there(self) -> None:
@@ -1055,12 +1070,11 @@ class CISummaryTests(unittest.TestCase):
             },
             {
                 "Unit tests": "## Unit tests\n\n**This section could not be written:** "
-                f"FileNotFoundError: {lost}/unit-3.12/unit-tests.json is "
-                "missing, but its job Unit tests (Python 3.12) passed\n",
+                f"ValueError: {lost}/unit-3.12/unit-tests.json is missing or not "
+                "JSON, but its job Unit tests (Python 3.12) passed\n",
                 "End-to-end tests": "## End-to-end tests\n\n**This section could not "
-                f"be written:** FileNotFoundError: {lost}/e2e-3.12/"
-                "e2e-tests.json is missing, but its job End-to-end tests (Python 3.12) "
-                "passed\n",
+                f"be written:** ValueError: {lost}/e2e-3.12/e2e-tests.json is missing "
+                "or not JSON, but its job End-to-end tests (Python 3.12) passed\n",
                 "Typing": "## Typing\n\n**This section could not be written:** "
                 f"FileNotFoundError: {lost}/typing is empty, but its job "
                 "Typing passed\n",

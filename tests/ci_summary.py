@@ -87,7 +87,8 @@ def by_version(
     """
     Returns, for each version of Python that a job of the kind ran on, in order, its
     result and the results that it uploaded, or None if there are none: then the job
-    must have failed.
+    must have failed. A job that was stopped while it ran can leave its file empty or
+    cut short.
     """
 
     found = []
@@ -97,11 +98,14 @@ def by_version(
             version = match[1]
             path = results / f"{folder}-{version}" / file
 
-            if path.is_file():
+            try:
                 data = json.loads(path.read_text(encoding="utf-8"))
-            elif result == "success":
-                raise FileNotFoundError(f"{path} is missing, but its job {name} passed")
-            else:
+            except (OSError, ValueError) as error:
+                if result == "success":
+                    raise ValueError(
+                        f"{path} is missing or not JSON, but its job {name} passed"
+                    ) from error
+
                 data = None
 
             found.append((version, result, data))

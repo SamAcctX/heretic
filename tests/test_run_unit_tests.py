@@ -140,6 +140,49 @@ class Tests(unittest.TestCase):
     r"Ran 7 tests in Ss\n\nFAILED \(failures=2, errors=3\)",
 )
 
+# Files whose only failure is a subtest that fails, or a test that passes
+# although it is expected to fail.
+SUBTEST_FAILURE = Kind(
+    HEADER
+    + """
+class Tests(unittest.TestCase):
+    def test_subtests(self):
+        for number in range(3):
+            with self.subTest(number=number):
+                self.assertNotEqual(number, 1, "one is wrong")
+
+    def test_two(self):
+        pass
+""",
+    "FAIL",
+    "2 tests, 1 failures, 0 errors, exit status 1",
+    r"HEADER\ntest_subtests \(\S+\) \.\.\. \n"
+    r"  test_subtests \(\S+\) \(number=1\) \.\.\. FAIL\n"
+    r"test_two \(\S+\) \.\.\. ok\n\n={70}\n"
+    r"FAIL: test_subtests \(\S+\) \(number=1\)\n(?s:.*)\n"
+    r"AssertionError: 1 == 1 : one is wrong\n\n-{70}\n"
+    r"Ran 2 tests in Ss\n\nFAILED \(failures=1\)",
+)
+
+UNEXPECTED_SUCCESS = Kind(
+    HEADER
+    + """
+class Tests(unittest.TestCase):
+    @unittest.expectedFailure
+    def test_passes(self):
+        pass
+
+    def test_two(self):
+        pass
+""",
+    "FAIL",
+    "2 tests, 0 failures, 0 errors, exit status 1",
+    r"HEADER\ntest_passes \(\S+\) \.\.\. unexpected success\n"
+    r"test_two \(\S+\) \.\.\. ok\n\n={70}\n"
+    r"UNEXPECTED SUCCESS: test_passes \(\S+\)\n-{70}\n"
+    r"Ran 2 tests in Ss\n\nFAILED \(unexpected successes=1\)",
+)
+
 # A test that fails with the output of another unittest run in its message, as
 # the tests of this file do.
 QUOTING = Kind(
@@ -472,6 +515,8 @@ RUNS = {
     ),
     # On Python 3.14 and later, unittest prints it in colour.
     "failing": with_two(FAILING)._replace(variables={"FORCE_COLOR": "1"}),
+    "subtest failure": with_two(SUBTEST_FAILURE),
+    "unexpected success": with_two(UNEXPECTED_SUCCESS),
     "quoting": with_two(QUOTING),
     "import error": with_two(IMPORT_ERROR)._replace(from_the_tests_folder=True),
     "setUpClass error": with_two(SET_UP_CLASS_ERROR),
@@ -791,9 +836,11 @@ class RunUnitTestsTests(unittest.TestCase):
                 self.assertEqual(
                     result.returncode,
                     1 if run.failed() else 0,
-                    "the runner must exit with status 1 if a test file fails, "
-                    "errors, runs no test, ends with another status than 0 or is "
-                    "stopped at the time limit, and else with status 0"
+                    "the runner must exit with status 1 if a test file fails (also "
+                    "only by a subtest, or by a test that passes although it is "
+                    "expected to fail), errors, runs no test, ends with another "
+                    "status than 0 or is stopped at the time limit, and else with "
+                    "status 0"
                     f"\n\n{result.stdout}\n\n{result.stderr}",
                 )
 

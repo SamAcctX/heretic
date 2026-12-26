@@ -294,8 +294,9 @@ def main() -> int:
 
     if arguments.json:
         try:
-            # Also so that no results of an earlier run are left in it.
-            arguments.json.write_text("", encoding="utf-8")
+            # Whether it can be written, before a test runs. It is not emptied, so
+            # a run that is stopped leaves what it held.
+            arguments.json.open("a", encoding="utf-8").close()
         except OSError as error:
             parser.error(f"argument --json: {error}")
 

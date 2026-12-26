@@ -1222,6 +1222,41 @@ tests = [
 ]
 
 [[mutation]]
+name = "subtest-failure-not-passed-on"
+file = "tests/run_unit_tests.py"
+old = '''
+        super().addSubTest(test, subtest, error)
+'''
+new = '''
+        if error is None:
+            super().addSubTest(test, subtest, error)
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
+name = "unexpected-success-not-passed-on"
+file = "tests/run_unit_tests.py"
+old = '''
+        super().addUnexpectedSuccess(test)
+'''
+new = '''
+        pass
+'''
+tests = [
+    "test_run_unit_tests.RunUnitTestsTests.test_exit_status",
+    "test_run_unit_tests.RunUnitTestsTests.test_line_for_each_file_when_it_has_ended",
+    "test_run_unit_tests.RunUnitTestsTests.test_output_of_each_file_in_one_piece",
+    "test_run_unit_tests.RunUnitTestsTests.test_passed_files_are_folded_and_the_others_reported_as_errors",
+    "test_run_unit_tests.RunUnitTestsTests.test_report_ends_with_the_lines_the_commands_and_the_count",
+]
+
+[[mutation]]
 name = "no-second-look-for-a-slot"
 file = "tests/heretic_cli.py"
 old = '''
