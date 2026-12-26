@@ -1332,6 +1332,8 @@ old = '''
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 encoding="utf-8",
+                # A process group of its own, which kill_group() kills.
+                start_new_session=True,
             ) as process,
 '''
 new = '''
@@ -1346,6 +1348,8 @@ new = '''
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 encoding="utf-8",
+                # A process group of its own, which kill_group() kills.
+                start_new_session=True,
             ) as process,
             heretic_slot(),
 '''

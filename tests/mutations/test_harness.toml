@@ -159,6 +159,7 @@ old = '''
 '''
 new = ""
 tests = [
+    "test_harness.HereticCliTests.test_run_that_does_not_end_in_time_ends_with_its_processes",
     "test_harness.HereticCliTests.test_timeout",
 ]
 
@@ -170,6 +171,7 @@ old = '''
 '''
 new = ""
 tests = [
+    "test_harness.HereticCliTests.test_run_that_does_not_end_in_time_ends_with_its_processes",
     "test_harness.HereticCliTests.test_timeout",
 ]
 
@@ -179,6 +181,7 @@ file = "tests/heretic_cli.py"
 old = "threading.Timer(timeout, kill)"
 new = "threading.Timer(600, kill)"
 tests = [
+    "test_harness.HereticCliTests.test_run_that_does_not_end_in_time_ends_with_its_processes",
     "test_harness.HereticCliTests.test_timeout",
 ]
 
@@ -209,6 +212,7 @@ new = '''
 '''
 tests = [
     "test_harness.HereticCliTests.test_stop",
+    "test_harness.HereticCliTests.test_stopped_run_ends_with_its_processes",
     "test_harness.HereticCliTests.test_stopped_run_is_terminated",
     "test_harness.HereticCliTests.test_stopped_run_that_ignores_sigterm_is_killed",
     "test_harness.RunHereticCleanupTests.test_time_limit_ends_with_the_run",
@@ -230,15 +234,19 @@ tests = [
 [[mutation]]
 name = "reading-goes-on-after-stop"
 file = "tests/heretic_cli.py"
-old = '''                        process.kill()
+old = '''
+                            process.wait(STOP_GRACE)
 
-                    break
+                        break
 '''
-new = '''                        process.kill()
+new = '''
+                            process.wait(STOP_GRACE)
 
 '''
 tests = [
     "test_harness.HereticCliTests.test_stop",
+    "test_harness.HereticCliTests.test_stopped_run_ends_with_its_processes",
+    "test_harness.HereticCliTests.test_stopped_run_that_ignores_sigterm_is_killed",
 ]
 
 [[mutation]]
@@ -264,6 +272,7 @@ new = '''
     if False:
 '''
 tests = [
+    "test_harness.HereticCliTests.test_run_that_does_not_end_in_time_ends_with_its_processes",
     "test_harness.HereticCliTests.test_timeout",
 ]
 
@@ -435,11 +444,12 @@ tests = [
     "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
     "test_harness.HereticCliTests.test_given_variables_replace_those_of_that_environment",
     "test_harness.HereticCliTests.test_heretic_gets_that_environment",
+    "test_harness.HereticCliTests.test_run_that_does_not_end_in_time_ends_with_its_processes",
     "test_harness.HereticCliTests.test_standard_error_is_part_of_the_output",
     "test_harness.HereticCliTests.test_stop",
+    "test_harness.HereticCliTests.test_stopped_run_ends_with_its_processes",
     "test_harness.HereticCliTests.test_stopped_run_is_terminated",
     "test_harness.HereticCliTests.test_stopped_run_that_ignores_sigterm_is_killed",
-    "test_harness.HereticCliTests.test_timeout",
 ]
 
 [[mutation]]
@@ -460,38 +470,37 @@ tests = [
 [[mutation]]
 name = "stop-asked-a-line-late"
 file = "tests/heretic_cli.py"
-old = '''                output += line
+old = '''
+                    output += line
 
-                if stop(output):
-                    # Heretic doesn't catch SIGTERM, so it ends as it would with
-                    # SIGKILL, but coverage, which does, saves what the run
-                    # executed first.
-                    process.terminate()
+                    if stop(output):
+                        # Heretic doesn't catch SIGTERM, so it ends as it would
+                        # with SIGKILL, but coverage, which does, saves what the
+                        # run executed first.
+                        process.terminate()
 
-                    try:
-                        process.wait(STOP_GRACE)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
+                        with contextlib.suppress(subprocess.TimeoutExpired):
+                            process.wait(STOP_GRACE)
 
-                    break
+                        break
 '''
-new = '''                if stop(output):
-                    # Heretic doesn't catch SIGTERM, so it ends as it would with
-                    # SIGKILL, but coverage, which does, saves what the run
-                    # executed first.
-                    process.terminate()
+new = '''
+                    if stop(output):
+                        # Heretic doesn't catch SIGTERM, so it ends as it would
+                        # with SIGKILL, but coverage, which does, saves what the
+                        # run executed first.
+                        process.terminate()
 
-                    try:
-                        process.wait(STOP_GRACE)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
+                        with contextlib.suppress(subprocess.TimeoutExpired):
+                            process.wait(STOP_GRACE)
 
-                    break
+                        break
 
-                output += line
+                    output += line
 '''
 tests = [
     "test_harness.HereticCliTests.test_stop",
+    "test_harness.HereticCliTests.test_stopped_run_ends_with_its_processes",
 ]
 
 [[mutation]]
@@ -499,12 +508,13 @@ name = "timed-out-run-not-killed"
 file = "tests/heretic_cli.py"
 old = '''
         timed_out.set()
-        process.kill()
+        kill_group(process)
 '''
 new = '''
         timed_out.set()
 '''
 tests = [
+    "test_harness.HereticCliTests.test_run_that_does_not_end_in_time_ends_with_its_processes",
     "test_harness.HereticCliTests.test_timeout",
 ]
 
@@ -514,6 +524,7 @@ file = "tests/heretic_cli.py"
 old = "subprocess.TimeoutExpired(process.args, timeout, output)"
 new = "subprocess.TimeoutExpired(process.args, timeout)"
 tests = [
+    "test_harness.HereticCliTests.test_run_that_does_not_end_in_time_ends_with_its_processes",
     "test_harness.HereticCliTests.test_timeout",
 ]
 
@@ -531,12 +542,12 @@ name = "timer-cancelled-only-on-success"
 file = "tests/heretic_cli.py"
 old = '''
     finally:
-'''
+        # Only once heretic has ended,'''
 new = '''
     except BaseException:
         raise
     else:
-'''
+        # Only once heretic has ended,'''
 tests = [
     "test_harness.RunHereticCleanupTests.test_time_limit_ends_with_the_run",
 ]
@@ -568,6 +579,8 @@ new = '''
 tests = [
     "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
     "test_harness.HereticCliTests.test_given_variables_replace_those_of_that_environment",
+    "test_harness.HereticCliTests.test_run_that_does_not_end_in_time_ends_with_its_processes",
+    "test_harness.HereticCliTests.test_stopped_run_ends_with_its_processes",
     "test_harness.HereticCliTests.test_stopped_run_that_ignores_sigterm_is_killed",
     "test_model_loading.ModelLoadingCliTests.test_interrupted_load",
     "test_model_loading.ModelLoadingCliTests.test_masked_interrupt_in_evaluate_model_load",
@@ -668,6 +681,8 @@ new = '''
 '''
 tests = [
     "test_harness.HereticCliTests.test_given_variables_are_added_to_that_environment",
+    "test_harness.HereticCliTests.test_run_that_does_not_end_in_time_ends_with_its_processes",
+    "test_harness.HereticCliTests.test_stopped_run_ends_with_its_processes",
     "test_harness.HereticCliTests.test_stopped_run_that_ignores_sigterm_is_killed",
     "test_settings_table.SettingsSourcesTests.test_environment",
     "test_settings_table.SettingsSourcesTests.test_environment_overrides_config_file",
@@ -720,14 +735,15 @@ tests = [
 name = "stopped-run-not-killed-after-sigterm"
 file = "tests/heretic_cli.py"
 old = '''
-                    except subprocess.TimeoutExpired:
-                        process.kill()
+                if not ended:
+                    kill_group(process)
 '''
 new = '''
-                    except subprocess.TimeoutExpired:
-                        pass
+                if not ended:
+                    pass
 '''
 tests = [
+    "test_harness.HereticCliTests.test_stopped_run_ends_with_its_processes",
     "test_harness.HereticCliTests.test_stopped_run_that_ignores_sigterm_is_killed",
 ]
 
@@ -738,4 +754,47 @@ old = "process.wait(STOP_GRACE)"
 new = "process.wait()"
 tests = [
     "test_harness.HereticCliTests.test_stopped_run_that_ignores_sigterm_is_killed",
+]
+
+[[mutation]]
+name = "time-limit-kills-only-heretic"
+file = "tests/heretic_cli.py"
+old = '''
+        timed_out.set()
+        kill_group(process)
+'''
+new = '''
+        timed_out.set()
+        process.kill()
+'''
+tests = [
+    "test_harness.HereticCliTests.test_run_that_does_not_end_in_time_ends_with_its_processes",
+]
+
+[[mutation]]
+name = "stopped-run-leaves-its-processes"
+file = "tests/heretic_cli.py"
+old = '''
+                if not ended:
+                    kill_group(process)
+'''
+new = '''
+                if not ended:
+                    process.kill()
+'''
+tests = [
+    "test_harness.HereticCliTests.test_stopped_run_ends_with_its_processes",
+]
+
+[[mutation]]
+name = "lm-eval-pool-kept"
+file = "tests/heretic_cli.py"
+old = '''
+    environment["DISABLE_MULTIPROC"] = "1"
+'''
+new = '''
+'''
+tests = [
+    "test_harness.HereticCliTests.test_environment",
+    "test_harness.HereticCliTests.test_hub_environment",
 ]

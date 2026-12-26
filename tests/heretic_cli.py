@@ -6,6 +6,7 @@
 
 import contextlib
 import os
+import signal
 import subprocess
 import sys
 import sysconfig
@@ -71,6 +72,14 @@ def heretic_environment(
     # One thread is enough for the tiny model. With more, the runs that are
     # started at the same time slow each other down.
     environment["OMP_NUM_THREADS"] = "1"
+    # lm-eval computes the standard error of a perplexity in a pool of processes,
+    # which it ends with SIGTERM as soon as their work is done. Under coverage with
+    # sigterm = true, every process of the pool catches SIGTERM, and a process that
+    # has not yet run since its fork loses the signal: CPython drops the signals
+    # that arrive before it has set up the new process. The pool then waits for it
+    # forever, and so does heretic. Without the pool, lm-eval computes the same
+    # values in heretic's own process.
+    environment["DISABLE_MULTIPROC"] = "1"
     return environment
 
 
@@ -105,6 +114,17 @@ def heretic_slot() -> Iterator[None]:
         time.sleep(0.1)
 
 
+def kill_group(process: subprocess.Popen[str]) -> None:
+    """
+    Kills heretic, unless it has ended, and the processes it started, which share
+    its process group: also those that would keep its output open, such as the
+    workers of a process pool.
+    """
+
+    with contextlib.suppress(ProcessLookupError):
+        os.killpg(process.pid, signal.SIGKILL)
+
+
 def run_heretic(
     directory: Path,
     arguments: tuple[str, ...],
@@ -120,7 +140,8 @@ def run_heretic(
     keys, and returns its output. Heretic is stopped as soon as `stop` is true
     for its output so far: with SIGTERM, then SIGKILL if it has not ended after
     STOP_GRACE seconds. If it runs longer than `timeout` seconds, it is killed
-    then, and TimeoutExpired is raised with its output so far. The variables in
+    then, and TimeoutExpired is raised with its output so far. Once heretic is
+    stopped or killed, so are the processes it started. The variables in
     `environment` are added to those of heretic_environment(). With `hub`, it
     reads from the real Hub, with its Hugging Face home in the directory.
     """
@@ -135,7 +156,7 @@ def run_heretic(
 
     def kill() -> None:
         timed_out.set()
-        process.kill()
+        kill_group(process)
 
     timer = threading.Timer(timeout, kill)
 
@@ -154,6 +175,8 @@ def run_heretic(
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 encoding="utf-8",
+                # A process group of its own, which kill_group() kills.
+                start_new_session=True,
             ) as process,
         ):
             assert process.stdin is not None and process.stdout is not None
@@ -161,22 +184,28 @@ def run_heretic(
             process.stdin.write(keys)
             process.stdin.close()
             output = ""
+            ended = False
 
-            for line in process.stdout:
-                output += line
+            try:
+                for line in process.stdout:
+                    output += line
 
-                if stop(output):
-                    # Heretic doesn't catch SIGTERM, so it ends as it would with
-                    # SIGKILL, but coverage, which does, saves what the run
-                    # executed first.
-                    process.terminate()
+                    if stop(output):
+                        # Heretic doesn't catch SIGTERM, so it ends as it would
+                        # with SIGKILL, but coverage, which does, saves what the
+                        # run executed first.
+                        process.terminate()
 
-                    try:
-                        process.wait(STOP_GRACE)
-                    except subprocess.TimeoutExpired:
-                        process.kill()
+                        with contextlib.suppress(subprocess.TimeoutExpired):
+                            process.wait(STOP_GRACE)
 
-                    break
+                        break
+                else:
+                    ended = True
+            finally:
+                # Also after an error, such as a stop condition that fails.
+                if not ended:
+                    kill_group(process)
     finally:
         # Only once heretic has ended, because it might not end after `stop`
         # either, and also after an error, or the timer keeps the test process

@@ -10,8 +10,9 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
-from concurrent.futures import Future
+from concurrent.futures import Future, wait
 from functools import partial
 from itertools import accumulate
 from pathlib import Path
@@ -80,6 +81,7 @@ PYTHON_PATH_MARKER = "sitecustomize.py of the test run's PYTHONPATH"
 class HereticCliTests(unittest.TestCase):
     runs: dict[str, Future[subprocess.CompletedProcess[str]]]
     stop_calls: list[str]
+    child_pid_files: dict[str, Path]
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -126,6 +128,23 @@ class HereticCliTests(unittest.TestCase):
             encoding="utf-8",
         )
 
+        # Heretic starts a process that writes to heretic's output too, as the
+        # workers of a process pool do, and then waits.
+        spawning = root / "spawning"
+        spawning.mkdir()
+        (spawning / "sitecustomize.py").write_text(
+            "import os\nimport subprocess\nimport time\n\n"
+            "child = subprocess.Popen(['sleep', '120'])\n"
+            "with open(os.environ['CHILD_PID_FILE'], 'w') as file:\n"
+            "    file.write(str(child.pid))\n"
+            "print('child started', flush=True)\n"
+            "time.sleep(300)\n",
+            encoding="utf-8",
+        )
+        cls.child_pid_files = {
+            name: root / f"{name}.pid" for name in ("abandoned", "stopped child")
+        }
+
         cls.runs = start_runs(
             cls,
             {
@@ -154,6 +173,25 @@ class HereticCliTests(unittest.TestCase):
                     timeout=60,
                     environment={"PYTHONPATH": str(ignoring)},
                 ),
+                **{
+                    name: partial(
+                        run_heretic,
+                        root / name,
+                        (),
+                        {},
+                        "",
+                        condition,
+                        timeout=10,
+                        environment={
+                            "PYTHONPATH": str(spawning),
+                            "CHILD_PID_FILE": str(cls.child_pid_files[name]),
+                        },
+                    )
+                    for name, condition in (
+                        ("abandoned", lambda _: False),
+                        ("stopped child", lambda output: "child started\n" in output),
+                    )
+                },
                 # Variables given to a run: one that the environment of the runs
                 # sets as well, and one that it leaves out.
                 "wide": partial(
@@ -219,10 +257,11 @@ class HereticCliTests(unittest.TestCase):
                 "HF_HUB_OFFLINE": "1",
                 "HF_TOKEN": "not-a-real-token",
                 "OMP_NUM_THREADS": "1",
+                "DISABLE_MULTIPROC": "1",
             },
             "heretic must run without the settings, the Hugging Face configuration, "
             "the output options and the Python paths of the test run, offline, "
-            "with a fake token and one thread",
+            "with a fake token, one thread, and lm-eval without its process pool",
         )
 
     def test_hub_environment(self) -> None:
@@ -247,6 +286,7 @@ class HereticCliTests(unittest.TestCase):
                 "HF_HOME": "/runs/huggingface",
                 "HF_HUB_VERBOSITY": "error",
                 "OMP_NUM_THREADS": "1",
+                "DISABLE_MULTIPROC": "1",
             },
             "with a Hugging Face home, heretic must read from the real Hub as an "
             "anonymous caller: online, with neither the test run's token nor a fake "
@@ -359,6 +399,46 @@ class HereticCliTests(unittest.TestCase):
             "a run that does not end in time must be stopped then, and its output "
             "so far reported, not left to end by itself",
         )
+
+    def assert_child_ended(self, name: str, rule: str) -> None:
+        status = Path(
+            f"/proc/{self.child_pid_files[name].read_text(encoding='utf-8')}/status"
+        )
+
+        # It has ended once it is gone or a zombie: its parent has ended too.
+        for _ in range(100):
+            try:
+                if "(zombie)" in status.read_text(encoding="utf-8"):
+                    return
+            except FileNotFoundError:
+                return
+
+            time.sleep(0.1)
+
+        self.fail(f"{rule}: the process that heretic started still runs")
+
+    def test_run_that_does_not_end_in_time_ends_with_its_processes(self) -> None:
+        rule = (
+            "a run that does not end in time must be killed then with the processes "
+            "it started, or those that keep its output open keep the test waiting"
+        )
+        run = self.runs["abandoned"]
+
+        self.assertTrue(
+            wait([run], timeout=60).done, f"{rule}, here within 60 s of its 10 s"
+        )
+        self.assertIsInstance(run.exception(), subprocess.TimeoutExpired, rule)
+        self.assertIn(
+            "child started", str(getattr(run.exception(), "output", "")), rule
+        )
+        self.assert_child_ended("abandoned", rule)
+
+    def test_stopped_run_ends_with_its_processes(self) -> None:
+        rule = "a run that is stopped must end with the processes it started"
+        result = run_result(self, self.runs["stopped child"], rule)
+
+        self.assertIn("child started", result.stdout, rule)
+        self.assert_child_ended("stopped child", rule)
 
     def test_check_passes_a_run_that_followed_the_rule(self) -> None:
         check_run(self, finished(1, "Error: model\n"), "rule", 1, "(?m)^Error: model")
