@@ -18,11 +18,12 @@
 # <build> is the CUDA build of PyTorch that suits the driver of the machine,
 # as https://pytorch.org/get-started/locally/ names it.
 #
-# They run Heretic on a tiny model with all GPUs and with the first GPU alone,
-# check what it reports about the GPUs, and call the code whose effect its
-# output doesn't show. If all tests pass, a signed proof of the pass is written
-# to tests/manual/proofs, which is to be committed with the changed code (see
-# --help for the key it is signed with).
+# They run Heretic on the tiny model of the end-to-end test in tests/qwen2.5,
+# which is downloaded from the Hub on the first run, with all GPUs and with the
+# first GPU alone, check what it reports about the GPUs, and call the code whose
+# effect its output doesn't show. If all tests pass, a signed proof of the pass
+# is written to tests/manual/proofs, which is to be committed with the changed
+# code (see --help for the key it is signed with).
 
 import os
 import re
@@ -47,9 +48,11 @@ from heretic.utils import print_memory_usage
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from manual_passes import main, require_checkout
-from tiny_model import write_tiny_model
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+
+# The tiny model from the Hub that Heretic runs on, pinned to a commit.
+CONFIG = ROOT / "tests" / "qwen2.5" / "config.toml"
 
 # The installed console script: these tests run the real CLI in a subprocess.
 HERETIC = Path(sysconfig.get_path("scripts")) / "heretic"
@@ -101,7 +104,6 @@ def run(arguments: list[str], directory: Path, visible: str | None) -> str:
     environment["COLUMNS"] = "200"
     environment["TTY_COMPATIBLE"] = "0"
     environment["OMP_NUM_THREADS"] = "1"
-    environment["HF_HUB_OFFLINE"] = "1"
 
     result = subprocess.run(
         arguments,
@@ -176,7 +178,7 @@ class GpuTests(unittest.TestCase):
         cls.driver = driver_version()
 
         root = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
-        config = write_tiny_model(root)
+        config = CONFIG.read_text(encoding="utf-8")
 
         def run_both(name: str) -> tuple[str, str]:
             directory = root / name
