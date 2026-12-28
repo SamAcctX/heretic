@@ -259,6 +259,9 @@ class ARA(Modifier[Parameters]):
         # Generating on the CPU keeps A independent of the device and the global RNG state.
         generator = torch.Generator().manual_seed(cast(int, self.heretic_settings.seed))
 
+        # The B matrices of the modules optimized in this trial.
+        lora_Bs = []
+
         for layer_index in range(
             parameters.start_layer_index,
             parameters.end_layer_index,
@@ -388,6 +391,16 @@ class ARA(Modifier[Parameters]):
                     # per processed weight) and can easily consume tens of GB of VRAM,
                     # causing out-of-memory errors during the subsequent evaluation.
                     optimizer.zero_grad(set_to_none=True)
+
+                    lora_Bs.append(lora_B)
+
+        # L-BFGS stops before its first step if the initial gradient is within
+        # its default tolerances, which can happen for small steer weights.
+        # B starts at zero, so such a module keeps an adapter of exactly zero.
+        unedited_count = sum(1 for lora_B in lora_Bs if not lora_B.any())
+        print(
+            f"  * [bold]{unedited_count}[/] of [bold]{len(lora_Bs)}[/] modules left unedited (adapter exactly zero)"
+        )
 
     def reset_model(self, ctx: Context) -> None:
         model = ctx.get_model()
