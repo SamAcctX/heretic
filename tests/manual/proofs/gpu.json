@@ -1,0 +1,26 @@
+{
+  "suite": "gpu.py",
+  "commit": "b1fd8e96d953f6683ce753e7fd6fa0fcc84cd8f8",
+  "date": "2026-12-28",
+  "fingerprints": {
+    "src/heretic/system.py: \"if torch.cuda.is_available():\" in empty_cache()": "041f9bdda0967d4ddab1c0b6c0103ff87e76d29187a41825223aed9721a34a06",
+    "src/heretic/system.py: get_nvidia_driver_version()": "36cf35ace3b7a5cf948f6ac2012b52a82b73b6056621a21dc52ffd871383b6ba",
+    "src/heretic/system.py: \"if torch.cuda.is_available():\" in get_accelerator_info_dict()": "8c35d56e47579ebead4d5342b146651fb25bcb1b9c6d2301873aecddd7c0ec13",
+    "src/heretic/utils.py: \"if torch.cuda.is_available():\" in print_memory_usage()": "ce859ce7aba5164f1799a7a90d03d1b43aabeb2c568750d8f496951587fe7f10",
+    "src/heretic/utils.py: \"if torch.cuda.is_available():\" in generate_reproduce_readme()": "632b971234bbe306ca9c94085f8c2e3d584be91ca3e532468ed4d6eb3469af21"
+  },
+  "results": [
+    "test_empty_cache_releases_the_memory_cached_on_every_gpu (__main__.GpuTests.test_empty_cache_releases_the_memory_cached_on_every_gpu) ... ok",
+    "test_heretic_reports_the_gpus_it_runs_on (__main__.GpuTests.test_heretic_reports_the_gpus_it_runs_on) ... ok",
+    "test_heretic_reports_the_memory_used_on_the_gpus (__main__.GpuTests.test_heretic_reports_the_memory_used_on_the_gpus) ... ok",
+    "test_memory_usage_adds_up_every_gpu (__main__.GpuTests.test_memory_usage_adds_up_every_gpu) ... ok",
+    "test_the_reproduce_readme_describes_the_gpus (__main__.GpuTests.test_the_reproduce_readme_describes_the_gpus) ... ok",
+    "Ran 5 tests in 22.108s",
+    "OK"
+  ],
+  "environment": {
+    "python": "3.12.16",
+    "torch_cuda": "13.0",
+    "cuda_devices": 2
+  }
+}
