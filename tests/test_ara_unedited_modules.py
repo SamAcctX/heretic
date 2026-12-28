@@ -89,14 +89,19 @@ class UneditedModulesTests(unittest.TestCase):
             # first gradient is below its default tolerance_change of 1e-9.
             # That gradient is proportional to the steer weight and to the
             # module's input. Shrinking the attention output of layer 1 makes
-            # it about 100 times smaller for layer 1's o_proj than for layer
-            # 0's, so at a steer weight of 1e-3 layer 1's o_proj is left
-            # unedited (6e-11) and layer 0's is edited (7e-9). The down_proj
-            # modules have smaller gradients still (below 4e-11).
+            # its squared norm about 100 times smaller for layer 1's o_proj
+            # than for layer 0's, so at a steer weight of 1e-3 layer 1's o_proj
+            # is left unedited (6e-11) and layer 0's is edited (7e-9). The
+            # down_proj modules have smaller gradients still (below 4e-11).
             model.get_parameter("model.layers.1.self_attn.v_proj.weight").mul_(0.1)
 
         settings = InitOnlySettings.model_validate(
-            {"model": str(model_directory), "batch_size": 4, "seed": 1}
+            {
+                "model": str(model_directory),
+                "device_map": "cpu",
+                "batch_size": 4,
+                "seed": 1,
+            }
         )
         cls.ara = ARA(
             heretic_settings=settings,
