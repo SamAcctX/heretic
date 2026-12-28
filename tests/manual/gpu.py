@@ -133,7 +133,8 @@ def driver_version() -> str:
         encoding="utf-8",
         check=True,
     ).stdout
-    match = re.search(r"^Driver Version\s*: (\S+)\s*$", report, re.MULTILINE)
+    # Newer drivers add a note after the version: "123.45.67 [Deprecated; ...]".
+    match = re.search(r"^Driver Version\s*: (\S+)", report, re.MULTILINE)
 
     if match is None:
         raise RuntimeError(f"nvidia-smi -q reports no driver version:\n\n{report}")
