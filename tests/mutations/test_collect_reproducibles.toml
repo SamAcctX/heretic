@@ -63,7 +63,6 @@ tests = [
     "test_collect_reproducibles.CollectReproduciblesTests.test_missing_manifest_is_reported",
     "test_collect_reproducibles.CollectReproduciblesTests.test_stored_manifest_is_not_downloaded_again",
     "test_collect_reproducibles.CollectReproduciblesTests.test_transcript",
-    "test_manual_passes_recorded.GuardedCodeTests.test_guarded_code_has_not_changed_since_its_last_manual_pass",
 ]
 
 [[mutation]]

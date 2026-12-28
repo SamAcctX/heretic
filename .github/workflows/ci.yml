@@ -267,7 +267,7 @@ jobs:
           cache-dependency-glob: "uv.lock"
 
       # Fails until the code that only the manual test suites can test has passed
-      # them since it last changed. See tests/README.md.
+      # them since it last changed, unless it is optional. See tests/README.md.
       - name: Check that the manual test suites passed
         run: uv run python -m unittest discover -v -s tests -p test_manual_passes_recorded.py
 

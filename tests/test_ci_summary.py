@@ -232,8 +232,8 @@ MANUAL = """\
 
 | Code that it tests | State |
 |---|---|
-| src/sample.py: upload() | passed since its last change |
-| src/sample.py: create() | changed since the last manual pass on 2026-01-02: run tests/manual/hf_upload.py |
+| src/sample.py: upload() | (optional) passed since its last change |
+| src/sample.py: create() | (optional) changed since the last manual pass on 2026-01-02: run tests/manual/hf_upload.py |
 
 `tests/manual/gpu.py` needs NVIDIA GPUs, which the CI runners don't have.
 
@@ -350,11 +350,16 @@ def write_jobs(folder: Path, jobs: dict[str, str]) -> None:
 def make_project(folder: Path, floor: int, key: Path) -> None:
     """
     Writes a project with coverage data, mutation declarations and manual passes:
-    of the code that the hf_upload.py suite tests, one piece passed and one has
-    changed since, and that of the gpu.py suite never passed.
+    of the code that the hf_upload.py suite tests, which is optional, one piece
+    passed and one has changed since, and that of the gpu.py suite never passed.
     """
 
-    upload = {"suite": "hf_upload.py", "file": "src/sample.py", "function": "upload"}
+    upload = {
+        "suite": "hf_upload.py",
+        "file": "src/sample.py",
+        "function": "upload",
+        "optional": True,
+    }
     create = upload | {"function": "create"}
     driver = {"suite": "gpu.py", "file": "src/sample.py", "function": "driver"}
     public = " ".join(Path(f"{key}.pub").read_text(encoding="utf-8").split()[:2])
@@ -1008,8 +1013,9 @@ class CISummaryTests(unittest.TestCase):
             self.report("failed")["Tested only by hand"],
             MANUAL,
             "each piece of code that only a manual suite can test must be listed "
-            "under its suite, with why the suite can't run in CI, and whether it "
-            "passed since its last change, changed since its pass or never passed",
+            "under its suite, with why the suite can't run in CI, whether it is "
+            "optional, and whether it passed since its last change, changed since "
+            "its pass or never passed",
         )
 
     def test_sections_are_written_in_order(self) -> None:

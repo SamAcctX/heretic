@@ -21,6 +21,10 @@ declared again (see tests/replay_mutations.py).
 
 - `argv-guess-flag-guard-double-dash` (src/heretic/cli.py): `option.startswith("-")` weakened to `"--"`: no test gives an option with a single dash on its own (`-1` as the value of an option no longer depends on this check). With it, an unknown option such as `-x` would be taken for the model (`negative-number-taken-for-model` was merged into it).
 
+## Caught only by the check of the manual passes, which are optional now (9)
+
+- Each changes code that only a manual test suite can test, and only `test_manual_passes_recorded.py` caught it, by its fingerprint, while the passes of both suites were required. Both are optional now (`tests/manual/passes.toml`): the check leaves that code out, and the report of a CI run shows it as changed instead: `guarded-accelerator-info-dict` (src/heretic/system.py), `guarded-create-reproduce-folder` (src/heretic/utils.py), `guarded-empty-cache` (src/heretic/system.py), `guarded-memory-usage` (src/heretic/utils.py), `guarded-nvidia-driver-version` (src/heretic/system.py), `guarded-readme-single-gpu` (src/heretic/utils.py), `guarded-upload-case` (src/heretic/main.py), `guarded-upload-case-reproduction` (src/heretic/main.py), `guarded-upload-reproduce-folder` (src/heretic/utils.py).
+
 ## Test gaps: a test ends in an error under them instead of failing an assertion that names the rule, so the replay tool doesn't count them as caught (144)
 
 - Test_ara.ARATests.test_a_is_initialized_from_the_seed_and_optimized, test_ara.ARATests.test_ara_is_reproducible_and_named, test_ara.ARATests.test_init_prints_the_prompt_counts and 11 more end in RuntimeError: `a-copied-with-grad` (src/heretic/modifiers/ara.py), `output-for-input` (src/heretic/modifiers/ara.py), `product-not-transposed` (src/heretic/modifiers/ara.py), `row-norms-of-columns` (src/heretic/modifiers/ara.py).

@@ -1232,3 +1232,30 @@ if not arguments.json:
 tests = [
     "test_ci_summary.CISummaryTests.test_end_to_end_tests_of_each_version",
 ]
+
+[[mutation]]
+name = "manual-optional-state-left-out"
+file = "tests/ci_summary.py"
+old = "problems = check(root, optional=True)"
+new = "problems = check(root)"
+tests = [
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+]
+
+[[mutation]]
+name = "manual-optional-not-marked"
+file = "tests/ci_summary.py"
+old = 'if entry.get("optional") is True:'
+new = "if False:"
+tests = [
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+]
+
+[[mutation]]
+name = "manual-required-marked-optional"
+file = "tests/ci_summary.py"
+old = 'if entry.get("optional") is True:'
+new = 'if entry.get("optional") is not True:'
+tests = [
+    "test_ci_summary.CISummaryTests.test_manual_passes_are_reported_with_their_state",
+]

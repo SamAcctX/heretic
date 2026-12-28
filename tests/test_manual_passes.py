@@ -39,57 +39,67 @@ ROOT = Path(__file__).resolve().parent.parent
 # only the upload calls but that doesn't need the Hub (get_readme_intro and the
 # generate_... functions of utils.py) is not in it: automated tests can run it.
 # Of the code for GPUs, only that for NVIDIA GPUs is in it: no GPU of another
-# vendor is at hand to run a manual test suite on.
+# vendor is at hand to run a manual test suite on. All of it is optional: a
+# pass of either suite needs what a contributor may not have.
 GUARDED = [
     {
         "suite": "hf_upload.py",
         "file": "src/heretic/main.py",
         "function": "run",
         "case": "upload",
+        "optional": True,
     },
     {
         "suite": "hf_upload.py",
         "file": "src/heretic/utils.py",
         "function": "upload_reproduce_folder",
+        "optional": True,
     },
     {
         "suite": "hf_upload.py",
         "file": "src/heretic/utils.py",
         "function": "create_reproduce_folder",
+        "optional": True,
     },
     {
         "suite": "hf_upload.py",
         "file": "src/heretic/reproduce.py",
         "function": "collect_reproducibles",
+        "optional": True,
     },
     {
         "suite": "gpu.py",
         "file": "src/heretic/system.py",
         "function": "empty_cache",
         "if": "torch.cuda.is_available()",
+        "optional": True,
     },
     {
         "suite": "gpu.py",
         "file": "src/heretic/system.py",
         "function": "get_nvidia_driver_version",
+        "optional": True,
     },
     {
         "suite": "gpu.py",
         "file": "src/heretic/system.py",
         "function": "get_accelerator_info_dict",
         "if": "torch.cuda.is_available()",
+        "optional": True,
     },
     {
         "suite": "gpu.py",
         "file": "src/heretic/utils.py",
         "function": "print_memory_usage",
         "if": "torch.cuda.is_available()",
+        "optional": True,
     },
     {
         "suite": "gpu.py",
         "file": "src/heretic/utils.py",
         "function": "generate_reproduce_readme",
         "if": "torch.cuda.is_available()",
+        "optional": True,
     },
 ]
 
@@ -474,6 +484,13 @@ class ManualPassesTests(unittest.TestCase):
         self.sign("one.py")
         self.sign("one_more.py")
 
+    def guard(self, *entries: dict[str, Any]) -> None:
+        """Writes passes.toml with these entries."""
+
+        passes_file(self.root).write_text(
+            tomli_w.dumps({"guarded": list(entries)}), encoding="utf-8"
+        )
+
     def edit(self, file: str, old: str, new: str) -> None:
         path = self.root / "src" / "pkg" / file
         text = path.read_text(encoding="utf-8")
@@ -712,6 +729,33 @@ class ManualPassesTests(unittest.TestCase):
             check(self.root),
             NEVER_PASSED,
             "guarded code without a proof of a pass must be reported",
+        )
+
+    def test_optional_code_is_checked_only_if_asked_for(self) -> None:
+        self.guard(SEND | {"optional": True}, UPLOAD, SAVE, MEASURE, CHAT, CUDA, CPU)
+
+        self.assertEqual(
+            (check(self.root), check(self.root, optional=True)),
+            (NEVER_PASSED[1:], NEVER_PASSED),
+            "code whose entry says optional = true must be left out of the check, "
+            "unless optional code is asked for",
+        )
+
+    def test_code_is_optional_only_if_its_entry_says_optional_true(self) -> None:
+        self.guard(
+            SEND | {"optional": False},
+            UPLOAD | {"optional": "true"},
+            SAVE | {"optional": 1},
+            MEASURE,
+            CHAT,
+            CUDA,
+            CPU,
+        )
+
+        self.assertEqual(
+            check(self.root),
+            NEVER_PASSED,
+            "guarded code must be required, unless its entry says optional = true",
         )
 
     def test_code_guarded_after_the_last_pass_of_its_suite_has_never_passed(
@@ -1316,6 +1360,31 @@ class ManualPassesTests(unittest.TestCase):
             (passed.returncode, passed.stdout),
             (0, "Every piece of guarded code has a signed manual pass.\n"),
             "the check must pass if every proof is valid",
+        )
+
+    def test_the_command_line_lists_optional_code_without_failing(self) -> None:
+        shutil.copy(ROOT / "tests" / "manual_passes.py", self.root / "tests")
+        script = [sys.executable, str(self.root / "tests" / "manual_passes.py")]
+        self.guard(SEND | {"optional": True}, UPLOAD, SAVE, MEASURE, CHAT, CUDA, CPU)
+        never = subprocess.run(
+            script, capture_output=True, encoding="utf-8", check=False
+        )
+        self.record_passes()
+        self.edit("alpha.py", "count=1", "count=3")
+        changed = subprocess.run(
+            script, capture_output=True, encoding="utf-8", check=False
+        )
+
+        self.assertEqual(
+            (never.returncode, never.stdout),
+            (1, "\n".join([*NEVER_PASSED[1:], f"Optional: {NEVER_PASSED[0]}"]) + "\n"),
+            "the check must list the problems of optional code after the others, "
+            "each once, and fail for the others",
+        )
+        self.assertEqual(
+            (changed.returncode, changed.stdout),
+            (0, f"Optional: {CHANGED_SEND}\n"),
+            "the check must list the problems of optional code, but not fail for them",
         )
 
 

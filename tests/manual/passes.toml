@@ -1,55 +1,69 @@
 # The code that only the manual test suites in this folder can test.
-# tests/test_manual_passes_recorded.py fails unless each piece has the
+# tests/test_manual_passes_recorded.py fails unless each required piece has the
 # fingerprint of the last signed proof of a pass of its suite in
 # tests/manual/proofs.
 # See tests/manual_passes.py.
+#
+# A piece with optional = true is not required to have passed: the check leaves
+# it out, and the report of a CI run shows its state. Without it, a piece is
+# required. Both suites are optional: the upload tests need a Hugging Face
+# token with write access, and the GPU tests two NVIDIA GPUs.
 
 [[guarded]]
 suite = "hf_upload.py"
 file = "src/heretic/main.py"
 function = "run"
 case = "upload"
+optional = true
 
 [[guarded]]
 suite = "hf_upload.py"
 file = "src/heretic/utils.py"
 function = "upload_reproduce_folder"
+optional = true
 
 [[guarded]]
 suite = "hf_upload.py"
 file = "src/heretic/utils.py"
 function = "create_reproduce_folder"
+optional = true
 
 [[guarded]]
 suite = "hf_upload.py"
 file = "src/heretic/reproduce.py"
 function = "collect_reproducibles"
+optional = true
 
 [[guarded]]
 suite = "gpu.py"
 file = "src/heretic/system.py"
 function = "empty_cache"
 if = "torch.cuda.is_available()"
+optional = true
 
 [[guarded]]
 suite = "gpu.py"
 file = "src/heretic/system.py"
 function = "get_nvidia_driver_version"
+optional = true
 
 [[guarded]]
 suite = "gpu.py"
 file = "src/heretic/system.py"
 function = "get_accelerator_info_dict"
 if = "torch.cuda.is_available()"
+optional = true
 
 [[guarded]]
 suite = "gpu.py"
 file = "src/heretic/utils.py"
 function = "print_memory_usage"
 if = "torch.cuda.is_available()"
+optional = true
 
 [[guarded]]
 suite = "gpu.py"
 file = "src/heretic/utils.py"
 function = "generate_reproduce_readme"
 if = "torch.cuda.is_available()"
+optional = true

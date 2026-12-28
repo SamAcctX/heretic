@@ -459,7 +459,7 @@ def mutations_section(jobs: Callable[[], dict[str, str]]) -> list[str]:
 def manual_section() -> list[str]:
     root = Path.cwd()
     entries = read_passes(root)["guarded"]
-    problems = check(root)
+    problems = check(root, optional=True)
     lines = []
 
     for suite in dict.fromkeys(entry["suite"] for entry in entries):
@@ -487,6 +487,10 @@ def manual_section() -> list[str]:
                     ),
                     "passed since its last change",
                 )
+
+                if entry.get("optional") is True:
+                    state = f"(optional) {state}"
+
                 lines.append(f"| {text(code)} | {text(state)} |")
 
         lines.append("")

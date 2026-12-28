@@ -11,7 +11,8 @@
 # tests fail unless the code has the fingerprint of a proof whose signature
 # verifies against tests/manual/allowed_signers (see
 # tests/test_manual_passes_recorded.py), which means that its suite has to be run
-# again. A reviewer checks the proofs against the code of a change with:
+# again. Code that passes.toml marks optional is listed, but doesn't make them
+# fail. A reviewer checks the proofs against the code of a change with:
 #
 #     uv run tests/manual_passes.py
 
@@ -39,11 +40,11 @@ def passes_file(root: Path) -> Path:
     return root / "tests" / "manual" / "passes.toml"
 
 
-def read_passes(root: Path) -> dict[str, list[dict[str, str]]]:
+def read_passes(root: Path) -> dict[str, list[dict[str, Any]]]:
     return tomllib.loads(passes_file(root).read_text(encoding="utf-8"))
 
 
-def describe(entry: dict[str, str]) -> str:
+def describe(entry: dict[str, Any]) -> str:
     if "case" in entry:
         return f'{entry["file"]}: case "{entry["case"]}" of {entry["function"]}()'
 
@@ -63,7 +64,7 @@ def is_case(node: ast.AST, value: str) -> bool:
             return False
 
 
-def fingerprint(root: Path, entry: dict[str, str]) -> str:
+def fingerprint(root: Path, entry: dict[str, Any]) -> str:
     """
     Returns a hash of the tokens of a function, of a single case of a match
     statement in that function, or of a single if statement in it without its
@@ -237,15 +238,20 @@ def read_proof(root: Path, suite: str) -> dict[str, Any] | str | None:
     return proof
 
 
-def check(root: Path) -> list[str]:
+def check(root: Path, optional: bool = False) -> list[str]:
     """
     Returns a message for each piece of guarded code that has changed since
     the last pass of its manual test suite, that has never passed it, or whose
-    proof of a pass isn't valid.
+    proof of a pass isn't valid. A piece whose entry says optional = true only
+    if optional is true.
     """
 
     problems = []
-    entries = read_passes(root)["guarded"]
+    entries = [
+        entry
+        for entry in read_passes(root)["guarded"]
+        if optional or entry.get("optional") is not True
+    ]
     proofs = {
         suite: read_proof(root, suite)
         for suite in {entry["suite"] for entry in entries}
@@ -459,8 +465,16 @@ def main(
 
 
 if __name__ == "__main__":
-    problems = check(Path(__file__).resolve().parent.parent)
+    root = Path(__file__).resolve().parent.parent
+    problems = check(root)
+    # Listed, but they don't make the check fail.
+    optional = [
+        f"Optional: {problem}"
+        for problem in check(root, optional=True)
+        if problem not in problems
+    ]
     print(
-        "\n".join(problems) or "Every piece of guarded code has a signed manual pass."
+        "\n".join(problems + optional)
+        or "Every piece of guarded code has a signed manual pass."
     )
     sys.exit(1 if problems else 0)
